@@ -1,395 +1,440 @@
 package com.rojasdev.apprecconproject.ui.main
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Schedule
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.ui.components.LoadingState
-import com.rojasdev.apprecconproject.ui.theme.*
-import kotlinx.coroutines.delay
+import com.rojasdev.apprecconproject.ui.theme.Fredoka
+import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.Paper
+import com.rojasdev.apprecconproject.ui.theme.RecconGreen
+import com.rojasdev.apprecconproject.ui.theme.RecconModuleColors
+import com.rojasdev.apprecconproject.ui.theme.RecconRed
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.theme.RecconYellow
+import com.rojasdev.apprecconproject.ui.theme.Sora
 
-data class HomeModule(
-    val title: String,
-    val icon: Int,
-    val description: String,
-    val color: Color,
-    val onClick: () -> Unit
-)
-
+/** V1 · Inicio (docs/producto/disenos/V1-Inicio.html, dark: V12). */
 @Composable
 fun MainScreen(
     onNavigate: (String) -> Unit,
     viewModel: MainViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    MainContent(
-        onNavigate = onNavigate,
-        uiState = uiState
-    )
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { viewModel.refresh() }
+    MainContent(onNavigate = onNavigate, uiState = uiState)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainContent(
-    onNavigate: (String) -> Unit,
-    uiState: MainUiState
-) {
-    val modules = listOf(
-        HomeModule("Recolección", R.drawable.ic_bolsa_de_cafe, "Gestiona la producción del día", ThunderbirdLegacy) { onNavigate("recoleccion") },
-        HomeModule("Jornales", R.drawable.ic_recolector, "Control de días y trabajos", OrangeLegacy) { onNavigate("labor") },
-        HomeModule("Contabilidad", R.drawable.ic_playlist24, "Tus finanzas y reportes", HippieGreenLegacy) { onNavigate("analytics") }
-    )
-
-    // Animación de entrada para los módulos
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        delay(100)
-        visible = true
-    }
-
-    Scaffold(
-        containerColor = Color(0xFFFAF9F6) // Tonos arena suaves
-    ) { padding ->
+fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState) {
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // Header Expansivo Glassmorphism
-            PremiumWelcomeHeader(onNavigate)
-
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 20.dp)
-                    .offset(y = (-30).dp) // Superposición elegante
-            ) {
-                // Dashboard de Precios (Bento Box style)
-                if (uiState.isLoading) {
-                    LoadingState()
-                } else {
-                    PriceDashboard(uiState, onNavigate)
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                Text(
-                    "Operaciones",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontFamily = Sora,
-                    fontWeight = FontWeight.Black,
-                    color = Color.DarkGray,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Módulos en Cascada con más aire (Márgenes y Espaciado)
-                Column(
-                    verticalArrangement = Arrangement.spacedBy(15.dp) // Espaciado generoso entre módulos
-                ) {
-                    modules.forEachIndexed { index, module ->
-                        AnimatedVisibility(
-                            visible = visible,
-                            enter = fadeIn(animationSpec = tween(600, delayMillis = index * 200)) +
-                                    slideInVertically(animationSpec = tween(600, delayMillis = index * 200)) { it / 3 }
-                        ) {
-                            PremiumModuleCard(module)
-                        }
-                    }
-                }
+            HomeTopBar(onSettings = { onNavigate("configuracion") })
+            Column {
+                Text(uiState.dateLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(uiState.greeting, style = MaterialTheme.typography.headlineSmall)
             }
-            
-            Spacer(modifier = Modifier.height(40.dp))
+            TodayHeroCard(uiState)
+            PriceCard(uiState, onUpdate = { onNavigate("configuracion") })
+            Text("Módulos", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
+            RecollectionTile(uiState, onClick = { onNavigate("recoleccion") })
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                SmallModuleTile(
+                    title = "Jornales",
+                    figure = "${uiState.laborToday}",
+                    caption = "jornales hoy · $ ${formatNumber(uiState.laborTodayMoney)}",
+                    icon = Icons.Outlined.Schedule,
+                    colors = RecconTheme.colors.labor,
+                    onClick = { onNavigate("labor") },
+                    modifier = Modifier.weight(1f)
+                )
+                SmallModuleTile(
+                    title = "Informes",
+                    figure = "${formatNumber(uiState.kgThisWeek)} kg",
+                    caption = "esta semana · PDF y Excel",
+                    icon = Icons.Outlined.CalendarMonth,
+                    colors = RecconTheme.colors.accounting,
+                    onClick = { onNavigate("analytics") },
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
 
 @Composable
-fun PremiumWelcomeHeader(onNavigate: (String) -> Unit) {
+private fun HomeTopBar(onSettings: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().height(64.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Image(painterResource(R.drawable.reccon_logo_mark), contentDescription = null, modifier = Modifier.size(32.dp, 35.dp))
+        Text("Reccon", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = MaterialTheme.colorScheme.secondary)
+        Spacer(Modifier.weight(1f))
+        IconButton(onClick = onSettings, modifier = Modifier.offset(x = 12.dp)) {
+            Icon(Icons.Outlined.Settings, contentDescription = "Configuración")
+        }
+    }
+}
+
+/** Contour-line texture of the identity, tinted for the ground it sits on. */
+@Composable
+private fun ContourTexture(tint: Color, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.texture_contours),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier
+    )
+}
+
+private val heroLeaf = PathParser()
+    .parsePathString("M 13.3 76.7 C 45.2 92.4 94.8 53.9 106.7 11.3 C 65.3 11.8 11.2 43.9 13.3 76.7 Z").toPath()
+private val heroLeafVein = PathParser().parsePathString("M 13.3 76.7 Q 62.1 47.1 106.7 11.3").toPath()
+
+@Composable
+private fun TodayHeroCard(uiState: MainUiState) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .height(220.dp)
-            .background(
-                brush = Brush.verticalGradient(
-                    colors = listOf(ThunderbirdLegacy, ThunderbirdLegacy.copy(alpha = 0.8f), Color.Transparent)
-                )
-            )
-            .padding(24.dp)
+            .clip(RoundedCornerShape(26.dp))
+            .background(Ink)
     ) {
-        Column(modifier = Modifier.align(Alignment.TopStart)) {
-            Text(
-                "¡Hola!",
-                style = MaterialTheme.typography.displaySmall,
-                fontFamily = Sora,
-                fontWeight = FontWeight.Black,
-                color = Color.White
-            )
-            Text(
-                "Hoy es una buena cosecha",
-                style = MaterialTheme.typography.titleMedium,
-                fontFamily = Sora,
-                color = Color.White.copy(alpha = 0.9f)
-            )
+        ContourTexture(Paper, Modifier.matchParentSize())
+        Canvas(Modifier.align(Alignment.TopEnd).offset(x = 18.dp, y = (-26).dp).size(120.dp, 88.dp)) {
+            val k = size.width / 120f
+            scale(k, k, pivot = Offset.Zero) {
+                drawPath(heroLeaf, RecconGreen)
+                drawPath(heroLeaf, Paper, style = Stroke(width = 2f))
+                drawPath(heroLeafVein, Paper.copy(alpha = 0.6f), style = Stroke(width = 2f))
+            }
         }
-
-        IconButton(
-            onClick = { onNavigate("configuracion") },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .background(Color.White.copy(alpha = 0.2f), CircleShape)
-        ) {
-            Icon(Icons.Default.Settings, null, tint = Color.White)
-        }
-
-        Icon(
-            painter = painterResource(id = R.drawable.reecon_curvas),
-            contentDescription = null,
-            modifier = Modifier
-                .size(150.dp)
-                .align(Alignment.BottomEnd)
-                .graphicsLayer(alpha = 0.1f),
-            tint = Color.White
-        )
-    }
-}
-
-@Composable
-fun PriceDashboard(uiState: MainUiState, onNavigate: (String) -> Unit) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .wrapContentHeight(),
-        shape = RoundedCornerShape(32.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White)
-    ) {
-        Column(modifier = Modifier.padding(24.dp)) {
+        Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 16.dp)) {
+            Text("Recolectado hoy", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = Paper)
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
+                modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                verticalAlignment = Alignment.Bottom,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    "Precios de Recolección",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Sora,
-                    fontWeight = FontWeight.Black,
-                    color = Color.DarkGray
+                    buildAnnotatedString {
+                        append(formatNumber(uiState.kgToday))
+                        withStyle(SpanStyle(fontSize = 22.sp)) { append(" kg") }
+                    },
+                    style = MaterialTheme.typography.displayLarge,
+                    color = RecconYellow,
+                    modifier = Modifier.weight(1f, fill = false)
                 )
-                
-                Surface(
-                    onClick = { onNavigate("configuracion") },
-                    color = ThunderbirdLegacy.copy(alpha = 0.1f),
-                    shape = CircleShape
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Edit, null, modifier = Modifier.size(14.dp), tint = ThunderbirdLegacy)
-                        Spacer(Modifier.width(4.dp))
-                        Text("EDITAR", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Black, color = ThunderbirdLegacy)
-                    }
+                Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    WeekBars(uiState.kgLast7Days)
+                    Text("últimos 7 días", fontSize = 11.sp, color = Paper.copy(alpha = 0.8f))
                 }
             }
-
-            Spacer(Modifier.height(20.dp))
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                PriceItem(
-                    label = "Con Alim.",
-                    price = uiState.priceYesAliment,
-                    icon = R.drawable.ic_alimentacion,
-                    modifier = Modifier.weight(1f)
-                )
-                PriceItem(
-                    label = "Sin Alim.",
-                    price = uiState.priceNoAliment,
-                    icon = R.drawable.ic_no_alimentacion,
-                    modifier = Modifier.weight(1f)
-                )
+            Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                HeroChip("${uiState.activeCollectors} recolectores")
+                HeroChip("$ ${formatNumber(uiState.pendingPayment)} por pagar")
             }
         }
     }
 }
 
+/** Seven mini bars, today highlighted in yellow. */
 @Composable
-fun PriceItem(label: String, price: Int, icon: Int, modifier: Modifier) {
-    Column(
-        modifier = modifier
-            .background(Color(0xFFF9F9F9), RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .background(Color.White, CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                painter = painterResource(id = icon),
-                contentDescription = null,
-                modifier = Modifier.size(20.dp),
-                tint = ThunderbirdLegacy.copy(alpha = 0.7f)
+private fun WeekBars(kg: List<Double>) {
+    val max = kg.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    Canvas(Modifier.size(100.dp, 40.dp)) {
+        val barWidth = 9.dp.toPx()
+        val step = 15.dp.toPx()
+        kg.forEachIndexed { i, value ->
+            val h = (value / max * size.height).toFloat()
+            drawRoundRect(
+                color = if (i == kg.lastIndex) RecconYellow else Paper.copy(alpha = 0.35f),
+                topLeft = Offset(i * step, size.height - h),
+                size = Size(barWidth, h),
+                cornerRadius = CornerRadius(3.dp.toPx())
             )
         }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            text = "$$price",
-            style = MaterialTheme.typography.headlineSmall,
-            fontFamily = Sora,
-            fontWeight = FontWeight.Black,
-            color = ThunderbirdLegacy
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            fontFamily = Sora,
-            color = Color.Gray,
-            textAlign = TextAlign.Center
-        )
     }
 }
 
 @Composable
-fun PremiumModuleCard(module: HomeModule) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (isPressed) 0.96f else 1f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
-        label = "scale"
-    )
-
-    Card(
+private fun HeroChip(text: String) {
+    Box(
         modifier = Modifier
-            .fillMaxWidth()
-            .height(120.dp) // Altura aumentada para mayor comodidad visual
-            .scale(scale)
-            .clickable(
-                interactionSource = interactionSource,
-                indication = null,
-                onClick = module.onClick
-            ),
-        shape = RoundedCornerShape(32.dp), // Esquinas mucho más redondeadas y modernas
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp), // Sombra más profunda para destacar
-        colors = CardDefaults.cardColors(containerColor = Color.White)
+            .heightIn(min = 30.dp)
+            .background(Paper.copy(alpha = 0.14f), RoundedCornerShape(15.dp))
+            .padding(horizontal = 12.dp),
+        contentAlignment = Alignment.Center
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    brush = Brush.horizontalGradient(
-                        colors = listOf(
-                            module.color.copy(alpha = 0.15f),
-                            module.color.copy(alpha = 0.02f),
-                            Color.Transparent
-                        )
-                    )
-                ),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            // Icono con contenedor circular vibrante
+        Text(text, fontSize = 13.sp, color = Paper)
+    }
+}
+
+@Composable
+private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+            .padding(horizontal = 18.dp, vertical = 16.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+            Text("Precio por kilo", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable(role = Role.Button, onClick = onUpdate)
+                    .heightIn(min = 48.dp)
+                    .padding(horizontal = 4.dp)
+            ) {
+                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                Text("Actualizar", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            PricePerKilo("Con alimentación", uiState.priceYesAliment, Modifier.weight(1f))
+            Box(Modifier.width(1.dp).height(48.dp).background(MaterialTheme.colorScheme.outlineVariant))
+            PricePerKilo("Sin alimentación", uiState.priceNoAliment, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun PricePerKilo(label: String, price: Int, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 22.sp)) {
+                    append("$ ${formatNumber(price.toDouble())}")
+                }
+                withStyle(SpanStyle(fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(" /kg") }
+            },
+            style = MaterialTheme.typography.bodySmall
+        )
+    }
+}
+
+/** Coffee cherry: the Recolección module icon of the board. */
+private val CoffeeCherry: ImageVector = ImageVector.Builder("CoffeeCherry", 24.dp, 24.dp, 24f, 24f).apply {
+    listOf("M6 15a6 6 0 1 0 12 0a6 6 0 1 0 -12 0", "M12 9c0-3 2-5 5-6").forEach {
+        addPath(
+            PathParser().parsePathString(it).toNodes(),
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        )
+    }
+}.build()
+
+@Composable
+private fun ModuleIcon(icon: ImageVector, colors: RecconModuleColors, box: Dp, iconSize: Dp) {
+    Box(
+        modifier = Modifier.size(box).background(colors.accent, RoundedCornerShape(16.dp)),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(icon, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(iconSize))
+    }
+}
+
+@Composable
+private fun ModuleCard(colors: RecconModuleColors, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .background(colors.soft)
+            .clickable(role = Role.Button, onClick = onClick)
+    ) {
+        ContourTexture(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.25f), Modifier.matchParentSize())
+        Box(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+@Composable
+private fun RecollectionTile(uiState: MainUiState, onClick: () -> Unit) {
+    val colors = RecconTheme.colors.recollection
+    ModuleCard(colors, onClick, Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            ModuleIcon(CoffeeCherry, colors, box = 52.dp, iconSize = 26.dp)
+            Column(Modifier.weight(1f)) {
+                Text("Recolección", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+                Text(
+                    "${uiState.activeCollectors} recolectores · ${formatNumber(uiState.kgToday)} kg hoy",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            CollectorAvatars(uiState.collectorInitials, uiState.activeCollectors, colors)
+            Icon(
+                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+    }
+}
+
+/** Up to three overlapping initials and the "+N" of the rest. */
+@Composable
+private fun CollectorAvatars(initials: List<String>, total: Int, colors: RecconModuleColors) {
+    if (initials.isEmpty()) return
+    val palette = remember { listOf(RecconRed to Paper, RecconYellow to Ink, RecconGreen to Color.White) }
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
+        initials.forEachIndexed { i, letter ->
+            val (bg, fg) = palette[i % palette.size]
             Box(
                 modifier = Modifier
-                    .padding(start = 20.dp)
-                    .size(64.dp)
-                    .background(Color.White.copy(alpha = 0.8f), CircleShape), // Contraste sobre el degradado
+                    .border(2.dp, colors.soft, CircleShape)
+                    .padding(2.dp)
+                    .size(30.dp)
+                    .background(bg, CircleShape),
                 contentAlignment = Alignment.Center
             ) {
+                Text(letter, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 11.sp, color = fg)
+            }
+        }
+        val rest = total - initials.size
+        if (rest > 0) {
+            Text(
+                "+$rest",
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.onSoft,
+                modifier = Modifier.padding(start = 16.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun SmallModuleTile(
+    title: String,
+    figure: String,
+    caption: String,
+    icon: ImageVector,
+    colors: RecconModuleColors,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    ModuleCard(colors, onClick, modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                ModuleIcon(icon, colors, box = 44.dp, iconSize = 22.dp)
                 Icon(
-                    painter = painterResource(id = module.icon),
+                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
                     contentDescription = null,
-                    modifier = Modifier.size(32.dp),
-                    tint = module.color
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(20.dp)
                 )
             }
-
-            Column(
-                modifier = Modifier
-                    .padding(horizontal = 20.dp)
-                    .weight(1f)
-            ) {
-                Text(
-                    text = module.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Black,
-                    fontFamily = Sora,
-                    color = Color.DarkGray
-                )
-                Text(
-                    text = module.description,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Sora,
-                    color = Color.Gray
-                )
-            }
-
-            // Indicador de acción
-            Box(
-                modifier = Modifier
-                    .padding(end = 20.dp)
-                    .size(36.dp)
-                    .background(Color.White.copy(alpha = 0.5f), CircleShape),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.ArrowForward,
-                    null,
-                    tint = module.color,
-                    modifier = Modifier.size(18.dp)
-                )
+            Column {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(figure, fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = colors.onSoft, modifier = Modifier.padding(top = 2.dp))
+                Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
+private val previewState = MainUiState(
+    isLoading = false,
+    dateLabel = "Martes 24 de noviembre",
+    greeting = "Buenos días",
+    kgLast7Days = listOf(1050.0, 1150.0, 1000.0, 1250.0, 0.0, 1056.0, 1248.0),
+    kgThisWeek = 7053.0,
+    activeCollectors = 12,
+    collectorInitials = listOf("R", "J", "L"),
+    pendingPayment = 873600.0,
+    priceYesAliment = 700,
+    priceNoAliment = 900,
+    laborToday = 8,
+    laborTodayMoney = 405000.0
+)
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
 @Composable
-fun MainScreenPremiumPreview() {
-    RecconTheme {
-        MainContent(
-            onNavigate = {},
-            uiState = MainUiState(
-                priceYesAliment = 500,
-                priceNoAliment = 800,
-                priceWork = 45000,
-                isLoading = false
-            )
-        )
-    }
+private fun MainScreenPreview() {
+    RecconTheme(darkTheme = false) { MainContent(onNavigate = {}, uiState = previewState) }
+}
+
+@Preview(showBackground = true, widthDp = 390, heightDp = 844)
+@Composable
+private fun MainScreenDarkPreview() {
+    RecconTheme(darkTheme = true) { MainContent(onNavigate = {}, uiState = previewState) }
 }
