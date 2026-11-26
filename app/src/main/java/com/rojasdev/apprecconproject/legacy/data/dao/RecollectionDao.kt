@@ -3,6 +3,7 @@ package com.rojasdev.apprecconproject.legacy.data.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import com.rojasdev.apprecconproject.domain.model.CollectorKg
 import com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity
 import com.rojasdev.apprecconproject.legacy.data.dataModel.totalCollection
 
@@ -23,6 +24,9 @@ interface RecollectionDao {
 
     @Query("UPDATE recoleccion SET estado = 'archive' WHERE Fk_recolector = :id")
     suspend fun updateCollectionState(id: Int)
+
+    @Query("SELECT Fk_recolector AS collectorId, SUM(Cantidad) AS kg FROM Recoleccion WHERE Fecha LIKE :dates GROUP BY Fk_recolector")
+    suspend fun getKgByCollector(dates: String): List<CollectorKg>
 
     @Query("Delete FROM recoleccion")
     suspend fun delete()

@@ -31,6 +31,20 @@ interface RecolectoresDao {
     @Query("Delete FROM recolectores")
     suspend fun delete()
 
+    @Query("SELECT * FROM recolectores WHERE PK_ID_Recolector = :id")
+    suspend fun getCollector(id: Int): RecolectoresEntity?
+
+    @Query(
+        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, re.Cantidad, " +
+                "con.Precio * re.Cantidad AS result, con.Precio, " +
+                "re.Estado, con.Alimentacion, re.Fecha, re.Fk_Configuracion " +
+                "FROM recolectores r " +
+                "INNER JOIN Recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Estado == 'archive' ORDER BY re.Fecha DESC"
+    )
+    suspend fun getPaidCollections(): List<collectorCollection>
+
     @Query("SELECT * FROM recolectores WHERE estado_recolector == 'active'")
     suspend fun getAllRecolector(): List<RecolectoresEntity>
 

@@ -2,380 +2,353 @@ package com.rojasdev.apprecconproject.ui.recollection
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Receipt
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector
-import com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
-import com.rojasdev.apprecconproject.ui.theme.*
+import com.rojasdev.apprecconproject.ui.main.formatNumber
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** V2 / V4 / V11: collectors and paid collections, with the V3, V14, V15 sheets on top. */
 @Composable
 fun RecollectionScreen(
     onBack: () -> Unit,
+    onOpenCollector: (Int) -> Unit,
+    onGoReports: () -> Unit,
     viewModel: RecollectionViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    var showDialog by remember { mutableStateOf(false) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    var registerFor by remember { mutableStateOf<CollectorRow?>(null) }
+    var deleteFor by remember { mutableStateOf<CollectorRow?>(null) }
+    var showNew by rememberSaveable { mutableStateOf(false) }
+    var showPay by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val colors = RecconTheme.colors.recollection
 
-    if (showDialog) {
-        AddCollectorDialog(
-            onDismiss = { showDialog = false },
-            onConfirm = { name ->
-                viewModel.addCollector(name)
-                showDialog = false
-            }
-        )
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.messageShown()
+        }
     }
-
-    RecollectionContent(
-        uiState = uiState,
-        onBack = onBack,
-        onAddClick = { showDialog = true },
-        onArchiveCollector = { viewModel.archiveCollector(it) }
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun RecollectionContent(
-    uiState: RecollectionUiState,
-    onBack: () -> Unit,
-    onAddClick: () -> Unit,
-    onArchiveCollector: (Int) -> Unit
-) {
-    var selectedTab by remember { mutableStateOf(0) }
-    val accentColor = ThunderbirdLegacy
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            BottomAppBar(
-                containerColor = accentColor,
-                contentColor = Color.White,
-                actions = {
-                    NavigationBarItem(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        icon = { Icon(Icons.Default.Payments, contentDescription = null) },
-                        label = { Text("Pagos", fontFamily = Sora, color = Color.White) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = accentColor,
-                            selectedTextColor = Color.White,
-                            unselectedIconColor = Color.White.copy(alpha = 0.6f),
-                            unselectedTextColor = Color.White.copy(alpha = 0.6f),
-                            indicatorColor = Color.White
+            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+                listOf("Recolectores" to Icons.Outlined.Groups, "Pagados" to Icons.Outlined.Receipt)
+                    .forEachIndexed { index, (label, icon) ->
+                        NavigationBarItem(
+                            selected = tab == index,
+                            onClick = { tab = index },
+                            icon = { Icon(icon, contentDescription = null) },
+                            label = { Text(label) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = colors.onSoft,
+                                selectedTextColor = colors.onSoft,
+                                indicatorColor = colors.soft
+                            )
                         )
-                    )
-                    NavigationBarItem(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        icon = { Icon(Icons.Default.List, contentDescription = null) },
-                        label = { Text("Personal", fontFamily = Sora, color = Color.White) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = accentColor,
-                            selectedTextColor = Color.White,
-                            unselectedIconColor = Color.White.copy(alpha = 0.6f),
-                            unselectedTextColor = Color.White.copy(alpha = 0.6f),
-                            indicatorColor = Color.White
-                        )
-                    )
-                },
-                floatingActionButton = {
-                    FloatingActionButton(
-                        onClick = onAddClick,
-                        containerColor = Color.White,
-                        contentColor = accentColor,
-                        elevation = FloatingActionButtonDefaults.bottomAppBarFabElevation()
-                    ) {
-                        Icon(Icons.Default.Add, contentDescription = "Añadir")
                     }
-                }
-            )
+            }
+        },
+        floatingActionButton = {
+            if (tab == 0) {
+                ExtendedFloatingActionButton(
+                    onClick = { showNew = true },
+                    containerColor = colors.accent,
+                    contentColor = colors.onAccent,
+                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    text = { Text("Recolector", fontWeight = FontWeight.Bold) }
+                )
+            }
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(Color(0xFFE7E7E7)) // gray_light from legacy
-        ) {
-            // Header Area (Legacy style)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(accentColor)
-                    .padding(bottom = 16.dp)
-            ) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás", tint = Color.White)
-                        }
-                        Text(
-                            text = if (selectedTab == 0) "RESUMEN DE PAGOS" else "GESTIÓN DE PERSONAL",
-                            style = MaterialTheme.typography.titleLarge,
-                            fontFamily = Sora,
-                            fontWeight = FontWeight.Black,
-                            color = Color.White
-                        )
-                    }
-
-                    if (selectedTab == 0) {
-                        TotalSummaryHeader(uiState.totalKg, uiState.totalAmount)
-                    }
-                }
-            }
-
-            if (selectedTab == 0) {
-                if (uiState.collectionTotals.isEmpty()) {
-                    EmptyState("No hay pagos registrados todavía")
-                } else {
-                    CollectionList(uiState.collectionTotals)
-                }
-            } else {
-                if (uiState.collectors.isEmpty()) {
-                    EmptyState("No hay personal registrado")
-                } else {
-                    CollectorsList(uiState.collectors, onArchiveCollector)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun TotalSummaryHeader(kg: Double, amount: Double) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-            Text(
-                text = "${kg} Kg",
-                style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Sora,
-                fontWeight = FontWeight.Black,
-                color = Color.White
-            )
-            Text(
-                text = "Recolectado",
-                style = MaterialTheme.typography.labelMedium,
-                fontFamily = Sora,
-                color = Color.White.copy(alpha = 0.8f)
-            )
-        }
-        
-        VerticalDivider(modifier = Modifier.height(60.dp), color = Color.White.copy(alpha = 0.3f))
-
-        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f)) {
-            Text(
-                text = "$${amount.toInt()}",
-                style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Sora,
-                fontWeight = FontWeight.Black,
-                color = Color.White
-            )
-            Text(
-                text = "Total a Pagar",
-                style = MaterialTheme.typography.labelMedium,
-                fontFamily = Sora,
-                color = Color.White.copy(alpha = 0.8f)
-            )
-        }
-    }
-}
-
-@Composable
-fun AddCollectorDialog(
-    onDismiss: () -> Unit,
-    onConfirm: (String) -> Unit
-) {
-    var name by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Nuevo Recolector", fontFamily = Sora, fontWeight = FontWeight.Black) },
-        text = {
-            OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
-                label = { Text("Nombre Completo", fontFamily = Sora) },
-                singleLine = true,
-                modifier = Modifier.fillMaxWidth(),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = ThunderbirdLegacy,
-                    focusedLabelColor = ThunderbirdLegacy
+        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+            RecollectionHeader(state, tab, onBack, onPay = { showPay = true })
+            if (tab == 0) {
+                CollectorList(
+                    state = state,
+                    onOpen = onOpenCollector,
+                    onRegister = { registerFor = it },
+                    onDelete = { deleteFor = it }
                 )
-            )
-        },
-        confirmButton = {
-            Button(
-                onClick = { if (name.isNotBlank()) onConfirm(name) },
-                colors = ButtonDefaults.buttonColors(containerColor = ThunderbirdLegacy)
-            ) {
-                Text("GUARDAR", fontFamily = Sora, fontWeight = FontWeight.Black)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("CANCELAR", fontFamily = Sora, color = Color.Gray)
+            } else {
+                PaidList(state)
             }
         }
-    )
-}
+    }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun RecollectionScreenPreview() {
-    RecconTheme {
-        RecollectionContent(
-            uiState = RecollectionUiState(
-                collectors = listOf(
-                    RecolectoresEntity(1, "Juan Perez", "active"),
-                    RecolectoresEntity(2, "Maria Garcia", "active"),
-                    RecolectoresEntity(3, "Pedro Gomez", "active")
-                ),
-                collectionTotals = listOf(
-                    collecionTotalCollector(1, "Juan Perez", 150.0, 75000.0),
-                    collecionTotalCollector(2, "Maria Garcia", 120.5, 60000.0)
-                ),
-                totalKg = 270.5,
-                totalAmount = 135000.0
-            ),
-            onBack = {},
-            onAddClick = {},
-            onArchiveCollector = {}
+    registerFor?.let { row ->
+        RegisterSheet(
+            title = "Registrar recolección",
+            subtitle = "${row.name} · hoy",
+            initialKg = "",
+            initialFeeding = null,
+            priceWith = state.priceWith,
+            priceWithout = state.priceWithout,
+            onDismiss = { registerFor = null },
+            onConfirm = { kg, feeding ->
+                viewModel.register(row.id, kg, feeding)
+                registerFor = null
+            }
+        )
+    }
+    deleteFor?.let { row ->
+        AlertDialog(
+            onDismissRequest = { deleteFor = null },
+            title = { Text("¿Eliminar a ${row.name}?") },
+            text = { Text("No tiene recolecciones por pagar. Saldrá de tu lista de recolectores y no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.deleteCollector(row.id); deleteFor = null }) {
+                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text("Cancelar") } }
+        )
+    }
+    if (showNew) {
+        NewCollectorSheet(onAdd = viewModel::addCollector, onDismiss = { showNew = false })
+    }
+    if (showPay) {
+        PaySheet(rows = state.toPay, onPay = viewModel::pay, onDismiss = { showPay = false })
+    }
+    LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
+    if (state.allPaid) {
+        AlertDialog(
+            onDismissRequest = viewModel::allPaidHandled,
+            title = { Text("¡Recolección completada con éxito!") },
+            text = { Text("Generar nuevo informe.") },
+            confirmButton = {
+                TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text("Ir a informes") }
+            },
+            dismissButton = {
+                TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text("Volver a inicio") }
+            }
         )
     }
 }
 
 @Composable
-fun CollectionList(totals: List<collecionTotalCollector>) {
+private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () -> Unit, onPay: () -> Unit) {
+    val colors = RecconTheme.colors.recollection
+    ModuleHeader {
+        Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp).size(48.dp)) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al inicio")
+            }
+            Text("Recolección", style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+            Spacer(Modifier.weight(1f))
+            if (tab == 0 && state.toPay.isNotEmpty()) {
+                Button(
+                    onClick = onPay,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Pagar", fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (tab == 0) {
+                Text(
+                    "${formatNumber(state.kgToday)} kg",
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
+                    color = colors.onSoft
+                )
+                Text(
+                    "hoy · ${money(state.pendingTotal)} por pagar",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            } else {
+                Text(
+                    com.rojasdev.apprecconproject.domain.model.compactMoney(state.paidThisMonth),
+                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
+                    color = colors.onSoft
+                )
+                Text(
+                    "pagados este mes",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 4.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun CollectorList(
+    state: RecollectionUiState,
+    onOpen: (Int) -> Unit,
+    onRegister: (CollectorRow) -> Unit,
+    onDelete: (CollectorRow) -> Unit
+) {
+    if (!state.isLoading && state.rows.isEmpty()) {
+        EmptyState("Registra todo tu equipo de recolectores con el botón «Recolector»")
+        return
+    }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        items(state.rows, key = { it.id }) { row ->
+            CollectorCard(row, onOpen = { onOpen(row.id) }, onRegister = { onRegister(row) }, onDelete = { onDelete(row) })
+        }
+    }
+}
+
+@Composable
+private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () -> Unit, onDelete: () -> Unit) {
+    val colors = RecconTheme.colors.recollection
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+        Row(
+            modifier = Modifier.padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.weight(1f).clickable(onClickLabel = "Ver detalle de ${row.name}", onClick = onOpen),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                InitialAvatar(row.name)
+                Column {
+                    Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                    Text(
+                        when {
+                            !row.hasPending -> "Sin recolecciones por pagar"
+                            row.kgToday > 0 -> "${formatNumber(row.kgToday)} kg hoy"
+                            else -> "Sin registro hoy"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            if (!row.hasPending) {
+                OutlinedButton(
+                    onClick = onDelete,
+                    shape = RoundedCornerShape(16.dp),
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Eliminar a ${row.name}")
+                }
+            }
+            Button(
+                onClick = onRegister,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.size(48.dp)
+            ) {
+                Icon(Icons.Default.Add, contentDescription = "Registrar recolección de ${row.name}")
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaidList(state: RecollectionUiState) {
+    if (!state.isLoading && state.paidWeeks.isEmpty()) {
+        EmptyState("Aún no hay pagos registrados")
+        return
+    }
+    val colors = RecconTheme.colors.recollection
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        items(totals) { item ->
-            CollectionCard(item)
-        }
-    }
-}
-
-@Composable
-fun CollectionCard(item: collecionTotalCollector) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Surface(
-                modifier = Modifier.size(48.dp),
-                shape = CircleShape,
-                color = ThunderbirdLegacy.copy(alpha = 0.1f)
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_recolector),
-                    contentDescription = null,
-                    modifier = Modifier.padding(8.dp),
-                    tint = ThunderbirdLegacy
-                )
+        state.paidWeeks.forEach { week ->
+            item(key = "w${week.start}") {
+                Text(week.label, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
-            Spacer(modifier = Modifier.width(16.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = item.name_recolector ?: "Desconocido",
-                    style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Sora,
-                    fontWeight = FontWeight.Black
-                )
-                Text(
-                    text = "${item.kg_collection} Kg recolectados",
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Sora,
-                    color = Color.Gray
-                )
-            }
-            Text(
-                text = "$${item.price_total.toInt()}",
-                style = MaterialTheme.typography.titleLarge,
-                fontFamily = Sora,
-                fontWeight = FontWeight.Black,
-                color = ThunderbirdLegacy
-            )
-        }
-    }
-}
-
-@Composable
-fun CollectorsList(
-    collectors: List<RecolectoresEntity>,
-    onArchive: (Int) -> Unit
-) {
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        items(collectors) { collector ->
-            ListItem(
-                headlineContent = { Text(collector.name, fontFamily = Sora, fontWeight = FontWeight.Black) },
-                supportingContent = { Text("Estado: ${collector.state.uppercase()}", fontFamily = Sora) },
-                leadingContent = {
-                    Surface(
-                        shape = CircleShape,
-                        color = ThunderbirdLegacy.copy(alpha = 0.1f)
+            items(week.items, key = { "${week.start}-${it.collectorId}" }) { paid ->
+                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Icon(
-                            painter = painterResource(id = R.drawable.ic_recolector),
-                            contentDescription = null,
-                            modifier = Modifier.padding(8.dp),
-                            tint = ThunderbirdLegacy
-                        )
+                        Box(
+                            Modifier.size(46.dp).background(colors.soft, RoundedCornerShape(16.dp)),
+                            contentAlignment = Alignment.Center
+                        ) { Icon(Icons.Default.Payments, contentDescription = null, tint = colors.onSoft) }
+                        Column(Modifier.weight(1f)) {
+                            Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                            Text(
+                                "${formatNumber(paid.kg)} kg",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        // "Ver comprobante" belongs to V9 (a later task): no entry point yet.
+                        Text(money(paid.total), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     }
-                },
-                trailingContent = {
-                    TextButton(onClick = { collector.id?.let { onArchive(it) } }) {
-                        Text("ARCHIVAR", fontFamily = Sora, color = Color.Gray, fontSize = 10.sp)
-                    }
-                },
-                colors = ListItemDefaults.colors(containerColor = Color.White),
-                modifier = Modifier
-                    .background(Color.White, RoundedCornerShape(8.dp))
-                    .padding(4.dp)
-            )
+                }
+            }
         }
     }
 }

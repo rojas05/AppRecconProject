@@ -1,0 +1,234 @@
+package com.rojasdev.apprecconproject.ui.recollection
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rojasdev.apprecconproject.ui.main.formatNumber
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+
+/** V13: collector detail with the 7-day chart and the pending collections ("Actualizar"). */
+@Composable
+fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewModel = hiltViewModel()) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    var editing by remember { mutableStateOf<PendingItem?>(null) }
+    var renaming by remember { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val colors = RecconTheme.colors.recollection
+
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showSnackbar(it)
+            viewModel.messageShown()
+        }
+    }
+
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+            ModuleHeader {
+                Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver a Recolección")
+                    }
+                    InitialAvatar(state.name, size = 40.dp, filled = true)
+                    Text(state.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                    Box {
+                        var menu by remember { mutableStateOf(false) }
+                        IconButton(onClick = { menu = true }, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Default.MoreVert, contentDescription = "Más opciones: cambiar nombre")
+                        }
+                        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                            DropdownMenuItem(text = { Text("Cambiar nombre") }, onClick = { menu = false; renaming = true })
+                        }
+                    }
+                }
+                Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Recolectado", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(
+                            buildAnnotatedString {
+                                append(formatNumber(state.kg))
+                                withStyle(SpanStyle(fontSize = 16.sp)) { append(" kg") }
+                            },
+                            style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
+                            color = colors.onSoft
+                        )
+                    }
+                    Box(Modifier.width(1.dp).height(52.dp).background(colors.onSoft.copy(alpha = 0.18f)))
+                    Column(Modifier.weight(1f).padding(start = 4.dp)) {
+                        Text("Total a pagar", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(money(state.total), style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp))
+                    }
+                }
+            }
+            LazyColumn(
+                Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item { KgChart(state) }
+                item {
+                    Text(
+                        "Recolecciones por pagar",
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
+                        modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
+                    )
+                }
+                if (!state.isLoading && state.items.isEmpty()) {
+                    item { Text("No hay recolecciones por pagar", color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                }
+                items(state.items, key = { it.id }) { item -> PendingRow(item) { editing = item } }
+            }
+        }
+    }
+
+    editing?.let { item ->
+        RegisterSheet(
+            title = "Actualizar recolección",
+            subtitle = "${state.name} · ${item.day} ${item.time}",
+            initialKg = formatNumber(item.kg).replace(".", ""),
+            initialFeeding = item.withFeeding,
+            priceWith = state.priceWith,
+            priceWithout = state.priceWithout,
+            onDismiss = { editing = null },
+            onConfirm = { kg, feeding ->
+                viewModel.update(item.id, kg, feeding)
+                editing = null
+            }
+        )
+    }
+    if (renaming) {
+        var name by remember { mutableStateOf(state.name) }
+        AlertDialog(
+            onDismissRequest = { renaming = false },
+            title = { Text("Cambiar nombre") },
+            text = {
+                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text("Nombre del trabajador") })
+            },
+            confirmButton = {
+                TextButton(enabled = name.isNotBlank(), onClick = { viewModel.rename(name); renaming = false }) { Text("Guardar") }
+            },
+            dismissButton = { TextButton(onClick = { renaming = false }) { Text("Cancelar") } }
+        )
+    }
+}
+
+@Composable
+private fun KgChart(state: DetailUiState) {
+    val colors = RecconTheme.colors.recollection
+    val bar = colors.onSoft
+    val track = colors.soft
+    Surface(shape = RoundedCornerShape(22.dp), color = MaterialTheme.colorScheme.surface) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Bottom) {
+                Text("Kilos por día", style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                Text("Últimos 7 días", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            val max = (state.chartKg.maxOrNull() ?: 0.0).coerceAtLeast(1.0)
+            Canvas(Modifier.fillMaxWidth().height(96.dp).padding(top = 10.dp)) {
+                val n = state.chartKg.size.coerceAtLeast(1)
+                val slot = size.width / n
+                val w = slot * 0.5f
+                state.chartKg.forEachIndexed { i, kg ->
+                    val x = i * slot + (slot - w) / 2
+                    drawRoundRect(track, Offset(x, 0f), Size(w, size.height), CornerRadius(8f))
+                    val h = (size.height * (kg / max)).toFloat()
+                    if (h > 0f) drawRoundRect(bar, Offset(x, size.height - h), Size(w, h), CornerRadius(8f))
+                }
+            }
+            Row(Modifier.fillMaxWidth()) {
+                state.chartLabels.forEach {
+                    Text(it, Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("Promedio ${formatNumber(state.averageKg)} kg por día", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                state.bestDay?.let {
+                    Text("Mejor día: $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
+    val colors = RecconTheme.colors.recollection
+    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+        Row(
+            Modifier.padding(start = 14.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Column(Modifier.width(62.dp)) {
+                Text(item.day, style = MaterialTheme.typography.titleSmall)
+                Text(item.time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("${formatNumber(item.kg)} kg · ${money(item.total)}", style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp))
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (item.withFeeding) colors.soft else MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Text(
+                        (if (item.withFeeding) "Con alimentación" else "Sin alimentación") + " · ${money(item.price)}",
+                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                        color = if (item.withFeeding) colors.onSoft else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+                    )
+                }
+            }
+            IconButton(onClick = onUpdate, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Edit, contentDescription = "Actualizar recolección de ${item.day} ${item.time}")
+            }
+        }
+    }
+}
