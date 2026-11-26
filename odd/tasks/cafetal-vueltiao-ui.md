@@ -20,6 +20,7 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S16. "Si pasa todos los nuevos iconos a la app y usalos": every new icon of the "Assets de la app" board (docs/producto/assets/app-icons) becomes a VectorDrawable and replaces the equivalent icons in the Compose UI; share stays Icons.Outlined.Share (S11); "atrás" uses the chevron of the mockups.
 - S17. "Agrege una pantalla y que tareas falta a relizar con el plan que tenemos": add the help/support screen (legacy WhatsApp help, assistant explanations, "Apoye a Reccon" interstitial only with consent); legacy "delete all data" not implemented (irreversible, owner decision). Also report what remains of the plan.
 - S18. "Coloca tambien nuestra redes y pagina web, ahora pasemos a la limpieza tecnica y las fechas de java.time": Facebook page + website (only URLs found in the repo) in Ayuda; plan §1 cleanup; plan §3/§5 java.time with desugaring.
+- S19. "continua con la navegacion": plan §3 "Migrar a rutas type-safe (@Serializable, Navigation 2.8+); suma el plugin kotlinx-serialization".
 - S6. Plan constraints: 100% Compose, minSdk 23, DB schema unchanged unless migrated, no new dependency without need.
 
 ## Tasks
@@ -48,6 +49,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 
 - [x] T17 (S18) Social networks + website in Ayuda; technical cleanup (kapt leftovers, catalog aliases, hilt-navigation-compose version.ref, Kotlin 2.4.21, Compose BOM 2026.09.00, desugaring) — inline — commits: ed7b7a6, 5ecc9ca
 - [x] T18 (S18) Dates with java.time in non-legacy code (stored formats unchanged) — delegated writer — commit: 4c25576
+
+- [ ] T19 (S19) Type-safe navigation routes (@Serializable, Navigation 2.9) — delegated writer — in progress
 
 ## Log
 
