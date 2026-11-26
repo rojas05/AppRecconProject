@@ -1,8 +1,9 @@
 package com.rojasdev.apprecconproject.domain.model
 
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import java.time.temporal.TemporalAdjusters
 
 /** Kilos of one collector over a set of collections. */
 data class CollectorKg(val collectorId: Int, val kg: Double)
@@ -38,21 +39,12 @@ fun canDeleteCollector(collectorId: Int, pendingCollectorIds: Collection<Long>):
 fun kgByDay(collections: List<Pair<String, Double>>, days: List<String>): List<Double> =
     days.map { day -> collections.filter { it.first.startsWith(day) }.sumOf { it.second } }
 
-private fun iso(pattern: String) = SimpleDateFormat(pattern, Locale.US)
-
 /** Monday of the week containing [date] ("yyyy-MM-dd..."), as "yyyy-MM-dd". */
-fun weekStart(date: String): String {
-    val cal = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(date.take(10))!! }
-    cal.add(Calendar.DAY_OF_YEAR, -((cal.get(Calendar.DAY_OF_WEEK) + 5) % 7))
-    return iso("yyyy-MM-dd").format(cal.time)
-}
+fun weekStart(date: String): String =
+    parseDay(date).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toIso()
 
 /** Sunday closing the week that starts on [start] ("yyyy-MM-dd"), as "yyyy-MM-dd". */
-fun weekEnd(start: String): String {
-    val cal = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(start)!! }
-    cal.add(Calendar.DAY_OF_YEAR, 6)
-    return iso("yyyy-MM-dd").format(cal.time)
-}
+fun weekEnd(start: String): String = parseDay(start).plusDays(6).toIso()
 
 /** Paid collections grouped by Monday-first week (newest first), then summed per collector. */
 fun groupPaidByWeek(rows: List<PaidRow>): List<PaidWeek> =
@@ -76,13 +68,11 @@ sealed interface DayKind {
 }
 
 /** Today / yesterday / any other day ("yyyy-MM-dd..."), as in V13. */
-fun dayKind(date: String, today: Calendar): DayKind {
-    val day = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(date.take(10))!! }
-    val diff = ((today.timeInMillis - day.timeInMillis) / 86_400_000L).toInt()
-    val sameDay = iso("yyyy-MM-dd").format(today.time) == date.take(10)
+fun dayKind(date: String, today: LocalDate): DayKind {
+    val day = parseDay(date)
     return when {
-        sameDay -> DayKind.Today
-        diff in 0..1 -> DayKind.Yesterday
+        day == today -> DayKind.Today
+        ChronoUnit.DAYS.between(day, today) == 1L -> DayKind.Yesterday
         else -> DayKind.Weekday(date.take(10))
     }
 }

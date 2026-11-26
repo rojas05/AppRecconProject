@@ -2,10 +2,10 @@ package com.rojasdev.apprecconproject.domain.model
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.Calendar
+import java.time.LocalDate
 
 class ReportRulesTest {
-    private fun day(y: Int, m: Int, d: Int) = Calendar.getInstance().apply { clear(); set(y, m - 1, d, 12, 0) }
+    private fun day(y: Int, m: Int, d: Int) = LocalDate.of(y, m, d)
 
     private fun entry(id: Int, name: String, kg: Double, price: Double, feeding: String, date: String) =
         CollectionEntry(id, id, name, kg, kg * price, price, feeding, date)

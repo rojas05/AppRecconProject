@@ -62,6 +62,7 @@ import com.rojasdev.apprecconproject.ui.common.MIME_PDF
 import com.rojasdev.apprecconproject.ui.common.MIME_XLSX
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.monthYear
 import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
@@ -74,8 +75,9 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 import com.rojasdev.apprecconproject.ui.theme.Sora
 import java.io.File
-import java.text.SimpleDateFormat
-import java.util.Date
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -224,8 +226,7 @@ private fun periodText(period: ReportPeriod): String = when (period.kind) {
     ReportKind.Weekly -> weekRange(period.start, period.end, stringResource(R.string.common_day_month_pattern)).let {
         stringResource(R.string.common_week_range, it.first, it.second)
     }
-    ReportKind.Monthly -> SimpleDateFormat("MMMM 'de' yyyy", spanish)
-        .format(SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(period.start)!!).replaceFirstChar { it.titlecase(spanish) }
+    ReportKind.Monthly -> monthYear(period.start).replaceFirstChar { it.titlecase(spanish) }
     ReportKind.Annual -> stringResource(R.string.reports_year_label, period.start.take(4))
 }
 
@@ -302,7 +303,7 @@ private fun Bars(values: List<Double>) {
 private fun GeneratedRow(file: StoredReport, softColor: Color, onShare: () -> Unit, onSave: () -> Unit) {
     val meta = stringResource(
         R.string.reports_file_meta,
-        SimpleDateFormat("d MMM, h:mm a", spanish).format(Date(file.modified)),
+        DateTimeFormatter.ofPattern("d MMM, h:mm a", spanish).format(Instant.ofEpochMilli(file.modified).atZone(ZoneId.systemDefault())),
         maxOf(1L, file.bytes / 1024).toInt()
     )
     Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {

@@ -54,6 +54,7 @@ private tailrec fun Context.findActivity(): Activity? =
 @Composable
 fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
     val context = LocalContext.current
+    val noAppMessage = stringResource(R.string.help_no_facebook)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var noWhatsApp by remember { mutableStateOf(false) }
@@ -123,7 +124,7 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
                         } catch (e: ActivityNotFoundException) {
-                            scope.launch { snackbar.showSnackbar(context.getString(R.string.help_no_facebook)) }
+                            scope.launch { snackbar.showSnackbar(noAppMessage) }
                         }
                     }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
                 }

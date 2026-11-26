@@ -18,12 +18,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
-import java.util.Calendar
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class MainUiState(
     val isLoading: Boolean = true,
-    val dayMillis: Long = 0L,
+    val day: LocalDate = LocalDate.EPOCH,
     @StringRes val greeting: Int = R.string.common_greeting_morning,
     val kgLast7Days: List<Double> = List(7) { 0.0 }, // oldest first, last = today
     val kgThisWeek: Double = 0.0,
@@ -47,7 +47,8 @@ class MainViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<MainUiState> = dayTicker().flatMapLatest { now ->
-        val days = lastDays(now)
+        val today = now.toLocalDate()
+        val days = lastDays(today)
         combine(
             combine(days.map { analyticsRepository.observeKgOn(it) }) { it.toList() },
             analyticsRepository.observeLaborOn(days.last()),
@@ -60,10 +61,10 @@ class MainViewModel @Inject constructor(
         ) { kg, labor, collectors, pending, prices ->
             MainUiState(
                 isLoading = false,
-                dayMillis = now.timeInMillis,
-                greeting = greetingRes(now.get(Calendar.HOUR_OF_DAY)),
+                day = today,
+                greeting = greetingRes(now.hour),
                 kgLast7Days = kg,
-                kgThisWeek = kg.takeLast(daysIntoWeek(now)).sum(),
+                kgThisWeek = kg.takeLast(daysIntoWeek(today)).sum(),
                 activeCollectors = collectors.size,
                 collectorInitials = collectors.take(3).map { it.name.trim().take(1).uppercase() },
                 pendingPayment = pending,

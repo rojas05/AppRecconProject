@@ -37,7 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -51,9 +51,8 @@ import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
 import com.rojasdev.apprecconproject.domain.model.dayKind
 import com.rojasdev.apprecconproject.ui.common.longDate
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /** V10 · Configuración: prices, theme, app icon and backup. */
@@ -68,12 +67,12 @@ fun ConfigurationScreen(
     val prices by pricesViewModel.uiState.collectAsStateWithLifecycle()
     var edit by remember { mutableStateOf<PriceEdit?>(null) }
     val snackbar = remember { SnackbarHostState() }
-    val context = LocalContext.current
+    val resources = LocalResources.current
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME), viewModel::exportBackup)
 
     LaunchedEffect(state.message) {
         state.message?.let {
-            snackbar.showSnackbar(context.getString(it))
+            snackbar.showSnackbar(resources.getString(it))
             viewModel.messageShown()
         }
     }
@@ -136,7 +135,7 @@ fun ConfigurationScreen(
 
 private const val BACKUP_MIME = "application/octet-stream"
 
-private fun backupFileName() = "reccon-copia-${SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())}.db"
+private fun backupFileName() = "reccon-copia-${LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US))}.db"
 
 @Composable
 private fun kiloValue(price: PriceSetting) = if (price.id == null) stringResource(R.string.settings_no_price) else money(price.cost)
@@ -144,7 +143,7 @@ private fun kiloValue(price: PriceSetting) = if (price.id == null) stringResourc
 @Composable
 private fun lastBackupLabel(date: String?): String {
     if (date == null) return stringResource(R.string.settings_backup_never)
-    val whenLabel = when (val kind = dayKind(date, Calendar.getInstance())) {
+    val whenLabel = when (val kind = dayKind(date, LocalDate.now())) {
         DayKind.Today -> stringResource(R.string.settings_backup_today)
         DayKind.Yesterday -> stringResource(R.string.settings_backup_yesterday)
         is DayKind.Weekday -> longDate(kind.date)

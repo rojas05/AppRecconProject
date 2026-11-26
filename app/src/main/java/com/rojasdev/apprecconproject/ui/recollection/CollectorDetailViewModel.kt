@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.domain.model.parseDay
 import com.rojasdev.apprecconproject.R
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
@@ -22,7 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 
@@ -74,11 +75,10 @@ class CollectorDetailViewModel @Inject constructor(
             settingsRepository.observeActivePrice("yes"),
             settingsRepository.observeActivePrice("no")
         ) { collector, pending, yes, no ->
-            val days = lastDays(today)
+            val days = lastDays(today.toLocalDate())
             val perDay = kgByDay(pending.map { it.date to it.kg }, days)
             val withData = perDay.filter { it > 0 }
-            val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-            val weekday = SimpleDateFormat("EEEE", Locale.forLanguageTag("es-CO"))
+            val weekday = DateTimeFormatter.ofPattern("EEEE", Locale.forLanguageTag("es-CO"))
             val best = perDay.indices.maxByOrNull { perDay[it] }?.takeIf { perDay[it] > 0 }
             DetailUiState(
                 isLoading = false,
@@ -89,9 +89,9 @@ class CollectorDetailViewModel @Inject constructor(
                     PendingItem(c.id, c.date, c.kg, c.total, c.price, c.feeding == "yes")
                 },
                 chartKg = perDay,
-                chartLabels = days.map { d -> weekday.format(iso.parse(d)!!).take(1).uppercase() },
+                chartLabels = days.map { d -> weekday.format(parseDay(d)).take(1).uppercase() },
                 averageKg = if (withData.isEmpty()) 0.0 else withData.sum() / withData.size,
-                bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(iso.parse(days[i])!!) },
+                bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(parseDay(days[i])) },
                 bestDayIsToday = best == days.lastIndex,
                 priceWith = yes?.cost,
                 priceWithout = no?.cost

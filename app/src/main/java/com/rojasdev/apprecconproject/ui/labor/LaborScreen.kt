@@ -68,9 +68,8 @@ import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 internal fun money(value: Double) = "$ ${formatNumber(value)}"
@@ -92,7 +91,7 @@ fun LaborScreen(
     var editing by remember { mutableStateOf<LaborRow?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val colors = RecconTheme.colors.labor
-    val todayName = remember { SimpleDateFormat("EEEE d", Locale.forLanguageTag("es-CO")).format(Date()) }
+    val todayName = remember { DateTimeFormatter.ofPattern("EEEE d", Locale.forLanguageTag("es-CO")).format(LocalDate.now()) }
     val subtitle = stringResource(R.string.labor_today_subtitle, todayName)
 
     val message = state.message?.let { stringResource(it) }
@@ -260,7 +259,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
         EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty))
         return
     }
-    val today = remember { Calendar.getInstance() }
+    val today = remember { LocalDate.now() }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),

@@ -5,6 +5,7 @@ import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rojasdev.apprecconproject.domain.model.toIso
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
 import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
@@ -17,9 +18,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 
 data class ConfigurationUiState(
@@ -42,7 +42,7 @@ class ConfigurationViewModel @Inject constructor(
     val uiState: StateFlow<ConfigurationUiState> = combine(
         preferences.themeMode, preferences.lastBackupMillis, message
     ) { theme, last, msg ->
-        ConfigurationUiState(theme, last?.let { SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date(it)) }, msg)
+        ConfigurationUiState(theme, last?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toIso() }, msg)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfigurationUiState(preferences.themeMode.value))
 
     fun setTheme(mode: ThemeMode) = preferences.setThemeMode(mode)

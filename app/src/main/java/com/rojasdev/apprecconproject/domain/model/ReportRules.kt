@@ -1,8 +1,8 @@
 package com.rojasdev.apprecconproject.domain.model
 
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.TemporalAdjusters
 
 enum class ReportKind { Weekly, Monthly, Annual }
 
@@ -49,53 +49,38 @@ data class ReportTotals(
 /** A per-kilo price that was applied in the period. */
 data class PriceUse(val feeding: String, val price: Int, val kg: Double)
 
-private fun iso() = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
-private fun parseIso(date: String): Calendar = Calendar.getInstance().apply { time = iso().parse(date)!! }
-
-private fun Calendar.format(): String = iso().format(time)
-
-private fun Calendar.plusDays(n: Int): Calendar = (clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, n) }
-
 /** Weekly: the Monday-based week of [today]; monthly: its calendar month; annual: its calendar year. */
-fun reportPeriod(kind: ReportKind, today: Calendar): ReportPeriod = when (kind) {
+fun reportPeriod(kind: ReportKind, today: LocalDate): ReportPeriod = when (kind) {
     ReportKind.Weekly -> {
-        val monday = today.plusDays(-(daysIntoWeek(today) - 1))
-        ReportPeriod(kind, monday.format(), monday.plusDays(6).format())
+        val monday = today.minusDays(daysIntoWeek(today) - 1L)
+        ReportPeriod(kind, monday.toIso(), monday.plusDays(6).toIso())
     }
     ReportKind.Monthly -> {
-        val first = (today.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, 1) }
-        val last = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, getActualMaximum(Calendar.DAY_OF_MONTH)) }
-        ReportPeriod(kind, first.format(), last.format())
+        val first = today.withDayOfMonth(1)
+        ReportPeriod(kind, first.toIso(), first.with(TemporalAdjusters.lastDayOfMonth()).toIso())
     }
-    ReportKind.Annual -> {
-        val year = today.get(Calendar.YEAR)
-        ReportPeriod(kind, "$year-01-01", "$year-12-31")
-    }
+    ReportKind.Annual -> ReportPeriod(kind, "${today.year}-01-01", "${today.year}-12-31")
 }
 
 fun reportBuckets(period: ReportPeriod): List<ReportBucket> = when (period.kind) {
     ReportKind.Weekly -> {
-        val start = parseIso(period.start)
-        (0..6).map { start.plusDays(it).format().let { d -> ReportBucket(d, d) } }
+        val start = parseDay(period.start)
+        (0..6).map { start.plusDays(it.toLong()).toIso().let { d -> ReportBucket(d, d) } }
     }
     ReportKind.Monthly -> {
         val buckets = mutableListOf<ReportBucket>()
-        var cursor = parseIso(period.start)
-        while (cursor.format() <= period.end) {
-            val weekEnd = minOf(cursor.plusDays(7 - daysIntoWeek(cursor)).format(), period.end)
-            buckets += ReportBucket(cursor.format(), weekEnd)
-            cursor = parseIso(weekEnd).plusDays(1)
+        val end = parseDay(period.end)
+        var cursor = parseDay(period.start)
+        while (cursor <= end) {
+            val weekEnd = minOf(cursor.plusDays(7L - daysIntoWeek(cursor)), end)
+            buckets += ReportBucket(cursor.toIso(), weekEnd.toIso())
+            cursor = weekEnd.plusDays(1)
         }
         buckets
     }
     ReportKind.Annual -> {
         val year = period.start.take(4).toInt()
-        (0..11).map { m ->
-            val first = Calendar.getInstance().apply { clear(); set(year, m, 1) }
-            val last = (first.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, getActualMaximum(Calendar.DAY_OF_MONTH)) }
-            ReportBucket(first.format(), last.format())
-        }
+        (1..12).map { m -> YearMonth.of(year, m).let { ReportBucket(it.atDay(1).toIso(), it.atEndOfMonth().toIso()) } }
     }
 }
 

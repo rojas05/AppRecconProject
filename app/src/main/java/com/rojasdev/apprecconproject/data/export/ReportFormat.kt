@@ -5,9 +5,12 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.ReportBucket
 import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.ReportPeriod
+import com.rojasdev.apprecconproject.domain.model.STORED_DATE_TIME
+import com.rojasdev.apprecconproject.domain.model.parseDay
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val spanish: Locale = Locale.forLanguageTag("es-CO")
@@ -16,17 +19,18 @@ internal fun kgText(value: Double): String = DecimalFormat("#,##0.0", DecimalFor
 
 internal fun moneyText(value: Double): String = "$ " + DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(value)
 
-private fun iso(date: String) = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date)!!
+private fun spanishFormat(pattern: String, date: String) =
+    DateTimeFormatter.ofPattern(pattern, spanish).format(parseDay(date))
 
 private fun pattern(pattern: String, date: String) =
-    SimpleDateFormat(pattern, spanish).format(iso(date)).replaceFirstChar { it.titlecase(spanish) }
+    spanishFormat(pattern, date).replaceFirstChar { it.titlecase(spanish) }
 
 /** "23 al 29 de noviembre de 2026", "Noviembre de 2026" or "Año 2026". */
 internal fun periodLabel(context: Context, period: ReportPeriod): String = when (period.kind) {
     ReportKind.Weekly -> context.getString(
         R.string.report_period_range,
-        SimpleDateFormat("d 'de' MMMM", spanish).format(iso(period.start)),
-        SimpleDateFormat("d 'de' MMMM 'de' yyyy", spanish).format(iso(period.end))
+        spanishFormat("d 'de' MMMM", period.start),
+        spanishFormat("d 'de' MMMM 'de' yyyy", period.end)
     )
     ReportKind.Monthly -> pattern("MMMM 'de' yyyy", period.start)
     ReportKind.Annual -> context.getString(R.string.report_period_year, period.start.take(4))
@@ -57,5 +61,5 @@ internal fun kindTitle(context: Context, kind: ReportKind): String = context.get
 )
 
 internal fun processedText(report: com.rojasdev.apprecconproject.domain.model.Report): String =
-    SimpleDateFormat("d 'de' MMMM 'de' yyyy, h:mm a", spanish)
-        .format(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(report.generatedAt)!!)
+    DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy, h:mm a", spanish)
+        .format(LocalDateTime.parse(report.generatedAt, STORED_DATE_TIME))

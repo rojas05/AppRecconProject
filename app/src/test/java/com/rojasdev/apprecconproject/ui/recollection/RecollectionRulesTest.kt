@@ -16,7 +16,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Calendar
+import java.time.LocalDate
 
 class RecollectionRulesTest {
 
@@ -82,7 +82,7 @@ class RecollectionRulesTest {
 
     @Test
     fun dayKindIsTodayYesterdayOrWeekday() {
-        val today = Calendar.getInstance().apply { clear(); set(2026, Calendar.NOVEMBER, 26, 12, 0) }
+        val today = LocalDate.of(2026, 11, 26)
         assertEquals(DayKind.Today, dayKind("2026-11-26 10:42:00", today))
         assertEquals(DayKind.Yesterday, dayKind("2026-11-25 10:42:00", today))
         assertEquals(DayKind.Weekday("2026-11-23"), dayKind("2026-11-23 15:50:00", today))

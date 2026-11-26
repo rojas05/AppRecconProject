@@ -138,7 +138,7 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
     }
 
     editing?.let { item ->
-        val today = remember { java.util.Calendar.getInstance() }
+        val today = remember { java.time.LocalDate.now() }
         RegisterSheet(
             title = stringResource(R.string.collector_detail_update_title),
             subtitle = stringResource(R.string.collector_detail_update_subtitle, state.name, dayLabel(item.date, today), timeLabel(item.date)),
@@ -211,7 +211,7 @@ private fun KgChart(state: DetailUiState) {
 @Composable
 private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
     val colors = RecconTheme.colors.recollection
-    val day = dayLabel(item.date, remember { java.util.Calendar.getInstance() })
+    val day = dayLabel(item.date, remember { java.time.LocalDate.now() })
     val time = timeLabel(item.date)
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Row(

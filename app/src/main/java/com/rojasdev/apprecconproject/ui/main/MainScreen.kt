@@ -1,6 +1,6 @@
 package com.rojasdev.apprecconproject.ui.main
 
-import java.util.Calendar
+import java.time.LocalDate
 import com.rojasdev.apprecconproject.ui.common.dateLabel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -113,7 +113,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
         ) {
             HomeTopBar(onHelp = { onNavigate("ayuda") }, onSettings = { onNavigate("configuracion") })
             Column {
-                Text(remember(uiState.dayMillis) { dateLabel(Calendar.getInstance().apply { timeInMillis = uiState.dayMillis }, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(remember(uiState.day) { dateLabel(uiState.day, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
             }
             TodayHeroCard(uiState)
@@ -421,7 +421,7 @@ private fun SmallModuleTile(
 
 private val previewState = MainUiState(
     isLoading = false,
-    dayMillis = Calendar.getInstance().apply { clear(); set(2026, 10, 24, 8, 0) }.timeInMillis,
+    day = LocalDate.of(2026, 11, 24),
     greeting = R.string.common_greeting_morning,
     kgLast7Days = listOf(1050.0, 1150.0, 1000.0, 1250.0, 0.0, 1056.0, 1248.0),
     kgThisWeek = 7053.0,

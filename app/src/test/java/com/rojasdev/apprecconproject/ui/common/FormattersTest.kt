@@ -3,12 +3,12 @@ package com.rojasdev.apprecconproject.ui.common
 import com.rojasdev.apprecconproject.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.util.Calendar
+import java.time.LocalDate
 
 class FormattersTest {
 
     private fun day(year: Int, month: Int, dayOfMonth: Int) =
-        Calendar.getInstance().apply { clear(); set(year, month - 1, dayOfMonth) }
+        LocalDate.of(year, month, dayOfMonth)
 
     @Test
     fun greetingFollowsTheHour() {
@@ -34,6 +34,14 @@ class FormattersTest {
     fun compactMoneyUsesMillionsOnlyAboveAMillion() {
         assertEquals("$ 873.600", compactMoney(873_600.0))
         assertEquals("$ 1,55 M", compactMoney(1_550_000.0))
+    }
+
+    @Test
+    fun monthNamesAreSpanishAndCapitalized() {
+        val names = monthNames()
+        assertEquals(12, names.size)
+        assertEquals("Enero", names[0])
+        assertEquals("Diciembre", names[11])
     }
 
     @Test

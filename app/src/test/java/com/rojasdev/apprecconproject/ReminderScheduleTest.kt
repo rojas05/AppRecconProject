@@ -2,18 +2,29 @@ package com.rojasdev.apprecconproject
 
 import org.junit.Assert.assertEquals
 import org.junit.Test
-import java.text.SimpleDateFormat
-import java.util.Calendar
+import java.time.Instant
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class ReminderScheduleTest {
 
-    private fun at(text: String) = Calendar.getInstance().apply {
-        time = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).parse(text)!!
-    }
+    private val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)
 
-    private fun next(text: String) =
-        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).format(nextSaturdayAt8(at(text)))
+    private fun at(text: String, zone: ZoneId = ZoneId.systemDefault()): ZonedDateTime =
+        LocalDateTime.parse(text, fmt).atZone(zone)
+
+    private fun next(text: String, zone: ZoneId = ZoneId.systemDefault()) =
+        fmt.format(Instant.ofEpochMilli(nextSaturdayAt8(at(text, zone))).atZone(zone))
+
+    @Test
+    fun saturdayAcrossTheEuropeDstChangeStaysAtEightLocal() =
+        assertEquals("2026-03-28 08:00", next("2026-03-27 10:00", ZoneId.of("Europe/Madrid")))
+
+    @Test
+    fun nextSaturdayCrossesYearEnd() = assertEquals("2027-01-02 08:00", next("2026-12-30 10:00"))
 
     @Test
     fun weekdayGoesToThisSaturday() = assertEquals("2026-11-28 08:00", next("2026-11-26 10:15"))

@@ -40,7 +40,9 @@ import com.rojasdev.apprecconproject.ui.Routes
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.util.Calendar
+import java.time.DayOfWeek
+import java.time.ZonedDateTime
+import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
 /**
@@ -131,7 +133,7 @@ class AppActivity : ComponentActivity() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextSaturdayAt8(Calendar.getInstance()), pendingIntent)
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextSaturdayAt8(ZonedDateTime.now()), pendingIntent)
     }
 
     /** Google UMP consent first; ads are initialised only when they may be requested. */
@@ -166,15 +168,9 @@ class AppActivity : ComponentActivity() {
 }
 
 /** Next Saturday at 8:00 strictly after [now] (a Saturday after 8:00 moves to the next week). */
-internal fun nextSaturdayAt8(now: Calendar): Long {
-    val alarm = (now.clone() as Calendar).apply {
-        set(Calendar.HOUR_OF_DAY, 8)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val days = (Calendar.SATURDAY - now.get(Calendar.DAY_OF_WEEK) + 7) % 7
-    alarm.add(Calendar.DAY_OF_YEAR, days)
-    if (!alarm.after(now)) alarm.add(Calendar.DAY_OF_YEAR, 7)
-    return alarm.timeInMillis
+internal fun nextSaturdayAt8(now: ZonedDateTime): Long {
+    val saturday = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
+    var alarm = saturday.atTime(8, 0).atZone(now.zone)
+    if (!alarm.isAfter(now)) alarm = saturday.plusWeeks(1).atTime(8, 0).atZone(now.zone)
+    return alarm.toInstant().toEpochMilli()
 }

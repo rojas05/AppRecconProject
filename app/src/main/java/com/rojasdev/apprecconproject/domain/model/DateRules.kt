@@ -1,32 +1,35 @@
 package com.rojasdev.apprecconproject.domain.model
 
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Date
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Stored day format: "yyyy-MM-dd". */
+val ISO_DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US)
+
+/** Stored date-time format (collections, jornales, reports): "yyyy-MM-dd HH:mm:ss". */
+val STORED_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss", Locale.US)
+
+/** The day of a stored "yyyy-MM-dd..." string (anything after the first 10 characters is ignored). */
+fun parseDay(date: String): LocalDate = LocalDate.parse(date.take(10), ISO_DAY)
+
+/** The stored "yyyy-MM-dd" text of this day. */
+fun LocalDate.toIso(): String = format(ISO_DAY)
+
 /** The last [n] days up to [today], oldest first, in the stored yyyy-MM-dd format. */
-fun lastDays(today: Calendar, n: Int = 7): List<String> {
-    val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    return (n - 1 downTo 0).map { back ->
-        iso.format((today.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, -back) }.time)
-    }
-}
+fun lastDays(today: LocalDate, n: Int = 7): List<String> =
+    (n - 1 downTo 0).map { today.minusDays(it.toLong()).toIso() }
 
 /** Days elapsed in the Monday-based week, today included: 1 on Monday … 7 on Sunday. */
-fun daysIntoWeek(today: Calendar): Int = (today.get(Calendar.DAY_OF_WEEK) + 5) % 7 + 1
+fun daysIntoWeek(today: LocalDate): Int = today.dayOfWeek.value
 
 /** Same format the legacy screens store: "yyyy-MM-dd HH:mm:ss". */
-fun nowString(): String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+fun nowString(): String = LocalDateTime.now().format(STORED_DATE_TIME)
 
-/** Milliseconds from [now] to the next local midnight (at least 1). */
-fun millisUntilNextDay(now: Calendar): Long {
-    val next = (now.clone() as Calendar).apply {
-        add(Calendar.DAY_OF_YEAR, 1)
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    return (next.timeInMillis - now.timeInMillis).coerceAtLeast(1)
+/** Milliseconds from [now] to the next local midnight in its zone (at least 1); follows DST changes. */
+fun millisUntilNextDay(now: ZonedDateTime): Long {
+    val next = now.toLocalDate().plusDays(1).atStartOfDay(now.zone)
+    return (next.toInstant().toEpochMilli() - now.toInstant().toEpochMilli()).coerceAtLeast(1)
 }

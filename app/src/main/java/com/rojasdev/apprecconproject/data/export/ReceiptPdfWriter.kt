@@ -10,10 +10,13 @@ import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.res.ResourcesCompat
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.STORED_DATE_TIME
+import com.rojasdev.apprecconproject.domain.model.parseDay
 import com.rojasdev.apprecconproject.domain.model.Receipt
 import com.rojasdev.apprecconproject.domain.model.ReceiptKind
 import java.io.OutputStream
-import java.text.SimpleDateFormat
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 private val RED = Color.parseColor("#A60E18")
@@ -74,9 +77,10 @@ class ReceiptPdfWriter(private val context: Context) {
             y += 26f
         }
         pair(context.getString(if (r.kind == ReceiptKind.Collection) R.string.receipt_collector else R.string.receipt_worker), r.person)
-        val fmt = SimpleDateFormat("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-CO"))
-        val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-        pair(context.getString(R.string.receipt_week), context.getString(R.string.report_period_range, SimpleDateFormat("d 'de' MMMM", Locale.forLanguageTag("es-CO")).format(iso.parse(r.start)!!), fmt.format(iso.parse(r.end)!!)))
+        val spanish = Locale.forLanguageTag("es-CO")
+        pair(context.getString(R.string.receipt_week), context.getString(R.string.report_period_range,
+            DateTimeFormatter.ofPattern("d 'de' MMMM", spanish).format(parseDay(r.start)),
+            DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", spanish).format(parseDay(r.end))))
 
         val dash = Paint().apply { color = HAIRLINE; strokeWidth = 1f; style = Paint.Style.STROKE; pathEffect = android.graphics.DashPathEffect(floatArrayOf(4f, 4f), 0f) }
         r.lines.forEach { line ->
@@ -104,8 +108,8 @@ class ReceiptPdfWriter(private val context: Context) {
     }
 
     private fun processedLabel(r: Receipt): String =
-        SimpleDateFormat("d 'de' MMMM 'de' yyyy, h:mm a", Locale.forLanguageTag("es-CO"))
-            .format(SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).parse(r.processedAt)!!)
+        DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy, h:mm a", Locale.forLanguageTag("es-CO"))
+            .format(LocalDateTime.parse(r.processedAt, STORED_DATE_TIME))
 
     private fun stamp(c: Canvas, cx: Float, cy: Float) {
         val ring = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = RED; style = Paint.Style.STROKE; strokeWidth = 2.5f }

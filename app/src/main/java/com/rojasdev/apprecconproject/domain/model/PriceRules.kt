@@ -1,8 +1,5 @@
 package com.rojasdev.apprecconproject.domain.model
 
-import java.text.SimpleDateFormat
-import java.util.Calendar
-import java.util.Locale
 
 /** Legacy limit: AlertAddPriceWork refuses a new work price once 5 active ones exist. */
 const val WORK_PRICE_LIMIT = 5
@@ -33,14 +30,8 @@ data class PriceMonth(val key: String, val entries: List<PriceHistoryEntry>)
 
 enum class PriceFilter { ALL, COLLECTION, LABOR }
 
-private fun isoDay(): SimpleDateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-
 /** "yyyy-MM-dd" of the day before [date] ("yyyy-MM-dd..."). */
-fun dayBefore(date: String): String {
-    val fmt = isoDay()
-    val cal = Calendar.getInstance().apply { time = fmt.parse(date.take(10))!!; add(Calendar.DAY_OF_YEAR, -1) }
-    return fmt.format(cal.time)
-}
+fun dayBefore(date: String): String = parseDay(date).minusDays(1).toIso()
 
 /** Active + archived prices -> history entries, newest first. */
 fun buildPriceHistory(prices: List<PriceSetting>): List<PriceHistoryEntry> =

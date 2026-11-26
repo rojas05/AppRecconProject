@@ -2,6 +2,7 @@ package com.rojasdev.apprecconproject.ui.analytics
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rojasdev.apprecconproject.domain.model.toIso
 import com.rojasdev.apprecconproject.domain.usecase.GetAnalyticsDataUseCase
 import com.rojasdev.apprecconproject.domain.model.DailyCollection
 import com.rojasdev.apprecconproject.domain.model.DailyLabor
@@ -17,7 +18,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
-import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.YearMonth
 import java.util.*
 import javax.inject.Inject
 
@@ -42,10 +44,10 @@ class AnalyticsViewModel @Inject constructor(
     getAnalyticsDataUseCase: GetAnalyticsDataUseCase
 ) : ViewModel() {
 
-    private val selectedDate = MutableStateFlow(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
+    private val selectedDate = MutableStateFlow(LocalDate.now().toIso())
 
     /** Visible month as (year, month 1-12). */
-    private val month = MutableStateFlow(Calendar.getInstance().let { it.get(Calendar.YEAR) to it.get(Calendar.MONTH) + 1 })
+    private val month = MutableStateFlow(YearMonth.now().let { it.year to it.monthValue })
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<AnalyticsUiState> = combine(

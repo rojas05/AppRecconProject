@@ -61,7 +61,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 import com.rojasdev.apprecconproject.ui.theme.Sora
-import java.util.Calendar
+import java.time.Year
 
 /** V7 Informes · calendario: month grid with a red dot (collection) and a yellow dot (jornales), and the activities of the chosen day. */
 @Composable
@@ -164,7 +164,7 @@ private fun CalendarCard(
             val months = monthNames()
             Picker(months.getOrElse(state.currentMonth - 1) { "" }, months, onSelect = { onMonthSelected(it + 1) })
             Text(stringResource(R.string.calendar_of_year), fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            val thisYear = Calendar.getInstance().get(Calendar.YEAR)
+            val thisYear = Year.now().value
             val years = (thisYear - 5..thisYear + 1).toList()
             Picker(state.currentYear.toString(), years.map { it.toString() }, onSelect = { onYearSelected(years[it]) })
         }

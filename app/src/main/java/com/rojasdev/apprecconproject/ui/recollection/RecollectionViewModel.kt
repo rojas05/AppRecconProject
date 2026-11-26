@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.domain.model.toIso
 import com.rojasdev.apprecconproject.R
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
@@ -26,8 +27,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.text.SimpleDateFormat
-import java.util.Locale
 import javax.inject.Inject
 
 /** One line of the V2 list. */
@@ -66,7 +65,7 @@ class RecollectionViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private val data: Flow<RecollectionUiState> = dayTicker().flatMapLatest { now ->
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now.time)
+        val today = now.toLocalDate().toIso()
         combine(
             combine(
                 collectorRepository.observeCollectors(),
