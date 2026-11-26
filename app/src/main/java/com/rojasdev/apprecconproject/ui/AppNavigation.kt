@@ -7,7 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.rojasdev.apprecconproject.ui.analytics.AnalyticsScreen
 import com.rojasdev.apprecconproject.ui.configuration.ConfigurationScreen
-import com.rojasdev.apprecconproject.ui.labor.LaborScreen
+import com.rojasdev.apprecconproject.ui.labor.laborGraph
 import com.rojasdev.apprecconproject.ui.main.MainScreen
 import com.rojasdev.apprecconproject.ui.recollection.recollectionGraph
 import com.rojasdev.apprecconproject.ui.reports.ReportsScreen
@@ -44,9 +44,7 @@ fun AppNavigation(startDestination: String, openRoute: String?, adsReady: Boolea
             MainScreen(onNavigate = { navController.navigate(it) }, adsReady = adsReady)
         }
         recollectionGraph(navController)
-        composable("labor") {
-            LaborScreen(onBack = { navController.popBackStack() })
-        }
+        laborGraph(navController)
         composable(Routes.REPORTS_CALENDAR) {
             AnalyticsScreen(onBack = { navController.popBackStack() })
         }

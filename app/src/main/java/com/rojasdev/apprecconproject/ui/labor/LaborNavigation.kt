@@ -1,0 +1,12 @@
+package com.rojasdev.apprecconproject.ui.labor
+
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.composable
+
+/** Every Jornales route (V5, V6). Entry route: "labor". */
+fun NavGraphBuilder.laborGraph(navController: NavHostController) {
+    composable("labor") {
+        LaborScreen(onBack = { navController.popBackStack() })
+    }
+}
