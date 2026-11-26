@@ -1,13 +1,11 @@
 package com.rojasdev.apprecconproject.data.export
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.Picture
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import androidx.core.content.res.ResourcesCompat
@@ -70,10 +68,7 @@ class ReceiptPdfWriter(private val context: Context) {
         val right = width - cardLeft - pad
         var y = cardTop + pad
 
-        BitmapFactory.decodeResource(context.resources, R.drawable.reccon_pdf)?.let { logo ->
-            val scale = minOf(32f / logo.width, 35f / logo.height)
-            c.drawBitmap(logo, null, RectF(left, y, left + logo.width * scale, y + logo.height * scale), Paint(Paint.FILTER_BITMAP_FLAG))
-        }
+        drawLogo(context, c, left, y, 32f, 35f)
         c.drawText("Reccon", left + 42f, y + 20f, paint(RED, 22f, fredoka))
         c.drawText(context.getString(R.string.receipt_title), left + 42f, y + 34f, paint(MUTED, 11f, outfit))
         y += 35f + 24f

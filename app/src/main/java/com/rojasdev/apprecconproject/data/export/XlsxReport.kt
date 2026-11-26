@@ -85,7 +85,7 @@ private fun brandRows(
 private fun bodyHeights(first: Int, last: Int) = (first..last).associateWith { 22.0 }
 
 /** The three sheets of PlantillaExcel: the collectors table, "Jornales" and "Resumen". */
-internal fun reportSheets(context: Context, report: Report, stampPng: ByteArray? = null): List<XSheet> {
+internal fun reportSheets(context: Context, report: Report, stampPng: ByteArray? = stampPng(context)): List<XSheet> {
     val period = report.period
     val texts = XlsxTexts(
         str = { id, args -> context.getString(id, *args) },
@@ -104,6 +104,10 @@ private fun logoPng(context: Context): ByteArray? {
     drawable.draw(Canvas(bitmap))
     return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 }
+
+/** The Sello v5 stamp at twice its display width in the sheet (109 px), so it stays sharp when zoomed. */
+private fun stampPng(context: Context): ByteArray =
+    ByteArrayOutputStream().also { ReportStamp.bitmap(context, 218).compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
 
 private const val LOGO_W = 40
 private const val LOGO_H = 44

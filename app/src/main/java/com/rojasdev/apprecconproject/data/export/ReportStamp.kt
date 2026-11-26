@@ -85,3 +85,15 @@ object ReportStamp {
         return bitmap
     }
 }
+
+/** Draws the vector brand mark fitted inside [w]×[h] at ([left], [top]); vector, so the PDF stays light. */
+internal fun drawLogo(context: Context, canvas: Canvas, left: Float, top: Float, w: Float, h: Float) {
+    val logo = ContextCompat.getDrawable(context, R.drawable.reccon_logo_mark) ?: return
+    val scale = minOf(w / logo.intrinsicWidth, h / logo.intrinsicHeight)
+    canvas.save()
+    canvas.translate(left, top)
+    canvas.scale(scale, scale)
+    logo.setBounds(0, 0, logo.intrinsicWidth, logo.intrinsicHeight)
+    logo.draw(canvas)
+    canvas.restore()
+}

@@ -20,6 +20,29 @@ class ReportFormatTest {
     }
 
     @Test
+    fun weekShortLabelOfOneDayIsJustThatDay() {
+        assertEquals("1 de nov.", weekShortLabel("2026-11-01", "2026-11-01", range))
+    }
+
+    @Test
+    fun barDayRangeIsShort() {
+        assertEquals("1 al 8", barDayRange("2026-11-01", "2026-11-08", range))
+        assertEquals("30", barDayRange("2026-11-30", "2026-11-30", range))
+    }
+
+    @Test
+    fun weekPeriodNamesTheMonthOnceWhenItIsShared() {
+        assertEquals("23 al 29 de noviembre de 2026", weekPeriodText("2026-11-23", "2026-11-29", range))
+        assertEquals("26 de octubre al 1 de noviembre de 2026", weekPeriodText("2026-10-26", "2026-11-01", range))
+        assertEquals("28 de diciembre de 2026 al 3 de enero de 2027", weekPeriodText("2026-12-28", "2027-01-03", range))
+    }
+
+    @Test
+    fun wholeKgDropsTheDecimal() {
+        assertEquals("8.296", wholeKgText(8_295.5))
+    }
+
+    @Test
     fun priceRangesReadInOrderOfUse() {
         val until = { d: String -> "hasta el $d" }
         val since = { d: String -> "desde el $d" }

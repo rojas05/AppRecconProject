@@ -1,11 +1,9 @@
 package com.rojasdev.apprecconproject.data.export
 
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import android.graphics.RectF
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
 import android.text.StaticLayout
@@ -100,7 +98,9 @@ class PdfReportWriter(private val context: Context) {
 
         /** A wrapped paragraph; [draw] places it with its top-left corner at ([x], [top]). */
         private inner class Paragraph(s: String, w: Float, p: TextPaint, spacing: Float) {
-            private val layout = StaticLayout.Builder.obtain(s, 0, s.length, p, w.toInt()).setLineSpacing(0f, spacing).build()
+            // "$ 50.000" never breaks after the sign.
+            private val text = s.replace("$ ", "$ ")
+            private val layout = StaticLayout.Builder.obtain(text, 0, text.length, p, w.toInt()).setLineSpacing(0f, spacing).build()
             val height: Float get() = layout.height.toFloat()
             fun draw(x: Float, top: Float) {
                 canvas.save()
@@ -125,10 +125,7 @@ class PdfReportWriter(private val context: Context) {
             val period = periodLabel(context, report.period)
             if (pageNo == 1) {
                 val top = 36f
-                BitmapFactory.decodeResource(context.resources, R.drawable.reccon_pdf)?.let { logo ->
-                    val scale = minOf(38f / logo.width, 41f / logo.height)
-                    canvas.drawBitmap(logo, null, RectF(margin, top, margin + logo.width * scale, top + logo.height * scale), Paint(Paint.FILTER_BITMAP_FLAG))
-                }
+                drawLogo(context, canvas, margin, top, 38f, 41f)
                 text("Reccon", margin + 48f, top + 24f, 200f, paint(RED, 24f, fredoka))
                 text(context.getString(R.string.report_brand_tag), margin + 48f, top + 38f, 220f, paint(MUTED, 8.5f, outfit).apply { letterSpacing = 0.14f })
                 text(title, margin + 260f, top + 17f, inner - 260f, paint(INK, 13.5f, sora), right = true)
@@ -233,7 +230,7 @@ class PdfReportWriter(private val context: Context) {
                 val x = margin + slot * i
                 if (v > 0) {
                     canvas.drawRoundRect(x + slot * 0.19f, base - h, x + slot * 0.81f, base, 2f, 2f, fill(RED))
-                    if (!topOnly || v == max) text(kgText(v), x, base - h - 3f, slot, top, center = true)
+                    if (!topOnly || v == max) text(if (slot < 30f) wholeKgText(v) else kgText(v), x, base - h - 3f, slot, top, center = true)
                 }
                 text(labels[i], x, base + 10f, slot, low, center = true)
             }
@@ -283,7 +280,9 @@ class PdfReportWriter(private val context: Context) {
                     ReportKind.Annual -> R.string.report_kg_by_month
                 }
             )
-            val chartH = bars(chartTitle, labels, kg, chartW, topOnly = weekly)
+            val barLabels = if (kind == ReportKind.Monthly) buckets.map { barDayRange(it.start, it.end, range) } else labels
+            val chartH = bars(chartTitle, barLabels, kg, chartW, topOnly = weekly)
+            var sideH = 0f
             val sideX = margin + chartW + 20f
             val sideW = margin + inner - sideX
             val byFeeding = prices.groupBy { it.feeding }
@@ -317,9 +316,10 @@ class PdfReportWriter(private val context: Context) {
                     text(boxTitle, sideX + 10f, y + 4f + 17f, sideW - 20f, paint(INK, 9.75f, sora))
                     var at = y + 4f + 24f
                     rows.forEach { it.draw(sideX + 10f, at); at += it.height + 3f }
+                    sideH = 4f + boxH
                 }
             }
-            y += chartH + 14f
+            y += maxOf(chartH, sideH) + 14f
 
             val perCollectorTitle = context.getString(R.string.report_by_collector)
             if (weekly) {
@@ -359,7 +359,7 @@ class PdfReportWriter(private val context: Context) {
                         Column(context.getString(R.string.report_pdf_col_paid_total), 2.4f, bold = true)
                     ),
                     buckets.indices.map { i ->
-                        val name = if (monthly) labels[i] + " · " + weekShortLabel(buckets[i].start, buckets[i].end, range) else monthName(buckets[i].start)
+                        val name = if (monthly) weekShortLabel(buckets[i].start, buckets[i].end, range) else monthName(buckets[i].start)
                         listOf(name, kgText(kg[i]), moneyText(money[i]), labor[i].days.toString(), moneyText(labor[i].amount), moneyText(money[i] + labor[i].amount))
                     },
                     listOf(

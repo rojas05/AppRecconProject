@@ -293,7 +293,6 @@
     <string name="report_title_weekly">Informe semanal</string>
     <string name="report_title_monthly">Informe mensual</string>
     <string name="report_title_annual">Informe anual</string>
-    <string name="report_xlsx_title">REPORTE %1$s de %2$s al %3$s</string>
     <string name="report_period_range">%1$s al %2$s</string>
     <string name="report_period_year">Año %1$s</string>
     <string name="report_week_short">Sem %1$d</string>
@@ -317,7 +316,6 @@
     <string name="report_col_value">Valor</string>
     <string name="report_col_total">Total</string>
     <string name="report_total_general">TOTAL GENERAL</string>
-    <string name="report_processed">Procesado en: %1$s</string>
     <string name="report_processed_long">Procesado el %1$s</string>
     <string name="report_page_of">Página %1$d de %2$d</string>
     <string name="report_signed_by">FIRMADO POR</string>
@@ -325,11 +323,7 @@
     <string name="report_summary_kg">Total recolectado</string>
     <string name="report_summary_collection_total">Total a pagar</string>
     <string name="report_summary_labor_days">Jornales</string>
-    <string name="report_summary_labor_total">Valor de los jornales</string>
-    <string name="report_summary_grand_total">Total general</string>
-    <string name="report_prices_used">Precios usados</string>
     <string name="report_by_collector">Recolección por recolector</string>
-    <string name="report_by_bucket">Período</string>
     <string name="report_kg_by_day">Kilos por día</string>
     <string name="report_kg_by_week">Kilos por semana</string>
     <string name="report_kg_by_month">Kilos por mes</string>

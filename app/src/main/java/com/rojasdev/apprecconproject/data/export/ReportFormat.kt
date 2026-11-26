@@ -19,6 +19,9 @@ private val spanish: Locale = Locale.forLanguageTag("es-CO")
 
 internal fun kgText(value: Double): String = DecimalFormat("#,##0.0", DecimalFormatSymbols(spanish)).format(value)
 
+/** Kilos without decimals, for labels where space is short: "8.296". */
+internal fun wholeKgText(value: Double): String = DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(Math.round(value))
+
 internal fun moneyText(value: Double): String = "$ " + DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(value)
 
 private fun spanishFormat(pattern: String, date: String) =
@@ -29,13 +32,21 @@ private fun pattern(pattern: String, date: String) =
 
 /** "23 al 29 de noviembre de 2026", "Noviembre de 2026" or "Año 2026". */
 internal fun periodLabel(context: Context, period: ReportPeriod): String = when (period.kind) {
-    ReportKind.Weekly -> context.getString(
-        R.string.report_period_range,
-        spanishFormat("d 'de' MMMM", period.start),
-        spanishFormat("d 'de' MMMM 'de' yyyy", period.end)
-    )
+    ReportKind.Weekly -> weekPeriodText(period.start, period.end) { a, b -> context.getString(R.string.report_period_range, a, b) }
     ReportKind.Monthly -> pattern("MMMM 'de' yyyy", period.start)
     ReportKind.Annual -> context.getString(R.string.report_period_year, period.start.take(4))
+}
+
+/** "23 al 29 de noviembre de 2026": the month and year are written once when both days share them. */
+internal fun weekPeriodText(start: String, end: String, range: (String, String) -> String): String {
+    val from = parseDay(start)
+    val to = parseDay(end)
+    val first = when {
+        from.year != to.year -> "d 'de' MMMM 'de' yyyy"
+        from.month != to.month -> "d 'de' MMMM"
+        else -> "d"
+    }
+    return range(spanishFormat(first, start), spanishFormat("d 'de' MMMM 'de' yyyy", end))
 }
 
 /** Column titles of the buckets: "Lun", "Sem 2" or "Ene". */
@@ -69,11 +80,19 @@ internal fun shortDayText(date: String): String = spanishFormat("d MMM", date).t
 internal fun monthName(date: String): String = pattern("MMMM", date)
 
 /** "18 al 24 de nov." (or "28 de oct. al 3 de nov." across months); [range] joins the two halves. */
+/** Day numbers of a week under a monthly bar: "1 al 8" (just "30" for a one-day week). */
+internal fun barDayRange(start: String, end: String, range: (String, String) -> String): String {
+    val from = parseDay(start).dayOfMonth.toString()
+    val to = parseDay(end).dayOfMonth.toString()
+    return if (start == end) from else range(from, to)
+}
+
 internal fun weekShortLabel(start: String, end: String, range: (String, String) -> String): String {
     val month = { d: String -> spanishFormat("MMM", d).trimEnd('.') + "." }
     val from = parseDay(start)
     val to = parseDay(end)
     val last = "${to.dayOfMonth} de ${month(end)}"
+    if (from == to) return last
     return if (from.month == to.month) range(from.dayOfMonth.toString(), last) else range("${from.dayOfMonth} de ${month(start)}", last)
 }
 
