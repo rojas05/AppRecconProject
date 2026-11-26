@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
@@ -249,8 +250,12 @@ private fun CollectorList(
     onRegister: (CollectorRow) -> Unit,
     onDelete: (CollectorRow) -> Unit
 ) {
-    if (!state.isLoading && state.rows.isEmpty()) {
-        EmptyState(stringResource(R.string.recollection_empty_collectors))
+    if (state.isLoading) {
+        LoadingState()
+        return
+    }
+    if (state.rows.isEmpty()) {
+        EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.recollection_empty_title), message = stringResource(R.string.recollection_empty_collectors))
         return
     }
     LazyColumn(
@@ -317,8 +322,12 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
 
 @Composable
 private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) -> Unit) {
-    if (!state.isLoading && state.paidWeeks.isEmpty()) {
-        EmptyState(stringResource(R.string.recollection_empty_paid))
+    if (state.isLoading) {
+        LoadingState()
+        return
+    }
+    if (state.paidWeeks.isEmpty()) {
+        EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.recollection_empty_paid))
         return
     }
     val colors = RecconTheme.colors.recollection

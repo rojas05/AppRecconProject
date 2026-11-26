@@ -69,6 +69,7 @@ import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.groupByDay
 import com.rojasdev.apprecconproject.domain.model.laborAmount
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
@@ -257,8 +258,12 @@ private fun JornalIcon() {
 
 @Composable
 private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
-    if (!state.isLoading && state.pending.isEmpty()) {
-        EmptyState(stringResource(R.string.labor_empty))
+    if (state.isLoading) {
+        LoadingState()
+        return
+    }
+    if (state.pending.isEmpty()) {
+        EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty))
         return
     }
     val today = remember { Calendar.getInstance() }
@@ -301,8 +306,12 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
 
 @Composable
 private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) {
-    if (!state.isLoading && state.paidWeeks.isEmpty()) {
-        EmptyState(stringResource(R.string.labor_empty_paid))
+    if (state.isLoading) {
+        LoadingState()
+        return
+    }
+    if (state.paidWeeks.isEmpty()) {
+        EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.labor_empty_paid))
         return
     }
     LazyColumn(
@@ -347,10 +356,14 @@ private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) 
     }
 }
 
-/** Round avatar with the worker's initial. */
+/** Round avatar: the worker illustration or, when tiny, the worker's initial. */
 @Composable
 internal fun InitialAvatar(name: String, size: Dp = 44.dp) {
     val colors = RecconTheme.colors.labor
+    if (size >= 32.dp) {
+        Image(painterResource(R.drawable.ill_avatar_worker), contentDescription = null, modifier = Modifier.size(size).clip(CircleShape))
+        return
+    }
     Box(Modifier.size(size).clip(CircleShape).background(colors.soft), contentAlignment = Alignment.Center) {
         Text(
             name.trim().take(1).uppercase(),

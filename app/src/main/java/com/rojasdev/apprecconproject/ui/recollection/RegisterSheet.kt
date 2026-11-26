@@ -1,5 +1,9 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.res.painterResource
 import com.rojasdev.apprecconproject.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
@@ -115,8 +119,8 @@ fun RegisterSheet(
             }
             Text(stringResource(R.string.register_feeding), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FeedingChoice(stringResource(R.string.register_with), priceWith, feeding == true, Modifier.weight(1f)) { feeding = true }
-                FeedingChoice(stringResource(R.string.register_without), priceWithout, feeding == false, Modifier.weight(1f)) { feeding = false }
+                FeedingChoice(stringResource(R.string.register_with), R.drawable.ic_meal, priceWith, feeding == true, Modifier.weight(1f)) { feeding = true }
+                FeedingChoice(stringResource(R.string.register_without), R.drawable.ic_meal_off, priceWithout, feeding == false, Modifier.weight(1f)) { feeding = false }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.register_payment), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
@@ -138,7 +142,7 @@ fun RegisterSheet(
 }
 
 @Composable
-private fun FeedingChoice(label: String, price: Int?, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun FeedingChoice(label: String, @DrawableRes icon: Int, price: Int?, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     Surface(
         modifier = modifier.height(52.dp),
@@ -147,7 +151,9 @@ private fun FeedingChoice(label: String, price: Int?, selected: Boolean, modifie
         border = BorderStroke(2.dp, if (selected) colors.accent else MaterialTheme.colorScheme.outlineVariant),
         onClick = onClick
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(20.dp), tint = if (selected) colors.onSoft else MaterialTheme.colorScheme.onSurface)
+            Spacer(Modifier.width(6.dp))
             Text(
                 stringResource(R.string.register_feeding_choice, label, price?.let { money(it.toDouble()) } ?: stringResource(R.string.register_no_price)),
                 style = MaterialTheme.typography.titleSmall,

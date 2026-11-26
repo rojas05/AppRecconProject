@@ -129,7 +129,7 @@ fun AnalyticsContent(
             }
             item { DayTotals(uiState) }
             val empty = uiState.dailyCollectionRecords.isEmpty() && uiState.dailyWorkRecords.isEmpty()
-            if (empty && !uiState.isLoading) item { EmptyState(stringResource(R.string.analytics_empty_day)) }
+            if (empty && !uiState.isLoading) item { EmptyState(R.drawable.ill_robot, stringResource(R.string.analytics_empty_day)) }
             items(uiState.dailyCollectionRecords.size) { CollectionRecordItem(uiState.dailyCollectionRecords[it]) }
             items(uiState.dailyWorkRecords.size) { WorkRecordItem(uiState.dailyWorkRecords[it]) }
             item { Spacer(Modifier.size(24.dp)) }

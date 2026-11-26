@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.domain.model.PriceFilter
 import com.rojasdev.apprecconproject.domain.model.PriceHistoryEntry
 import com.rojasdev.apprecconproject.domain.model.PriceKind
@@ -58,7 +59,7 @@ fun PriceHistoryScreen(onBack: () -> Unit, viewModel: PricesViewModel = hiltView
                 }
             }
             if (state.months.isEmpty() && !state.isLoading) {
-                item { Text(stringResource(R.string.prices_previous_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp)) }
+                item { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.prices_previous_empty)) }
             }
             state.months.forEach { month ->
                 item(key = "m-${month.key}") {

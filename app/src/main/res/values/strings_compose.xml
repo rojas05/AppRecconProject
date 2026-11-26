@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Texts of the Compose UI (ui/** and AppActivity). The legacy XML app keeps its own strings.xml. -->
 <resources>
+    <!-- states (empty, error) -->
+    <string name="state_retry">Reintentar</string>
+    <string name="recollection_empty_title">Aún no hay recolecciones hoy</string>
+    <string name="labor_empty_title">Aún no hay jornales</string>
+    <string name="ledger_empty_title">Todavía no hay movimientos para este informe</string>
+    <string name="ledger_empty_message">Registre recolecciones o jornales y el cuaderno se llena solo.</string>
     <!-- common -->
     <string name="common_greeting_morning">Buenos días</string>
     <string name="common_greeting_afternoon">Buenas tardes</string>
@@ -135,7 +141,7 @@
     <string name="labor_today_subtitle">Hoy, %1$s</string>
     <string name="labor_today_summary">jornales hoy · %1$s</string>
     <string name="labor_paid_summary">jornales pagados · %1$s</string>
-    <string name="labor_empty">Registra los jornales de tu equipo con el botón «Jornal»</string>
+    <string name="labor_empty">Anote el primer jornal del día para empezar.</string>
     <string name="labor_empty_paid">Aún no hay jornales pagados</string>
     <string name="labor_update_cd">Actualizar jornal de %1$s</string>
     <string name="labor_row_summary">%1$s · %2$d · %3$s</string>
@@ -236,7 +242,7 @@
     <string name="analytics_title">CONTABILIDAD</string>
     <string name="analytics_section_recollection">RECOLECCIÓN</string>
     <string name="analytics_section_labor">TRABAJOS / JORNALES</string>
-    <string name="analytics_empty_day">No hay registros para este día</string>
+    <string name="analytics_empty_day">Sin registros este día</string>
     <string name="analytics_not_available">N/A</string>
     <string name="analytics_default_activity">Trabajo</string>
     <string-array name="analytics_weekday_initials">

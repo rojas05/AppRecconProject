@@ -1,6 +1,10 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.res.painterResource
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.EmptyState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -128,7 +132,7 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
                     )
                 }
                 if (!state.isLoading && state.items.isEmpty()) {
-                    item { Text(stringResource(R.string.collector_detail_no_pending), color = MaterialTheme.colorScheme.onSurfaceVariant) }
+                    item { EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.collector_detail_no_pending)) }
                 }
                 items(state.items, key = { it.id }) { item -> PendingRow(item) { editing = item } }
             }
@@ -227,12 +231,18 @@ private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
                     shape = RoundedCornerShape(12.dp),
                     color = if (item.withFeeding) colors.soft else MaterialTheme.colorScheme.surfaceVariant
                 ) {
-                    Text(
-                        stringResource(R.string.collector_detail_feeding_price, stringResource(if (item.withFeeding) R.string.common_with_feeding else R.string.common_without_feeding), money(item.price)),
-                        style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
-                        color = if (item.withFeeding) colors.onSoft else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                    )
+                    Row(Modifier.padding(horizontal = 9.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            painterResource(if (item.withFeeding) R.drawable.ic_meal else R.drawable.ic_meal_off), contentDescription = null,
+                            modifier = Modifier.size(14.dp), tint = if (item.withFeeding) colors.onSoft else MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text(
+                            stringResource(R.string.collector_detail_feeding_price, stringResource(if (item.withFeeding) R.string.common_with_feeding else R.string.common_without_feeding), money(item.price)),
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp),
+                            color = if (item.withFeeding) colors.onSoft else MaterialTheme.colorScheme.onSurface
+                        )
+                    }
                 }
             }
             IconButton(onClick = onUpdate, modifier = Modifier.size(48.dp)) {

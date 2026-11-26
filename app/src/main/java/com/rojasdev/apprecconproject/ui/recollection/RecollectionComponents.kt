@@ -56,10 +56,15 @@ internal fun ModuleHeader(modifier: Modifier = Modifier, content: @Composable ()
     }
 }
 
-/** Round avatar with the collector's initial. */
+/** Round avatar: a farmer illustration (picked from the name, stable per person) or, when tiny, the collector's initial. */
 @Composable
 internal fun InitialAvatar(name: String, size: Dp = 44.dp, filled: Boolean = false) {
     val colors = RecconTheme.colors.recollection
+    if (size >= 32.dp) {
+        val avatar = if (name.trim().lowercase().hashCode() and 1 == 0) R.drawable.ill_avatar_collector_m else R.drawable.ill_avatar_collector_f
+        Image(painterResource(avatar), contentDescription = null, modifier = Modifier.size(size).clip(CircleShape))
+        return
+    }
     Box(
         modifier = Modifier
             .size(size)

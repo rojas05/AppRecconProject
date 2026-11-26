@@ -1,5 +1,10 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -81,12 +86,16 @@ internal fun SettingsCard(
 
 /** A tappable row: [label] (+ optional [caption]) on the left, [value] and a chevron on the right. */
 @Composable
-internal fun PriceRow(label: String, value: String, modifier: Modifier = Modifier, caption: String? = null, onClick: () -> Unit) {
+internal fun PriceRow(label: String, value: String, modifier: Modifier = Modifier, caption: String? = null, @DrawableRes icon: Int? = null, onClick: () -> Unit) {
     Row(
         modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 56.dp).padding(vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.width(12.dp))
+        }
         Column(Modifier.weight(1f)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
             if (caption != null) Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -56,6 +56,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.ReportPeriod
 import com.rojasdev.apprecconproject.domain.repository.StoredReport
@@ -131,6 +132,9 @@ fun ReportsScreen(
         ) {
             item { KindSelector(state.kind, viewModel::selectKind) }
             item { PreviewCard(state) }
+            if (state.report != null && state.totals.collectors == 0 && state.totals.laborDays == 0) {
+                item { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.ledger_empty_title), message = stringResource(R.string.ledger_empty_message)) }
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                     Button(

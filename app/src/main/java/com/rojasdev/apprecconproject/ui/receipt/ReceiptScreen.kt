@@ -58,6 +58,8 @@ import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.longDate
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.LoadingState
+import com.rojasdev.apprecconproject.ui.components.ErrorState
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Outfit
@@ -99,7 +101,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     ) { padding ->
         if (receipt == null) {
             Box(Modifier.fillMaxSize().padding(padding)) {
-                if (!state.isLoading) EmptyState(stringResource(R.string.receipt_not_found))
+                if (state.isLoading) LoadingState() else ErrorState(stringResource(R.string.receipt_not_found))
             }
             return@Scaffold
         }

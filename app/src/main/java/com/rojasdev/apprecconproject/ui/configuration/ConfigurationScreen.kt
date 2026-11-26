@@ -91,10 +91,10 @@ fun ConfigurationScreen(
             SettingsCard(stringResource(R.string.settings_price_per_kilo), action = stringResource(R.string.settings_see_prices), onAction = onOpenPrices) {
                 // First run: no price yet, the row registers it (id = null, see SettingsRepository.updatePrice).
                 (prices.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { yes ->
-                    PriceRow(stringResource(R.string.common_with_feeding), kiloValue(yes)) { edit = PriceEdit.Update(yes) }
+                    PriceRow(stringResource(R.string.common_with_feeding), kiloValue(yes), icon = R.drawable.ic_meal) { edit = PriceEdit.Update(yes) }
                 }
                 (prices.priceNo ?: PriceSetting(null, "no", 0, "active", "")).let { no ->
-                    PriceRow(stringResource(R.string.common_without_feeding), kiloValue(no)) { edit = PriceEdit.Update(no) }
+                    PriceRow(stringResource(R.string.common_without_feeding), kiloValue(no), icon = R.drawable.ic_meal_off) { edit = PriceEdit.Update(no) }
                 }
             }
 
