@@ -12,7 +12,6 @@ interface CollectorRepository {
     suspend fun renameCollector(id: Int, name: String)
     suspend fun deleteCollector(id: Int)
     /** Marks the collector as paid (legacy behaviour: the collector leaves the active list). */
-    suspend fun markPaid(id: Int)
     suspend fun getPendingCollections(id: Int): List<CollectionEntry>
     suspend fun getPaidCollections(): List<CollectionEntry>
     /** Active collectors with unpaid collections, with what each is owed. */

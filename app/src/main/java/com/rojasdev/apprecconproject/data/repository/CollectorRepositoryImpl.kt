@@ -25,7 +25,6 @@ class CollectorRepositoryImpl @Inject constructor(
 
     override suspend fun deleteCollector(id: Int) = recolectoresDao.deleteCollectorId(id)
 
-    override suspend fun markPaid(id: Int) = recolectoresDao.updateCollectorState(id)
 
     override suspend fun getPendingCollections(id: Int): List<CollectionEntry> =
         recolectoresDao.getCollectorAndCollection("active", id).map { it.toDomain() }

@@ -137,8 +137,7 @@ class RecollectionViewModel @Inject constructor(
     /** Legacy order: collector first, then its collections. */
     fun pay(collectorId: Int) {
         viewModelScope.launch {
-            collectorRepository.markPaid(collectorId)
-            recollectionRepository.archiveCollection(collectorId)
+            recollectionRepository.payCollector(collectorId)
             val none = recollectionRepository.getPendingCollectorIds().isEmpty()
             feedback.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
         }

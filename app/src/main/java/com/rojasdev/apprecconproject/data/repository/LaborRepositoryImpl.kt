@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import androidx.room.withTransaction
+import com.rojasdev.apprecconproject.data.local.AppDataBase
 import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
 import com.rojasdev.apprecconproject.data.local.dao.SettingDao
@@ -15,6 +17,7 @@ import com.rojasdev.apprecconproject.domain.repository.LaborRepository
 import javax.inject.Inject
 
 class LaborRepositoryImpl @Inject constructor(
+    private val database: AppDataBase,
     private val recolectoresDao: RecolectoresDao,
     private val workDao: WorkDao,
     private val settingDao: SettingDao
@@ -38,7 +41,7 @@ class LaborRepositoryImpl @Inject constructor(
     override suspend fun updateJornal(id: Int, days: Int, activity: PriceSetting) =
         workDao.updateLabor(id, days, activity.id!!, activity.name)
 
-    override suspend fun payWorker(id: Int) {
+    override suspend fun payWorker(id: Int) = database.withTransaction {
         recolectoresDao.updateCollectorState(id)
         workDao.updateWorkState(id)
     }

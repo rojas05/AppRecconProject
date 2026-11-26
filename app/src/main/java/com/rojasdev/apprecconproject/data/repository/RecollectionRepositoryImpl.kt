@@ -1,6 +1,9 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import androidx.room.withTransaction
 import kotlinx.coroutines.flow.map
+import com.rojasdev.apprecconproject.data.local.AppDataBase
+import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
 import com.rojasdev.apprecconproject.data.local.dao.RecollectionDao
 import com.rojasdev.apprecconproject.data.local.mapper.toDomain
 import com.rojasdev.apprecconproject.data.local.mapper.toEntity
@@ -10,7 +13,9 @@ import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import javax.inject.Inject
 
 class RecollectionRepositoryImpl @Inject constructor(
-    private val recollectionDao: RecollectionDao
+    private val database: AppDataBase,
+    private val recollectionDao: RecollectionDao,
+    private val recolectoresDao: RecolectoresDao
 ) : RecollectionRepository {
     override suspend fun addRecollection(collection: NewCollection) {
         recollectionDao.addRecollection(collection.toEntity())
@@ -20,7 +25,8 @@ class RecollectionRepositoryImpl @Inject constructor(
         recollectionDao.updateCollection(idCollection, date, idCollector, kg, feed)
     }
 
-    override suspend fun archiveCollection(idCollector: Int) {
+    override suspend fun payCollector(idCollector: Int) = database.withTransaction {
+        recolectoresDao.updateCollectorState(idCollector)
         recollectionDao.updateCollectionState(idCollector)
     }
 
