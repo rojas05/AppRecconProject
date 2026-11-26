@@ -1,78 +1,192 @@
 package com.rojasdev.apprecconproject.ui.reports
 
-import androidx.compose.ui.res.stringResource
+import android.content.Context
+import android.content.Intent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.TableChart
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.FileProvider
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.ReportKind
+import com.rojasdev.apprecconproject.domain.model.ReportPeriod
+import com.rojasdev.apprecconproject.domain.repository.StoredReport
+import com.rojasdev.apprecconproject.ui.common.compactMoney
+import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
-import com.rojasdev.apprecconproject.ui.theme.*
+import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.Outfit
+import com.rojasdev.apprecconproject.ui.theme.Paper
+import com.rojasdev.apprecconproject.ui.theme.RecconGreen
+import com.rojasdev.apprecconproject.ui.theme.RecconRed
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.theme.RecconYellow
+import com.rojasdev.apprecconproject.ui.theme.Sora
+import java.io.File
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
-@OptIn(ExperimentalMaterial3Api::class)
+private const val FILE_AUTHORITY = "com.rojasdev.apprecconproject.fileprovider"
+private const val MIME_PDF = "application/pdf"
+private const val MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+private val spanish: Locale = Locale.forLanguageTag("es-CO")
+
+private fun mimeOf(name: String) = if (name.endsWith(".xlsx")) MIME_XLSX else MIME_PDF
+
+private fun share(context: Context, report: StoredReport, chooserTitle: String) {
+    val uri = FileProvider.getUriForFile(context, FILE_AUTHORITY, File(report.path))
+    val send = Intent(Intent.ACTION_SEND).apply {
+        type = mimeOf(report.name)
+        putExtra(Intent.EXTRA_STREAM, uri)
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    context.startActivity(Intent.createChooser(send, chooserTitle))
+}
+
+/** V8 Informes: weekly, monthly or annual report with a preview, PDF/Excel generation, save and share. */
 @Composable
 fun ReportsScreen(
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: ReportsViewModel = hiltViewModel()
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    val colors = RecconTheme.colors.accounting
+    var pendingSave by remember { mutableStateOf<StoredReport?>(null) }
+
+    fun onPicked(uri: android.net.Uri?) {
+        val file = pendingSave
+        pendingSave = null
+        val out = if (uri != null && file != null) context.contentResolver.openOutputStream(uri) else null
+        if (out != null && file != null) viewModel.saveCopy(file, out) else if (uri != null) viewModel.saveFailed()
+    }
+
+    val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_PDF)) { onPicked(it) }
+    val saveXlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_XLSX)) { onPicked(it) }
+
+    val message = state.message?.let { stringResource(it) }
+    val shareLabel = stringResource(R.string.reports_share_action)
+    val chooserTitle = stringResource(R.string.reports_share_chooser)
+    LaunchedEffect(message) {
+        if (message == null) return@LaunchedEffect
+        val ready = state.ready
+        val result = snackbar.showSnackbar(message, actionLabel = if (ready != null) shareLabel else null)
+        if (result == SnackbarResult.ActionPerformed && ready != null) share(context, ready, chooserTitle)
+        viewModel.messageShown()
+    }
+
     Scaffold(
-        topBar = {
-            RecconTopBar(
-                title = stringResource(R.string.reports_title),
-                accent = HippieGreenLegacy,
-                onBack = onBack
-            )
-        }
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = { RecconTopBar(title = stringResource(R.string.reports_title), accent = RecconGreen, onBack = onBack) }
     ) { padding ->
         LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .background(Color(0xFFE7E7E7)), // gray_light
+            modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            item { KindSelector(state.kind, viewModel::selectKind) }
+            item { PreviewCard(state) }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Button(
+                        onClick = { viewModel.generate(xlsx = false) },
+                        enabled = state.report != null && !state.busy,
+                        colors = ButtonDefaults.buttonColors(containerColor = RecconGreen, contentColor = Color.White),
+                        modifier = Modifier.weight(1f).height(48.dp)
+                    ) {
+                        Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.reports_generate_pdf), fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = { viewModel.generate(xlsx = true) },
+                        enabled = state.report != null && !state.busy,
+                        modifier = Modifier.weight(1f).height(48.dp)
+                    ) {
+                        Icon(Icons.Outlined.TableChart, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.reports_generate_excel), fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
             item {
                 Text(
-                    stringResource(R.string.reports_intro),
-                    fontFamily = Sora,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = Color.Gray
+                    stringResource(R.string.reports_generated),
+                    fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                    color = MaterialTheme.colorScheme.onBackground
                 )
             }
-
-            item {
-                ReportTypeCard(
-                    title = stringResource(R.string.reports_weekly_title),
-                    description = stringResource(R.string.reports_weekly_description),
-                    color = Color(0xFF1976D2)
-                )
+            if (state.generated.isEmpty()) {
+                item {
+                    Text(
+                        stringResource(R.string.reports_generated_empty),
+                        fontFamily = Outfit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-
-            item {
-                ReportTypeCard(
-                    title = stringResource(R.string.reports_monthly_title),
-                    description = stringResource(R.string.reports_monthly_description),
-                    color = HippieGreenLegacy
-                )
-            }
-
-            item {
-                ReportTypeCard(
-                    title = stringResource(R.string.reports_annual_title),
-                    description = stringResource(R.string.reports_annual_description),
-                    color = OrangeLegacy
+            items(state.generated, key = { it.path }) { file ->
+                GeneratedRow(
+                    file = file,
+                    softColor = colors.soft,
+                    onShare = { share(context, file, chooserTitle) },
+                    onSave = {
+                        pendingSave = file
+                        (if (file.name.endsWith(".xlsx")) saveXlsx else savePdf).launch(file.name)
+                    }
                 )
             }
         }
@@ -80,70 +194,134 @@ fun ReportsScreen(
 }
 
 @Composable
-fun ReportTypeCard(
-    title: String,
-    description: String,
-    color: Color
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF434342)), // dark gray from legacy
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Header Bar
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(color)
-                    .padding(vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = title.uppercase(),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontFamily = Sora,
-                    fontWeight = FontWeight.Black,
-                    color = Color.White
-                )
-            }
-
-            // Content
-            Row(
-                modifier = Modifier.padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    painter = painterResource(id = R.drawable.ic_pdf_24),
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(40.dp)
-                )
-                Spacer(modifier = Modifier.width(16.dp))
-                Text(
-                    description,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Sora,
-                    color = Color.White,
-                    modifier = Modifier.weight(1f)
-                )
-                Button(
-                    onClick = { /* Lógica PDF */ },
-                    colors = ButtonDefaults.buttonColors(containerColor = color),
-                    shape = MaterialTheme.shapes.small
+private fun KindSelector(selected: ReportKind, onSelect: (ReportKind) -> Unit) {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant) {
+        Row(Modifier.fillMaxWidth().padding(4.dp)) {
+            listOf(
+                ReportKind.Weekly to R.string.reports_kind_weekly,
+                ReportKind.Monthly to R.string.reports_kind_monthly,
+                ReportKind.Annual to R.string.reports_kind_annual
+            ).forEach { (kind, label) ->
+                val on = kind == selected
+                Box(
+                    Modifier.weight(1f).clip(RoundedCornerShape(11.dp))
+                        .background(if (on) RecconGreen else Color.Transparent)
+                        .clickable { onSelect(kind) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Text(stringResource(R.string.reports_create), fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
+                    Text(
+                        stringResource(label),
+                        fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 14.sp,
+                        color = if (on) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
     }
 }
 
-@Preview(showBackground = true)
 @Composable
-fun ReportsScreenPreview() {
-    RecconTheme {
-        ReportsScreen(onBack = {})
+private fun periodText(period: ReportPeriod): String = when (period.kind) {
+    ReportKind.Weekly -> weekRange(period.start, period.end, stringResource(R.string.common_day_month_pattern)).let {
+        stringResource(R.string.common_week_range, it.first, it.second)
+    }
+    ReportKind.Monthly -> SimpleDateFormat("MMMM 'de' yyyy", spanish)
+        .format(SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(period.start)!!).replaceFirstChar { it.titlecase(spanish) }
+    ReportKind.Annual -> stringResource(R.string.reports_year_label, period.start.take(4))
+}
+
+/** The "sheet" of the signed report: period, totals and the kilos per day, week or month. */
+@Composable
+private fun PreviewCard(state: ReportsUiState) {
+    val report = state.report
+    Surface(shape = RoundedCornerShape(18.dp), color = Ink, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(18.dp)) {
+            Text(
+                stringResource(R.string.reports_preview).uppercase(),
+                fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, color = RecconYellow
+            )
+            if (report != null) {
+                Text(periodText(report.period), fontFamily = Outfit, fontSize = 13.sp, color = Paper.copy(alpha = 0.8f))
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                stringResource(R.string.reports_kg_unit, formatNumber(state.totals.kg)),
+                fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = RecconYellow
+            )
+            Text(
+                stringResource(
+                    when (state.kind) {
+                        ReportKind.Weekly -> R.string.reports_hero_weekly
+                        ReportKind.Monthly -> R.string.reports_hero_monthly
+                        ReportKind.Annual -> R.string.reports_hero_annual
+                    }
+                ),
+                fontFamily = Outfit, fontSize = 12.sp, color = Paper.copy(alpha = 0.7f)
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Figure(stringResource(R.string.reports_to_pay), compactMoney(state.totals.collectionTotal), Modifier.weight(1f))
+                Figure(stringResource(R.string.reports_collectors), state.totals.collectors.toString(), Modifier.weight(1f))
+                Figure(
+                    stringResource(R.string.reports_labor),
+                    stringResource(R.string.reports_labor_value, state.totals.laborDays, compactMoney(state.totals.laborTotal)),
+                    Modifier.weight(1.3f)
+                )
+            }
+            Spacer(Modifier.height(16.dp))
+            Bars(state.bars)
+        }
+    }
+}
+
+@Composable
+private fun Figure(label: String, value: String, modifier: Modifier) {
+    Column(modifier) {
+        Text(label, fontFamily = Outfit, fontSize = 11.sp, color = Paper.copy(alpha = 0.7f))
+        Text(value, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Paper)
+    }
+}
+
+@Composable
+private fun Bars(values: List<Double>) {
+    val max = (values.maxOrNull() ?: 0.0).takeIf { it > 0 } ?: 1.0
+    Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
+        values.forEach { v ->
+            Box(
+                Modifier.weight(1f).height((4 + 52 * (v / max)).dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(if (v == max && v > 0) RecconRed else RecconGreen.copy(alpha = if (v > 0) 1f else 0.35f))
+            )
+        }
+    }
+}
+
+@Composable
+private fun GeneratedRow(file: StoredReport, softColor: Color, onShare: () -> Unit, onSave: () -> Unit) {
+    val meta = stringResource(
+        R.string.reports_file_meta,
+        SimpleDateFormat("d MMM, h:mm a", spanish).format(Date(file.modified)),
+        maxOf(1L, file.bytes / 1024).toInt()
+    )
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(softColor), contentAlignment = Alignment.Center) {
+                Icon(
+                    if (file.name.endsWith(".xlsx")) Icons.Outlined.TableChart else Icons.Outlined.PictureAsPdf,
+                    contentDescription = null, tint = RecconGreen
+                )
+            }
+            Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
+                Text(file.name, fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Start)
+                Text(meta, fontFamily = Outfit, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            IconButton(onClick = onSave) {
+                Icon(Icons.Outlined.SaveAlt, contentDescription = stringResource(R.string.reports_save_cd), tint = RecconGreen)
+            }
+            IconButton(onClick = onShare) {
+                Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.reports_share_cd), tint = RecconGreen)
+            }
+        }
     }
 }

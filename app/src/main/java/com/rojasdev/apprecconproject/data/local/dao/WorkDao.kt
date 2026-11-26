@@ -95,4 +95,15 @@ interface WorkDao {
                 "WHERE wor.Estado == :state ORDER BY wor.Fecha DESC"
     )
     fun observeLaborRows(state: String): Flow<List<LaborRowRecord>>
+
+    /** Every jornal (paid or not) of the report period. */
+    @Query(
+        "SELECT wor.PK_ID_Trabajo, wor.Fk_recolector, r.name_recolector, wor.actividad, wor.cantidad, " +
+                "con.Precio AS Precio, wor.Estado, wor.Fecha, wor.Fk_Configuracion " +
+                "FROM WorkEntity wor " +
+                "INNER JOIN recolectores r ON wor.Fk_recolector = r.PK_ID_Recolector " +
+                "INNER JOIN configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE wor.Fecha >= :start AND wor.Fecha < :endExclusive ORDER BY wor.Fecha"
+    )
+    fun observeLaborRowsBetween(start: String, endExclusive: String): Flow<List<LaborRowRecord>>
 }

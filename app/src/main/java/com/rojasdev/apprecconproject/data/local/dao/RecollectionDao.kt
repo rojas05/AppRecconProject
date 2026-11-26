@@ -4,6 +4,7 @@ import androidx.room.Dao
 import kotlinx.coroutines.flow.Flow
 import androidx.room.Insert
 import androidx.room.Query
+import com.rojasdev.apprecconproject.data.local.model.CollectionRowRecord
 import com.rojasdev.apprecconproject.data.local.model.CollectorKgRecord
 import com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity
 import com.rojasdev.apprecconproject.data.local.model.totalCollection
@@ -60,4 +61,15 @@ interface RecollectionDao {
                 "WHERE re.Fecha LIKE :dates "
     )
     fun observeTotalKgDate(dates: String): Flow<totalCollection>
+
+    /** Every collection (paid or not) of the report period, with its collector and the price it was registered with. */
+    @Query(
+        "SELECT re.PK_ID_Recoleccion AS id, re.Fk_recolector AS collectorId, r.name_recolector AS collectorName, " +
+                "re.Cantidad AS kg, con.Precio AS price, con.Alimentacion AS feeding, re.Fecha AS date " +
+                "FROM Recoleccion re " +
+                "INNER JOIN recolectores r ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Fecha >= :start AND re.Fecha < :endExclusive ORDER BY re.Fecha"
+    )
+    fun observeCollectionRows(start: String, endExclusive: String): Flow<List<CollectionRowRecord>>
 }

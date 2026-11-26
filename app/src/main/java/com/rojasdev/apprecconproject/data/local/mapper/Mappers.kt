@@ -4,6 +4,7 @@ import com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity
 import com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity
 import com.rojasdev.apprecconproject.data.local.entity.SettingEntity
 import com.rojasdev.apprecconproject.data.local.entity.WorkEntity
+import com.rojasdev.apprecconproject.data.local.model.CollectionRowRecord
 import com.rojasdev.apprecconproject.data.local.model.CollectorKgRecord
 import com.rojasdev.apprecconproject.data.local.model.LaborRowRecord
 import com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector
@@ -67,3 +68,14 @@ fun NewCollection.toEntity() = RecollectionEntity(null, kg, date, "active", coll
 
 /** New jornales are always stored unpaid ("active"). */
 fun NewLabor.toEntity() = WorkEntity(null, days, activity, date, "active", workerId, priceId)
+
+fun CollectionRowRecord.toDomain() = CollectionEntry(
+    id = id,
+    collectorId = collectorId,
+    collectorName = collectorName,
+    kg = kg,
+    total = kg * price,
+    price = price.toDouble(),
+    feeding = feeding,
+    date = date
+)

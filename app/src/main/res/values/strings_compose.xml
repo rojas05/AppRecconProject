@@ -222,13 +222,85 @@
     </string-array>
 
     <!-- reports -->
-    <string name="reports_title">GENERAR INFORMES</string>
-    <string name="reports_intro">Selecciona el tipo de reporte que deseas generar en formato PDF:</string>
-    <string name="reports_weekly_title">Reporte Semanal</string>
-    <string name="reports_weekly_description">Detalle de actividades de los últimos 7 días.</string>
-    <string name="reports_monthly_title">Reporte Mensual</string>
-    <string name="reports_monthly_description">Resumen completo de recolección y jornales del mes actual.</string>
-    <string name="reports_annual_title">Reporte Anual</string>
-    <string name="reports_annual_description">Consolidado histórico de producción y costos del año.</string>
-    <string name="reports_create">CREAR</string>
+    <string name="reports_title">Informes</string>
+
+    <!-- V8 Informes -->
+    <string name="reports_kind_weekly">Semanal</string>
+    <string name="reports_kind_monthly">Mensual</string>
+    <string name="reports_kind_annual">Anual</string>
+    <string name="reports_hero_weekly">esta semana</string>
+    <string name="reports_hero_monthly">este mes</string>
+    <string name="reports_hero_annual">este año</string>
+    <string name="reports_collected">Recolectado</string>
+    <string name="reports_to_pay">Total a pagar</string>
+    <string name="reports_labor">Jornales</string>
+    <string name="reports_labor_value">%1$d · %2$s</string>
+    <string name="reports_collectors">Recolectores</string>
+    <string name="reports_preview">Vista previa</string>
+    <string name="reports_generate_pdf">Generar PDF</string>
+    <string name="reports_generate_excel">Excel</string>
+    <string name="reports_generated">Generados</string>
+    <string name="reports_generated_empty">Aún no has generado informes.</string>
+    <string name="reports_file_meta">%1$s · %2$d KB</string>
+    <string name="reports_share_cd">Compartir informe</string>
+    <string name="reports_save_cd">Guardar en el teléfono</string>
+    <string name="reports_share_chooser">Compartir informe</string>
+    <string name="reports_done">Informe generado</string>
+    <string name="reports_saved">Informe guardado</string>
+    <string name="reports_error">No se pudo generar el informe</string>
+    <string name="reports_save_error">No se pudo guardar el informe</string>
+    <string name="reports_share_action">Compartir</string>
+    <string name="reports_kg_unit">%1$s kg</string>
+    <string name="reports_empty_period">Sin registros en este período</string>
+    <string name="reports_year_label">Año %1$s</string>
+
+    <!-- Report documents (PDF and Excel) -->
+    <string name="report_brand_tag">RECOLECCIÓN Y CONTABILIDAD</string>
+    <string name="report_title_weekly">Informe semanal</string>
+    <string name="report_title_monthly">Informe mensual</string>
+    <string name="report_title_annual">Informe anual</string>
+    <string name="report_xlsx_title">REPORTE %1$s de %2$s al %3$s</string>
+    <string name="report_period_range">%1$s al %2$s</string>
+    <string name="report_period_year">Año %1$s</string>
+    <string name="report_week_short">Sem %1$d</string>
+    <string name="report_feeding_yes">Con alimentación</string>
+    <string name="report_feeding_no">Sin alimentación</string>
+    <string name="report_sheet_weekly">Semanal</string>
+    <string name="report_sheet_monthly">Mensual</string>
+    <string name="report_sheet_annual">Anual</string>
+    <string name="report_sheet_labor">Jornales</string>
+    <string name="report_sheet_summary">Resumen</string>
+    <string name="report_col_no">No.</string>
+    <string name="report_col_name">Nombre</string>
+    <string name="report_col_total_kg">Total KG</string>
+    <string name="report_col_price_kg">Precio por KG</string>
+    <string name="report_col_to_pay">Total a pagar</string>
+    <string name="report_col_feeding">Alimentación</string>
+    <string name="report_col_kg">Kilos</string>
+    <string name="report_col_activity">Actividad</string>
+    <string name="report_col_worker">Trabajador</string>
+    <string name="report_col_days">Jornales</string>
+    <string name="report_col_value">Valor</string>
+    <string name="report_col_total">Total</string>
+    <string name="report_total_general">TOTAL GENERAL</string>
+    <string name="report_processed">Procesado en: %1$s</string>
+    <string name="report_processed_long">Procesado el %1$s</string>
+    <string name="report_page_of">Página %1$d de %2$d</string>
+    <string name="report_signed_by">FIRMADO POR</string>
+    <string name="report_summary_collectors">Recolectores</string>
+    <string name="report_summary_kg">Total recolectado</string>
+    <string name="report_summary_collection_total">Total a pagar</string>
+    <string name="report_summary_labor_days">Jornales</string>
+    <string name="report_summary_labor_total">Valor de los jornales</string>
+    <string name="report_summary_grand_total">Total general</string>
+    <string name="report_prices_used">Precios usados</string>
+    <string name="report_by_collector">Recolección por recolector</string>
+    <string name="report_by_bucket">Período</string>
+    <string name="report_kg_by_day">Kilos por día</string>
+    <string name="report_kg_by_week">Kilos por semana</string>
+    <string name="report_kg_by_month">Kilos por mes</string>
+    <string name="report_summary_by_week">Resumen por semana</string>
+    <string name="report_summary_by_month">Resumen por mes</string>
+    <string name="report_labor_section">Jornales del período</string>
+    <string name="report_no_data">Sin registros en este período.</string>
 </resources>
