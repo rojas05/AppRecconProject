@@ -16,6 +16,10 @@ import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.LaborRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
+import com.rojasdev.apprecconproject.data.repository.AppPreferencesRepositoryImpl
+import com.rojasdev.apprecconproject.data.repository.BackupRepositoryImpl
+import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
+import com.rojasdev.apprecconproject.domain.repository.BackupRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -66,4 +70,11 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindReportStore(impl: FileReportStore): ReportStore
+
+    @Binds
+    @Singleton
+    abstract fun bindAppPreferencesRepository(impl: AppPreferencesRepositoryImpl): AppPreferencesRepository
+
+    @Binds
+    abstract fun bindBackupRepository(impl: BackupRepositoryImpl): BackupRepository
 }

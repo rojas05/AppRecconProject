@@ -8,17 +8,22 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
@@ -27,6 +32,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
+import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import com.rojasdev.apprecconproject.legacy.notification.AlarmNotifications
 import com.rojasdev.apprecconproject.ui.AppNavigation
@@ -45,6 +51,7 @@ import javax.inject.Inject
 class AppActivity : ComponentActivity() {
 
     @Inject lateinit var settingsRepository: SettingsRepository
+    @Inject lateinit var appPreferences: AppPreferencesRepository
 
     private var startDestination by mutableStateOf<String?>(null)
     private var adsReady by mutableStateOf(false)
@@ -74,7 +81,15 @@ class AppActivity : ComponentActivity() {
         gatherAdsConsent()
 
         setContent {
-            RecconTheme {
+            val themeMode by appPreferences.themeMode.collectAsStateWithLifecycle()
+            val dark = themeMode.isDark(isSystemInDarkTheme())
+            // Bar icons follow the chosen theme, not the system one.
+            DisposableEffect(dark) {
+                val bars = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { dark }
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose {}
+            }
+            RecconTheme(darkTheme = dark) {
                 startDestination?.let { start ->
                     AppNavigation(
                         startDestination = start,

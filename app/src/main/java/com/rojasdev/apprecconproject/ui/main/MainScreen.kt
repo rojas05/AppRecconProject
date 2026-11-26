@@ -120,7 +120,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                 Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
             }
             TodayHeroCard(uiState)
-            PriceCard(uiState, onUpdate = { onNavigate("configuracion") })
+            PriceCard(uiState, onUpdate = { onNavigate("precios") })
             Text(stringResource(R.string.home_modules), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
             RecollectionTile(uiState, onClick = { onNavigate("recoleccion") })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {

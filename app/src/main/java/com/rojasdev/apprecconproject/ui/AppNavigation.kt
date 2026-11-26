@@ -6,7 +6,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import com.rojasdev.apprecconproject.ui.analytics.AnalyticsScreen
-import com.rojasdev.apprecconproject.ui.configuration.ConfigurationScreen
+import com.rojasdev.apprecconproject.ui.configuration.settingsGraph
 import com.rojasdev.apprecconproject.ui.labor.laborGraph
 import com.rojasdev.apprecconproject.ui.main.MainScreen
 import com.rojasdev.apprecconproject.ui.receipt.receiptGraph
@@ -56,8 +56,6 @@ fun AppNavigation(startDestination: String, openRoute: String?, adsReady: Boolea
         composable("informes") {
             ReportsScreen(onBack = { navController.popBackStack() })
         }
-        composable(Routes.SETTINGS) {
-            ConfigurationScreen(onBack = { navController.popBackStack() })
-        }
+        settingsGraph(navController)
     }
 }
