@@ -2,6 +2,8 @@ package com.rojasdev.apprecconproject.data.export
 
 import android.content.Context
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.LaborLine
+import com.rojasdev.apprecconproject.domain.model.PriceUse
 import com.rojasdev.apprecconproject.domain.model.ReportBucket
 import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.ReportPeriod
@@ -59,6 +61,39 @@ internal fun kindTitle(context: Context, kind: ReportKind): String = context.get
         ReportKind.Annual -> R.string.report_title_annual
     }
 )
+
+/** "2 nov.": day and abbreviated month, always with a single closing dot. */
+internal fun shortDayText(date: String): String = spanishFormat("d MMM", date).trimEnd('.') + "."
+
+/** "Noviembre": the full month name of [date]. */
+internal fun monthName(date: String): String = pattern("MMMM", date)
+
+/** "18 al 24 de nov." (or "28 de oct. al 3 de nov." across months); [range] joins the two halves. */
+internal fun weekShortLabel(start: String, end: String, range: (String, String) -> String): String {
+    val month = { d: String -> spanishFormat("MMM", d).trimEnd('.') + "." }
+    val from = parseDay(start)
+    val to = parseDay(end)
+    val last = "${to.dayOfMonth} de ${month(end)}"
+    return if (from.month == to.month) range(from.dayOfMonth.toString(), last) else range("${from.dayOfMonth} de ${month(start)}", last)
+}
+
+/** The prices of one feeding in order of use: "$ 650 hasta el 2 nov. · $ 700 desde el 3 nov." (just "$ 900" when it never changed). */
+internal fun priceRangeText(uses: List<PriceUse>, until: (String) -> String, since: (String) -> String): String {
+    val ordered = uses.sortedBy { it.from }
+    if (ordered.size == 1) return moneyText(ordered[0].price.toDouble())
+    return ordered.mapIndexed { i, u ->
+        moneyText(u.price.toDouble()) + " " + if (i == 0) until(shortDayText(u.to)) else since(shortDayText(u.from))
+    }.joinToString(" · ")
+}
+
+/** "Desyerbe $ 50.000 · Fumigación $ 55.000": the day-labour rate of each activity. */
+internal fun laborRatesText(lines: List<LaborLine>): String =
+    lines.map { it.activity to it.price }.distinct()
+        .joinToString(" · ") { (activity, price) -> activity + " " + moneyText(price.toDouble()) }
+
+/** "24 de noviembre de 2026": the day a receipt was produced, without the time. */
+internal fun processedDateText(processedAt: String): String =
+    DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", spanish).format(LocalDateTime.parse(processedAt, STORED_DATE_TIME))
 
 internal fun processedText(report: com.rojasdev.apprecconproject.domain.model.Report): String =
     DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy, h:mm a", spanish)

@@ -2,8 +2,7 @@ package com.rojasdev.apprecconproject.ui.receipt
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.border
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -47,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.data.export.ReportStamp
 import com.rojasdev.apprecconproject.domain.model.Receipt
 import com.rojasdev.apprecconproject.domain.model.ReceiptKind
 import com.rojasdev.apprecconproject.domain.model.receiptFileName
@@ -194,19 +196,11 @@ private fun InfoRow(label: String, value: String) {
     }
 }
 
-/** The Reccon stamp: double red ring with the wordmark, slightly tilted (Sellos.html). */
+/** The Reccon "Sello v5" jute stamp (Sellos.html), slightly tilted, drawn by the same code as the PDF. */
 @Composable
 private fun Stamp() {
-    Box(
-        Modifier.size(80.dp).rotate(-8f)
-            .border(2.5.dp, RecconRed, CircleShape)
-            .padding(5.dp)
-            .border(0.8.dp, RecconRed, CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.report_signed_by), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 7.sp, color = RecconRed)
-            Text("RECCON", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RecconRed)
-        }
+    val context = LocalContext.current
+    Canvas(Modifier.size(96.dp, 120.dp).rotate(-8f)) {
+        drawIntoCanvas { ReportStamp.draw(it.nativeCanvas, context, 0f, 0f, size.width) }
     }
 }

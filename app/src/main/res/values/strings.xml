@@ -229,4 +229,37 @@
     <string name="btnAddPriceWork">Precio por Jornal</string>
     <string name="txtWorkFull">¡Todo al día!</string>
 
+    <!-- Reports and receipt aligned with the board templates (PlantillaPDF, V9) -->
+    <string name="stamp_motto">CAFÉ DE COLOMBIA</string>
+    <string name="stamp_weight">1 kg</string>
+    <string name="report_footer_processed">Procesado el %1$s · Página %2$d de %3$d</string>
+    <string name="report_footer_signed">Firmado por\nReccon</string>
+    <string name="report_pdf_col_collector">Recolector</string>
+    <string name="report_pdf_col_total_kg">Total kg</string>
+    <string name="report_pdf_col_price_kg">Precio/kg</string>
+    <string name="report_pdf_col_paid">Pagado</string>
+    <string name="report_pdf_col_week">Semana</string>
+    <string name="report_pdf_col_month">Mes</string>
+    <string name="report_pdf_col_collection_pay">Pago recolección</string>
+    <string name="report_pdf_col_labor_pay">Pago jornales</string>
+    <string name="report_pdf_col_paid_total">Total pagado</string>
+    <string name="report_pdf_card_collection_paid">Pagado en recolección</string>
+    <string name="report_pdf_card_labor">Jornales</string>
+    <string name="report_pdf_card_total_paid">Total pagado</string>
+    <string name="report_pdf_labor_week">Jornales de la semana</string>
+    <string name="report_pdf_collectors_month">Recolectores del mes</string>
+    <string name="report_pdf_collectors_year">Recolectores del año</string>
+    <string name="report_pdf_total_month">TOTAL DEL MES</string>
+    <string name="report_pdf_total_year">TOTAL DEL AÑO</string>
+    <string name="report_pdf_prices_month">Precios usados en el mes</string>
+    <string name="report_pdf_prices_year">Precios usados en el año</string>
+    <string name="report_pdf_price_until">hasta el %1$s</string>
+    <string name="report_pdf_price_since">desde el %1$s</string>
+    <string name="report_pdf_price_sentence">Precio por kilo: %1$s.</string>
+    <string name="report_pdf_price_and">" y "</string>
+    <string name="report_pdf_price_item">%1$s %2$s</string>
+    <string name="report_pdf_labor_rates">Jornal: %1$s</string>
+    <string name="report_pdf_jornales_value">%1$d · %2$s</string>
+    <string name="receipt_line_times">%1$s × %2$s</string>
+
 </resources>
