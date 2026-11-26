@@ -22,6 +22,7 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S18. "Coloca tambien nuestra redes y pagina web, ahora pasemos a la limpieza tecnica y las fechas de java.time": Facebook page + website (only URLs found in the repo) in Ayuda; plan §1 cleanup; plan §3/§5 java.time with desugaring.
 - S19. "continua con la navegacion": plan §3 "Migrar a rutas type-safe (@Serializable, Navigation 2.8+); suma el plugin kotlinx-serialization".
 - S20. "Esa navegacion sigue buenas aracticas y como siguiere la documentacion, ahora quiero que agrega transciciones suaves entre pantallas y a nimaciones entre componentes y assets": smooth NavHost transitions (enter/exit + pop for predictive back), component animations and asset animations; also fix the navigation gaps found against the docs (double-tap back/navigate).
+- S21. "haz el pago en una transacción": the verifier's L24 follow-up — archive collector/worker and its pending rows atomically.
 - S6. Plan constraints: 100% Compose, minSdk 23, DB schema unchanged unless migrated, no new dependency without need.
 
 ## Tasks
@@ -54,6 +55,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T19 (S19) Type-safe navigation routes (@Serializable, Navigation 2.9) — delegated writer — commits: cf099a4, e2da09f
 
 - [x] T20 (S20) Screen transitions (incl. predictive back), component and asset animations, double-tap navigation guard — delegated writer — commit: cd0c0f5
+
+- [x] T21 (S21) Pay in one transaction (Recolección and Jornales) — inline — commit: a4680f6
 
 ## Log
 
@@ -105,3 +108,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L44 (2026-11-26) T19 by writer (e2da09f): ui/Destinations.kt (sealed Destination; objects Welcome, Home, Recollection, Labor, Calendar, Reports, Settings, Prices, PriceHistory, Help; classes CollectorDetail(id), ReceiptRoute(kind, id, weekStart)); composable<T>, savedStateHandle.toRoute<T>(), popUpTo<Welcome>; MainScreen onNavigate(Destination); destinationForExtra maps the legacy "analytics" extra (Routes reduced to REPORTS_CALENDAR for legacy). DestinationsTest 3 (no RED). Parent: assembleDebug + assembleRelease (no keep rule needed) + 88 tests green; 0 string routes outside legacy. Not device-checked: back stack, notification flow, toRoute args.
 - L45 (2026-11-26) Navigation audit vs developer.android.com (context7): OK — @Serializable routes + toRoute, events as lambdas (NavController single source of truth), per-module NavGraphBuilder extensions. Gaps: no transitions; double-tap on back/open runs popBackStack/navigate twice (can skip a screen or empty the NavHost) → guard with lifecycle dropUnlessResumed. T20 delegated.
 - L46 (2026-11-26) T20 by writer (cd0c0f5): ui/theme/Motion.kt tokens + LocalReducedMotion; NavHost shared axis X (30 dp + fade), pop mirrored (predictive back), Welcome→Home fade-through; dropUnlessResumed + rememberResumedCheck for callbacks with args; animateItem on keyed lists, FadeThroughContent tabs, LoadingEmptyContent, animated amounts and bars, press scale on Inicio tiles, FAB enter/exit, chip colours, icon ring; EmptyState/ErrorState entrance, robot float, welcome stagger, Inicio first-show stagger (rememberSaveable), splash exit (fade + icon 1.08). Left out: analytics lists (no stable keys), some counters, pay-sheet size animation. MotionTest 4 (no RED). Parent: assembleDebug + assembleRelease + 92 tests green. Motion not seen on a device yet.
+- L47 (2026-11-26) User: "haz el pago en una transacción". Inline (a4680f6): RecollectionRepository.payCollector and LaborRepository.payWorker run both legacy writes (updateCollectorState + updateCollectionState / updateWorkState) inside database.withTransaction; markPaid removed (no other caller). Evidence: assembleDebug + 92 unit tests + assembleDebugAndroidTest green; instrumented PayCollectorTest compiles (not run: no device). Risk: item 4 (transaction/locking) → independent verifier.
