@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.welcome
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -67,10 +68,10 @@ fun WelcomeScreen(onStart: () -> Unit, dark: Boolean = isSystemInDarkTheme()) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Image(painterResource(R.drawable.reccon_logo_ground), contentDescription = "Logo de Reccon", modifier = Modifier.size(110.dp, 120.dp))
-            Text("Reccon", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 58.sp, lineHeight = 58.sp, color = Paper)
+            Image(painterResource(R.drawable.reccon_logo_ground), contentDescription = stringResource(R.string.welcome_logo_cd), modifier = Modifier.size(110.dp, 120.dp))
+            Text(stringResource(R.string.app_name), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 58.sp, lineHeight = 58.sp, color = Paper)
             Text(
-                "RECOLECCIÓN Y CONTABILIDAD",
+                stringResource(R.string.welcome_tagline),
                 fontFamily = Outfit,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
@@ -92,10 +93,10 @@ fun WelcomeScreen(onStart: () -> Unit, dark: Boolean = isSystemInDarkTheme()) {
                 colors = ButtonDefaults.buttonColors(containerColor = RecconYellow, contentColor = Ink),
                 modifier = Modifier.fillMaxWidth().height(54.dp)
             ) {
-                Text("Empezar", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 19.sp)
+                Text(stringResource(R.string.welcome_start), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 19.sp)
             }
             Text(
-                "Para el caficultor colombiano · funciona sin internet",
+                stringResource(R.string.welcome_footer),
                 fontSize = 13.sp,
                 color = caption,
                 textAlign = TextAlign.Center

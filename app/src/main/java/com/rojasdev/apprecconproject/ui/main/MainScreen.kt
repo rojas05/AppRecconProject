@@ -1,5 +1,8 @@
 package com.rojasdev.apprecconproject.ui.main
 
+import java.util.Calendar
+import com.rojasdev.apprecconproject.ui.common.dateLabel
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -94,6 +97,7 @@ fun MainScreen(
 
 @Composable
 fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Boolean = false) {
+    val datePattern = stringResource(R.string.common_date_pattern)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -113,27 +117,27 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
         ) {
             HomeTopBar(onSettings = { onNavigate("configuracion") })
             Column {
-                Text(uiState.dateLabel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(uiState.greeting, style = MaterialTheme.typography.headlineSmall)
+                Text(remember(uiState.dayMillis) { dateLabel(Calendar.getInstance().apply { timeInMillis = uiState.dayMillis }, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
             }
             TodayHeroCard(uiState)
             PriceCard(uiState, onUpdate = { onNavigate("configuracion") })
-            Text("Módulos", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
+            Text(stringResource(R.string.home_modules), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
             RecollectionTile(uiState, onClick = { onNavigate("recoleccion") })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmallModuleTile(
-                    title = "Jornales",
+                    title = stringResource(R.string.home_labor_title),
                     figure = "${uiState.laborToday}",
-                    caption = "jornales hoy · $ ${formatNumber(uiState.laborTodayMoney)}",
+                    caption = stringResource(R.string.home_labor_caption, formatNumber(uiState.laborTodayMoney)),
                     icon = Icons.Outlined.Schedule,
                     colors = RecconTheme.colors.labor,
                     onClick = { onNavigate("labor") },
                     modifier = Modifier.weight(1f)
                 )
                 SmallModuleTile(
-                    title = "Informes",
-                    figure = "${formatNumber(uiState.kgThisWeek)} kg",
-                    caption = "esta semana · PDF y Excel",
+                    title = stringResource(R.string.home_reports_title),
+                    figure = stringResource(R.string.common_kg_value, formatNumber(uiState.kgThisWeek)),
+                    caption = stringResource(R.string.home_reports_caption),
                     icon = Icons.Outlined.CalendarMonth,
                     colors = RecconTheme.colors.accounting,
                     onClick = { onNavigate("analytics") },
@@ -152,10 +156,10 @@ private fun HomeTopBar(onSettings: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Image(painterResource(R.drawable.reccon_logo_mark), contentDescription = null, modifier = Modifier.size(32.dp, 35.dp))
-        Text("Reccon", fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = MaterialTheme.colorScheme.secondary)
+        Text(stringResource(R.string.app_name), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.weight(1f))
         IconButton(onClick = onSettings, modifier = Modifier.offset(x = 12.dp)) {
-            Icon(Icons.Outlined.Settings, contentDescription = "Configuración")
+            Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings_cd))
         }
     }
 }
@@ -193,8 +197,9 @@ private fun TodayHeroCard(uiState: MainUiState) {
                 drawPath(heroLeafVein, Paper.copy(alpha = 0.6f), style = Stroke(width = 2f))
             }
         }
+        val kgSuffix = stringResource(R.string.common_kg_suffix)
         Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 18.dp, bottom = 16.dp)) {
-            Text("Recolectado hoy", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = Paper)
+            Text(stringResource(R.string.home_collected_today), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp), color = Paper)
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
                 verticalAlignment = Alignment.Bottom,
@@ -203,7 +208,7 @@ private fun TodayHeroCard(uiState: MainUiState) {
                 Text(
                     buildAnnotatedString {
                         append(formatNumber(uiState.kgToday))
-                        withStyle(SpanStyle(fontSize = 22.sp)) { append(" kg") }
+                        withStyle(SpanStyle(fontSize = 22.sp)) { append(kgSuffix) }
                     },
                     style = MaterialTheme.typography.displayLarge,
                     color = RecconYellow,
@@ -211,12 +216,12 @@ private fun TodayHeroCard(uiState: MainUiState) {
                 )
                 Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     WeekBars(uiState.kgLast7Days)
-                    Text("últimos 7 días", fontSize = 11.sp, color = Paper.copy(alpha = 0.8f))
+                    Text(stringResource(R.string.home_last_7_days), fontSize = 11.sp, color = Paper.copy(alpha = 0.8f))
                 }
             }
             Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroChip("${uiState.activeCollectors} recolectores")
-                HeroChip("$ ${formatNumber(uiState.pendingPayment)} por pagar")
+                HeroChip(stringResource(R.string.home_collectors_count, uiState.activeCollectors))
+                HeroChip(stringResource(R.string.home_pending_payment, formatNumber(uiState.pendingPayment)))
             }
         }
     }
@@ -263,7 +268,7 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
-            Text("Precio por kilo", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
+            Text(stringResource(R.string.home_price_per_kilo), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -274,27 +279,29 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
                     .padding(horizontal = 4.dp)
             ) {
                 Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                Text("Actualizar", style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(R.string.home_update), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PricePerKilo("Con alimentación", uiState.priceYesAliment, Modifier.weight(1f))
+            PricePerKilo(stringResource(R.string.common_with_feeding), uiState.priceYesAliment, Modifier.weight(1f))
             Box(Modifier.width(1.dp).height(48.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            PricePerKilo("Sin alimentación", uiState.priceNoAliment, Modifier.weight(1f))
+            PricePerKilo(stringResource(R.string.common_without_feeding), uiState.priceNoAliment, Modifier.weight(1f))
         }
     }
 }
 
 @Composable
 private fun PricePerKilo(label: String, price: Int, modifier: Modifier) {
+    val money = stringResource(R.string.common_money, formatNumber(price.toDouble()))
+    val perKg = stringResource(R.string.common_per_kg_suffix)
     Column(modifier) {
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Text(
             buildAnnotatedString {
                 withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 22.sp)) {
-                    append("$ ${formatNumber(price.toDouble())}")
+                    append(money)
                 }
-                withStyle(SpanStyle(fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(" /kg") }
+                withStyle(SpanStyle(fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)) { append(perKg) }
             },
             style = MaterialTheme.typography.bodySmall
         )
@@ -344,9 +351,9 @@ private fun RecollectionTile(uiState: MainUiState, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
             ModuleIcon(CoffeeCherry, colors, box = 52.dp, iconSize = 26.dp)
             Column(Modifier.weight(1f)) {
-                Text("Recolección", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+                Text(stringResource(R.string.home_recollection_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
                 Text(
-                    "${uiState.activeCollectors} recolectores · ${formatNumber(uiState.kgToday)} kg hoy",
+                    stringResource(R.string.home_recollection_caption, uiState.activeCollectors, formatNumber(uiState.kgToday)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -426,8 +433,8 @@ private fun SmallModuleTile(
 
 private val previewState = MainUiState(
     isLoading = false,
-    dateLabel = "Martes 24 de noviembre",
-    greeting = "Buenos días",
+    dayMillis = Calendar.getInstance().apply { clear(); set(2026, 10, 24, 8, 0) }.timeInMillis,
+    greeting = R.string.common_greeting_morning,
     kgLast7Days = listOf(1050.0, 1150.0, 1000.0, 1250.0, 0.0, 1056.0, 1248.0),
     kgThisWeek = 7053.0,
     activeCollectors = 12,

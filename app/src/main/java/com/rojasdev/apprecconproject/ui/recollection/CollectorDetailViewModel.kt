@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -41,10 +43,12 @@ data class DetailUiState(
     val chartKg: List<Double> = emptyList(),
     val chartLabels: List<String> = emptyList(),
     val averageKg: Double = 0.0,
+    /** Weekday name of the best day; null when it is today ([bestDayIsToday]) or there is no data. */
     val bestDay: String? = null,
+    val bestDayIsToday: Boolean = false,
     val priceWith: Int? = null,
     val priceWithout: Int? = null,
-    val message: String? = null
+    @StringRes val message: Int? = null
 )
 
 @HiltViewModel
@@ -90,7 +94,8 @@ class CollectorDetailViewModel @Inject constructor(
                     chartKg = perDay,
                     chartLabels = days.map { d -> weekday.format(iso.parse(d)!!).take(1).uppercase() },
                     averageKg = if (withData.isEmpty()) 0.0 else withData.sum() / withData.size,
-                    bestDay = best?.let { i -> if (i == days.lastIndex) "hoy" else weekday.format(iso.parse(days[i])!!) },
+                    bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(iso.parse(days[i])!!) },
+                    bestDayIsToday = best == days.lastIndex,
                     priceWith = settingsRepository.getActivePrice("yes")?.cost,
                     priceWithout = settingsRepository.getActivePrice("no")?.cost
                 )
@@ -103,11 +108,11 @@ class CollectorDetailViewModel @Inject constructor(
         viewModelScope.launch {
             val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
             if (config?.id == null) {
-                uiState.update { it.copy(message = "Configura primero el precio del kilo") }
+                uiState.update { it.copy(message = R.string.recollection_price_missing) }
                 return@launch
             }
             recollectionRepository.updateCollection(collectionId, nowString(), collectorId, kg, config.id)
-            uiState.update { it.copy(message = "¡Recolección actualizada con éxito!") }
+            uiState.update { it.copy(message = R.string.collector_detail_updated) }
             load()
         }
     }
@@ -117,7 +122,7 @@ class CollectorDetailViewModel @Inject constructor(
         if (clean.isEmpty()) return
         viewModelScope.launch {
             collectorRepository.renameCollector(collectorId, clean)
-            uiState.update { it.copy(message = "Nombre actualizado") }
+            uiState.update { it.copy(message = R.string.collector_detail_renamed) }
             load()
         }
     }

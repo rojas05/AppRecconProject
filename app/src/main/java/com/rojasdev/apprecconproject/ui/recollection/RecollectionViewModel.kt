@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.PaidRow
@@ -38,7 +40,7 @@ data class RecollectionUiState(
     val paidThisMonth: Double = 0.0,
     val priceWith: Int? = null,
     val priceWithout: Int? = null,
-    val message: String? = null,
+    @StringRes val message: Int? = null,
     /** True right after the last pending collection was paid (legacy "go to informes?" prompt). */
     val allPaid: Boolean = false
 )
@@ -98,7 +100,7 @@ class RecollectionViewModel @Inject constructor(
             // Re-check against the database: only collectors without pending collections may go.
             if (canDeleteCollector(id, recollectionRepository.getPendingCollectorIds())) {
                 collectorRepository.deleteCollector(id)
-                uiState.update { it.copy(message = "Recolector eliminado") }
+                uiState.update { it.copy(message = R.string.recollection_deleted) }
             }
             load()
         }
@@ -108,13 +110,13 @@ class RecollectionViewModel @Inject constructor(
         viewModelScope.launch {
             val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
             if (config?.id == null) {
-                uiState.update { it.copy(message = "Configura primero el precio del kilo") }
+                uiState.update { it.copy(message = R.string.recollection_price_missing) }
                 return@launch
             }
             recollectionRepository.addRecollection(
                 NewCollection(collectorId, kg, nowString(), config.id)
             )
-            uiState.update { it.copy(message = "¡Nueva recolección agregada!") }
+            uiState.update { it.copy(message = R.string.recollection_added) }
             load()
         }
     }
@@ -125,7 +127,7 @@ class RecollectionViewModel @Inject constructor(
             collectorRepository.markPaid(collectorId)
             recollectionRepository.archiveCollection(collectorId)
             val none = recollectionRepository.getPendingCollectorIds().isEmpty()
-            uiState.update { it.copy(message = "Recolección pagada", allPaid = none) }
+            uiState.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
             load()
         }
     }

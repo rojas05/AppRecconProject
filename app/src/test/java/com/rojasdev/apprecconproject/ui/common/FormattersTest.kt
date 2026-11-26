@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.common
 
+import com.rojasdev.apprecconproject.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.util.Calendar
@@ -11,9 +12,9 @@ class FormattersTest {
 
     @Test
     fun greetingFollowsTheHour() {
-        assertEquals("Buenos días", greeting(6))
-        assertEquals("Buenas tardes", greeting(12))
-        assertEquals("Buenas noches", greeting(19))
+        assertEquals(R.string.common_greeting_morning, greetingRes(6))
+        assertEquals(R.string.common_greeting_afternoon, greetingRes(12))
+        assertEquals(R.string.common_greeting_night, greetingRes(19))
     }
 
     @Test
@@ -26,6 +27,6 @@ class FormattersTest {
 
     @Test
     fun dateLabelIsSpanishAndCapitalized() {
-        assertEquals("Martes 24 de noviembre", dateLabel(day(2026, 11, 24)))
+        assertEquals("Martes 24 de noviembre", dateLabel(day(2026, 11, 24), "EEEE d 'de' MMMM"))
     }
 }

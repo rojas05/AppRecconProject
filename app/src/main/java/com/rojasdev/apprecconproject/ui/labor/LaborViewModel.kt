@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import com.rojasdev.apprecconproject.R
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.LaborPaidWeek
@@ -35,7 +37,7 @@ data class LaborUiState(
     val today: LaborTotals = LaborTotals(0, 0.0),
     val toPay: List<LaborPayRow> = emptyList(),
     val paidWeeks: List<LaborPaidWeek> = emptyList(),
-    val message: String? = null,
+    @StringRes val message: Int? = null,
     /** True right after the last pending jornal was paid (legacy "go to informes?" prompt). */
     val allPaid: Boolean = false,
 )
@@ -86,7 +88,7 @@ class LaborViewModel @Inject constructor(
             // Re-check against the database: only workers without pending jornales may go.
             if (canDeleteCollector(id, repository.getPendingWorkerIds())) {
                 repository.deleteWorker(id)
-                uiState.update { it.copy(message = "Trabajador eliminado") }
+                uiState.update { it.copy(message = R.string.labor_worker_deleted) }
             }
             load()
         }
@@ -95,7 +97,7 @@ class LaborViewModel @Inject constructor(
     fun addJornal(workerId: Int, days: Int, activity: PriceSetting) {
         viewModelScope.launch {
             repository.addJornal(NewLabor(workerId, days, activity.name, nowString(), activity.id!!))
-            uiState.update { it.copy(message = "¡Jornal agregado!") }
+            uiState.update { it.copy(message = R.string.labor_added) }
             load()
         }
     }
@@ -103,7 +105,7 @@ class LaborViewModel @Inject constructor(
     fun updateJornal(id: Int, days: Int, activity: PriceSetting) {
         viewModelScope.launch {
             repository.updateJornal(id, days, activity)
-            uiState.update { it.copy(message = "Jornal actualizado") }
+            uiState.update { it.copy(message = R.string.labor_updated) }
             load()
         }
     }
@@ -112,7 +114,7 @@ class LaborViewModel @Inject constructor(
         viewModelScope.launch {
             repository.payWorker(workerId)
             val none = repository.getPendingWorkerIds().isEmpty()
-            uiState.update { it.copy(message = "Jornales pagados", allPaid = none) }
+            uiState.update { it.copy(message = R.string.labor_paid, allPaid = none) }
             load()
         }
     }

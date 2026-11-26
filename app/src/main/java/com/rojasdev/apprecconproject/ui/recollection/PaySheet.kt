@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -51,8 +53,8 @@ fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
             modifier = Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Pagar", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
-            Text("Elige a quién vas a pagar", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.recollection_pay), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+            Text(stringResource(R.string.pay_sheet_choose), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.id }) { row ->
                     Surface(
@@ -69,7 +71,7 @@ fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                                 Text(
-                                    "${formatNumber(row.kg)} kg",
+                                    stringResource(R.string.common_kg_value, formatNumber(row.kg)),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -84,10 +86,10 @@ fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
     confirm?.let { row ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("¿Pagar a ${row.name}?") },
-            text = { Text("${formatNumber(row.kg)} kg · Total a pagar ${money(row.total)}") },
-            confirmButton = { TextButton(onClick = { onPay(row.id); confirm = null }) { Text("Pagar") } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancelar") } }
+            title = { Text(stringResource(R.string.pay_sheet_confirm_title, row.name)) },
+            text = { Text(stringResource(R.string.pay_sheet_confirm_message, formatNumber(row.kg), money(row.total))) },
+            confirmButton = { TextButton(onClick = { onPay(row.id); confirm = null }) { Text(stringResource(R.string.recollection_pay)) } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }

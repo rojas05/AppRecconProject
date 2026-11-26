@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
 import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
@@ -40,10 +42,10 @@ import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 
 /** The three launcher icons; each one is an activity-alias in AndroidManifest.xml. */
-enum class AppIcon(val alias: String, val label: String, val background: Color, @DrawableRes val foreground: Int) {
-    YELLOW(".MainActivity", "Amarillo", RecconYellow, R.drawable.ic_reccon_foreground),
-    RED(".IconRed", "Rojo", RecconRed, R.drawable.ic_reccon_foreground_red),
-    INK(".IconInk", "Tinta", Ink, R.drawable.ic_reccon_foreground_ink);
+enum class AppIcon(val alias: String, @StringRes val label: Int, val background: Color, @DrawableRes val foreground: Int) {
+    YELLOW(".MainActivity", R.string.settings_icon_yellow, RecconYellow, R.drawable.ic_reccon_foreground),
+    RED(".IconRed", R.string.settings_icon_red, RecconRed, R.drawable.ic_reccon_foreground_red),
+    INK(".IconInk", R.string.settings_icon_ink, Ink, R.drawable.ic_reccon_foreground_ink);
 
     private fun component(context: Context) = ComponentName(context.packageName, context.packageName + alias)
 
@@ -80,9 +82,9 @@ fun AppIconPicker(modifier: Modifier = Modifier) {
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
             .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {
-        Text("Ícono de la app", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp))
+        Text(stringResource(R.string.settings_icon_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp))
         Text(
-            "El launcher puede tardar unos segundos en mostrar el cambio.",
+            stringResource(R.string.settings_icon_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
@@ -109,7 +111,7 @@ fun AppIconPicker(modifier: Modifier = Modifier) {
                     ) {
                         AppIconPreview(icon)
                     }
-                    Text(icon.label, style = MaterialTheme.typography.labelMedium)
+                    Text(stringResource(icon.label), style = MaterialTheme.typography.labelMedium)
                 }
             }
         }

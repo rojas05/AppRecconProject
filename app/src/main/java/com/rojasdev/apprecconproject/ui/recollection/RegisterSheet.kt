@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -69,6 +71,7 @@ fun RegisterSheet(
     val kg = parseKg(kgText)
     val price = when (feeding) { true -> priceWith; false -> priceWithout; null -> null }
     val ready = kg != null && price != null
+    val kgSuffix = stringResource(R.string.common_kg_suffix)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -99,26 +102,26 @@ fun RegisterSheet(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.Bottom
                 ) {
-                    Text("Kilos recolectados", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+                    Text(stringResource(R.string.register_kg_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
                     Text(
                         buildAnnotatedString {
                             append(kgText.ifEmpty { "0" })
-                            withStyle(SpanStyle(fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)) { append(" kg") }
+                            withStyle(SpanStyle(fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)) { append(kgSuffix) }
                         },
                         style = MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp),
                         color = colors.onSoft
                     )
                 }
             }
-            Text("Alimentación", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.register_feeding), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FeedingChoice("Con", priceWith, feeding == true, Modifier.weight(1f)) { feeding = true }
-                FeedingChoice("Sin", priceWithout, feeding == false, Modifier.weight(1f)) { feeding = false }
+                FeedingChoice(stringResource(R.string.register_with), priceWith, feeding == true, Modifier.weight(1f)) { feeding = true }
+                FeedingChoice(stringResource(R.string.register_without), priceWithout, feeding == false, Modifier.weight(1f)) { feeding = false }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("Pago de esta recolección", style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
+                Text(stringResource(R.string.register_payment), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
                 Text(
-                    if (kg != null && price != null) money(collectionTotal(kg, price)) else "$ 0",
+                    if (kg != null && price != null) money(collectionTotal(kg, price)) else stringResource(R.string.common_money, "0"),
                     style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp)
                 )
             }
@@ -129,7 +132,7 @@ fun RegisterSheet(
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                 modifier = Modifier.fillMaxWidth().height(58.dp)
-            ) { Text("Listo", style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
+            ) { Text(stringResource(R.string.register_done), style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
         }
     }
 }
@@ -146,7 +149,7 @@ private fun FeedingChoice(label: String, price: Int?, selected: Boolean, modifie
     ) {
         Box(contentAlignment = Alignment.Center) {
             Text(
-                "$label · ${price?.let { money(it.toDouble()) } ?: "sin precio"}",
+                stringResource(R.string.register_feeding_choice, label, price?.let { money(it.toDouble()) } ?: stringResource(R.string.register_no_price)),
                 style = MaterialTheme.typography.titleSmall,
                 color = if (selected) colors.onSoft else MaterialTheme.colorScheme.onSurface
             )
@@ -169,7 +172,7 @@ private fun Keypad(onKey: (Char?) -> Unit) {
                         onClick = { onKey(key) }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            if (key == null) Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = "Borrar")
+                            if (key == null) Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = stringResource(R.string.register_backspace_cd))
                             else Text(key.toString(), style = MaterialTheme.typography.titleMedium.copy(fontSize = 22.sp))
                         }
                     }

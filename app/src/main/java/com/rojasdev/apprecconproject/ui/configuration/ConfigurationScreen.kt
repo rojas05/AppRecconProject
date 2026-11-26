@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -83,7 +84,7 @@ fun ConfigurationContent(
     Scaffold(
         topBar = {
             RecconTopBar(
-                title = "CONFIGURACIÓN",
+                title = stringResource(R.string.settings_title),
                 accent = Color(0xFF434342), // Dark gray from legacy
                 onBack = onBack
             )
@@ -97,7 +98,7 @@ fun ConfigurationContent(
                 .verticalScroll(rememberScrollState())
         ) {
             // 1. Recolección Section (Rojo)
-            SectionTitle("PRECIOS DE RECOLECCIÓN", ThunderbirdLegacy)
+            SectionTitle(stringResource(R.string.settings_section_recollection), ThunderbirdLegacy)
 
             Row(
                 modifier = Modifier.padding(horizontal = 16.dp),
@@ -105,10 +106,10 @@ fun ConfigurationContent(
             ) {
                 // First run: no price yet, the card registers it (Id = null, see ConfigurationViewModel.updatePrice).
                 (uiState.priceYesAliment ?: PriceSetting(null, "yes", 0, "active", "")).let {
-                    ActivePriceCard(it, "Con Alim.", painterResource(id = R.drawable.ic_kilogramo), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
+                    ActivePriceCard(it, stringResource(R.string.settings_with_feeding_short), painterResource(id = R.drawable.ic_kilogramo), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
                 (uiState.priceNoAliment ?: PriceSetting(null, "no", 0, "active", "")).let {
-                    ActivePriceCard(it, "Sin Alim.", painterResource(id = R.drawable.ic_bolsa_de_cafe), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
+                    ActivePriceCard(it, stringResource(R.string.settings_without_feeding_short), painterResource(id = R.drawable.ic_bolsa_de_cafe), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
             }
 
@@ -120,18 +121,18 @@ fun ConfigurationContent(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SectionTitle("PRECIOS DE JORNALES", OrangeLegacy)
+                SectionTitle(stringResource(R.string.settings_section_labor), OrangeLegacy)
                 if (uiState.canAddWorkPrice) {
                     TextButton(onClick = onAddWork, modifier = Modifier.padding(end = Spacing.md)) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp), tint = OrangeLegacy)
                         Spacer(Modifier.width(4.dp))
-                        Text("AÑADIR", color = OrangeLegacy, fontFamily = Sora, fontWeight = FontWeight.Black)
+                        Text(stringResource(R.string.settings_add), color = OrangeLegacy, fontFamily = Sora, fontWeight = FontWeight.Black)
                     }
                 }
             }
 
             if (uiState.workPrices.isEmpty()) {
-                EmptyState("No hay precios de jornales registrados")
+                EmptyState(stringResource(R.string.settings_no_work_prices))
             } else {
                 Column(
                     modifier = Modifier.padding(horizontal = 16.dp),
@@ -146,7 +147,7 @@ fun ConfigurationContent(
             Spacer(Modifier.height(24.dp))
 
             // 3. Historial Section (Gris)
-            SectionTitle("HISTORIAL DE PRECIOS", MaterialTheme.colorScheme.onSurfaceVariant)
+            SectionTitle(stringResource(R.string.settings_section_history), MaterialTheme.colorScheme.onSurfaceVariant)
             
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp),
@@ -188,7 +189,7 @@ fun ActivePriceCard(
             }
             Spacer(Modifier.height(Spacing.sm))
             Text(label, style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
-            Text("$${setting.cost}", style = MaterialTheme.typography.headlineMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = accent)
+            Text(stringResource(R.string.common_money_compact, setting.cost), style = MaterialTheme.typography.headlineMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = accent)
             Spacer(Modifier.height(Spacing.sm))
             Button(
                 onClick = onUpdate,
@@ -197,7 +198,7 @@ fun ActivePriceCard(
                 colors = ButtonDefaults.buttonColors(containerColor = accent),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("CAMBIAR", fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.settings_change), fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
             }
         }
     }
@@ -216,9 +217,9 @@ fun WorkPriceItem(price: PriceSetting, onUpdate: () -> Unit) {
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Text(price.name, fontFamily = Sora, fontWeight = FontWeight.Black)
-                Text("Vigente desde: ${price.date}", style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
+                Text(stringResource(R.string.settings_valid_since, price.date), style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
             }
-            Text("$${price.cost}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.common_money_compact, price.cost), fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -232,13 +233,17 @@ fun HistoryPriceCard(price: PriceSetting) {
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(
-                if (price.name == "yes") "Con Alim." else if (price.name == "no") "Sin Alim." else price.name,
+                when (price.name) {
+                    "yes" -> stringResource(R.string.settings_with_feeding_short)
+                    "no" -> stringResource(R.string.settings_without_feeding_short)
+                    else -> price.name
+                },
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 maxLines = 1
             )
-            Text("$${price.cost}", style = MaterialTheme.typography.titleMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = Color.DarkGray)
+            Text(stringResource(R.string.common_money_compact, price.cost), style = MaterialTheme.typography.titleMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = Color.DarkGray)
             Text(price.date, style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray, fontSize = 9.sp)
         }
     }
@@ -249,20 +254,20 @@ fun UpdatePriceDialog(setting: PriceSetting, onDismiss: () -> Unit, onConfirm: (
     var price by remember { mutableStateOf(setting.cost.toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Actualizar Precio") },
+        title = { Text(stringResource(R.string.settings_update_price_title)) },
         text = {
             OutlinedTextField(
                 value = price,
                 onValueChange = { price = it },
-                label = { Text("Nuevo Valor ($)") },
+                label = { Text(stringResource(R.string.settings_new_value)) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true
             )
         },
         confirmButton = {
-            Button(onClick = { price.toIntOrNull()?.let { onConfirm(it) } }) { Text("ACTUALIZAR") }
+            Button(onClick = { price.toIntOrNull()?.let { onConfirm(it) } }) { Text(stringResource(R.string.settings_update_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCELAR") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel_caps)) } }
     )
 }
 
@@ -272,20 +277,20 @@ fun AddWorkPriceDialog(onDismiss: () -> Unit, onConfirm: (String, Int) -> Unit) 
     var price by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nuevo Precio de Trabajo") },
+        title = { Text(stringResource(R.string.settings_new_work_price_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Actividad (Ej: Poda)") })
-                OutlinedTextField(value = price, onValueChange = { price = it }, label = { Text("Valor ($)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
+                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.settings_activity_hint)) })
+                OutlinedTextField(value = price, onValueChange = { price = it }, label = { Text(stringResource(R.string.settings_value_hint)) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
             }
         },
         confirmButton = {
             Button(onClick = { 
                 val p = price.toIntOrNull()
                 if (name.isNotBlank() && p != null) onConfirm(name, p) 
-            }) { Text("AGREGAR") }
+            }) { Text(stringResource(R.string.settings_add_confirm)) }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCELAR") } }
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel_caps)) } }
     )
 }
 

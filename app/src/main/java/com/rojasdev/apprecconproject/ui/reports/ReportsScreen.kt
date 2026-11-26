@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.reports
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,7 +29,7 @@ fun ReportsScreen(
     Scaffold(
         topBar = {
             RecconTopBar(
-                title = "GENERAR INFORMES",
+                title = stringResource(R.string.reports_title),
                 accent = HippieGreenLegacy,
                 onBack = onBack
             )
@@ -44,7 +45,7 @@ fun ReportsScreen(
         ) {
             item {
                 Text(
-                    "Selecciona el tipo de reporte que deseas generar en formato PDF:",
+                    stringResource(R.string.reports_intro),
                     fontFamily = Sora,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
@@ -53,24 +54,24 @@ fun ReportsScreen(
 
             item {
                 ReportTypeCard(
-                    title = "Reporte Semanal",
-                    description = "Detalle de actividades de los últimos 7 días.",
+                    title = stringResource(R.string.reports_weekly_title),
+                    description = stringResource(R.string.reports_weekly_description),
                     color = Color(0xFF1976D2)
                 )
             }
 
             item {
                 ReportTypeCard(
-                    title = "Reporte Mensual",
-                    description = "Resumen completo de recolección y jornales del mes actual.",
+                    title = stringResource(R.string.reports_monthly_title),
+                    description = stringResource(R.string.reports_monthly_description),
                     color = HippieGreenLegacy
                 )
             }
 
             item {
                 ReportTypeCard(
-                    title = "Reporte Anual",
-                    description = "Consolidado histórico de producción y costos del año.",
+                    title = stringResource(R.string.reports_annual_title),
+                    description = stringResource(R.string.reports_annual_description),
                     color = OrangeLegacy
                 )
             }
@@ -132,7 +133,7 @@ fun ReportTypeCard(
                     colors = ButtonDefaults.buttonColors(containerColor = color),
                     shape = MaterialTheme.shapes.small
                 ) {
-                    Text("CREAR", fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
+                    Text(stringResource(R.string.reports_create), fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
                 }
             }
         }

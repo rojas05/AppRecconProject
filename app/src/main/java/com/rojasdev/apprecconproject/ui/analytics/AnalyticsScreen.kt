@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.analytics
 
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -62,12 +64,12 @@ fun AnalyticsContent(
     Scaffold(
         topBar = {
             RecconTopBar(
-                title = "CONTABILIDAD",
+                title = stringResource(R.string.analytics_title),
                 accent = HippieGreenLegacy,
                 onBack = onBack,
                 actions = {
                     IconButton(onClick = { /* Export PDF */ }) {
-                        Icon(Icons.Default.PictureAsPdf, "Exportar")
+                        Icon(Icons.Default.PictureAsPdf, stringResource(R.string.analytics_export_cd))
                     }
                 }
             )
@@ -97,7 +99,7 @@ fun AnalyticsContent(
             // Recolección Section
             if (uiState.dailyCollectionRecords.isNotEmpty()) {
                 item {
-                    SectionTitle("RECOLECCIÓN", ThunderbirdLegacy)
+                    SectionTitle(stringResource(R.string.analytics_section_recollection), ThunderbirdLegacy)
                 }
                 items(uiState.dailyCollectionRecords) { record ->
                     CollectionRecordItem(record)
@@ -107,7 +109,7 @@ fun AnalyticsContent(
             // Trabajos Section
             if (uiState.dailyWorkRecords.isNotEmpty()) {
                 item {
-                    SectionTitle("TRABAJOS / JORNALES", OrangeLegacy)
+                    SectionTitle(stringResource(R.string.analytics_section_labor), OrangeLegacy)
                 }
                 items(uiState.dailyWorkRecords) { record ->
                     WorkRecordItem(record)
@@ -116,7 +118,7 @@ fun AnalyticsContent(
 
             if (uiState.dailyCollectionRecords.isEmpty() && uiState.dailyWorkRecords.isEmpty()) {
                 item {
-                    EmptyState("No hay registros para este día")
+                    EmptyState(stringResource(R.string.analytics_empty_day))
                 }
             }
 
@@ -165,7 +167,7 @@ fun LegacyAnalyticsHeader(
 
             // Totals (Large like tvShowDates/tvShowPay)
             Text(
-                text = "Recolección: \n ${uiState.totalKg} Kg",
+                text = stringResource(R.string.analytics_total_kg, uiState.totalKg),
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontSize = 35.sp,
                     lineHeight = 40.sp,
@@ -178,7 +180,7 @@ fun LegacyAnalyticsHeader(
             Spacer(Modifier.height(8.dp))
 
             Text(
-                text = "Pago: \n $${uiState.totalCollectionMoney.toInt()}",
+                text = stringResource(R.string.analytics_total_pay, uiState.totalCollectionMoney.toInt()),
                 style = MaterialTheme.typography.displaySmall.copy(
                     fontSize = 35.sp,
                     lineHeight = 40.sp,
@@ -201,7 +203,7 @@ fun CalendarSection(
     Column(modifier = Modifier.padding(8.dp)) {
         // Title (Calendar Collection)
         Text(
-            text = "CALENDARIO DE RECOLECCIÓN",
+            text = stringResource(R.string.analytics_calendar_title),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.titleSmall,
@@ -238,7 +240,7 @@ fun CalendarSection(
 
         // Days of week header (with domingo in Cinnabar)
         Row(Modifier.fillMaxWidth()) {
-            val days = listOf("L", "M", "M", "J", "V", "S", "D")
+            val days = stringArrayResource(R.array.analytics_weekday_initials)
             days.forEachIndexed { index, day ->
                 Text(
                     text = day,
@@ -340,7 +342,7 @@ fun DaySummaryHeader(uiState: AnalyticsUiState) {
             )
             Spacer(Modifier.width(16.dp))
             Text(
-                text = "RESUMEN DIARIO",
+                text = stringResource(R.string.analytics_daily_summary),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Black,
                 color = HippieGreenLegacy
@@ -352,9 +354,9 @@ fun DaySummaryHeader(uiState: AnalyticsUiState) {
 @Composable
 fun CollectionRecordItem(record: DailyCollection) {
     ListItem(
-        headlineContent = { Text(record.collectorName ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
-        supportingContent = { Text("${record.kg} Kg recolectados", fontFamily = Sora) },
-        trailingContent = { Text("$${record.total.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
+        headlineContent = { Text(record.collectorName ?: stringResource(R.string.analytics_not_available), fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text(stringResource(R.string.analytics_record_kg, record.kg), fontFamily = Sora) },
+        trailingContent = { Text(stringResource(R.string.common_money_compact, record.total.toInt()), fontFamily = Sora, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,
@@ -379,9 +381,9 @@ fun CollectionRecordItem(record: DailyCollection) {
 @Composable
 fun WorkRecordItem(record: DailyLabor) {
     ListItem(
-        headlineContent = { Text(record.collectorName ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
-        supportingContent = { Text(record.activity ?: "Trabajo", fontFamily = Sora) },
-        trailingContent = { Text("$${record.total.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy) },
+        headlineContent = { Text(record.collectorName ?: stringResource(R.string.analytics_not_available), fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text(record.activity ?: stringResource(R.string.analytics_default_activity), fontFamily = Sora) },
+        trailingContent = { Text(stringResource(R.string.common_money_compact, record.total.toInt()), fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,

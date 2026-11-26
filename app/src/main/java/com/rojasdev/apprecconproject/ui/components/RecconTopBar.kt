@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.components
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,7 +27,7 @@ fun RecconTopBar(
         title = { Text(title, fontWeight = FontWeight.Black) },
         navigationIcon = {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Atrás")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.common_back_cd))
             }
         },
         actions = actions,

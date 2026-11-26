@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -83,9 +85,9 @@ class AppActivity : ComponentActivity() {
                 if (notificationsDenied) {
                     AlertDialog(
                         onDismissRequest = { notificationsDenied = false },
-                        confirmButton = { TextButton(onClick = { notificationsDenied = false }) { Text("Entendido") } },
-                        title = { Text("Notificaciones desactivadas") },
-                        text = { Text("Para recibir el recordatorio del informe, active las notificaciones de Reccon en los ajustes del teléfono.") }
+                        confirmButton = { TextButton(onClick = { notificationsDenied = false }) { Text(stringResource(R.string.notification_permission_ok)) } },
+                        title = { Text(stringResource(R.string.notification_permission_title)) },
+                        text = { Text(stringResource(R.string.notification_permission_message)) }
                     )
                 }
             }

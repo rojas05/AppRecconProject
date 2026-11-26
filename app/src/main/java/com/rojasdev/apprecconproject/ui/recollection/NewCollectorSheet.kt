@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,11 +84,11 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                     contentAlignment = Alignment.Center
                 ) { Icon(Icons.Default.PersonAdd, contentDescription = null, tint = colors.onAccent) }
                 Column(Modifier.weight(1f)) {
-                    Text("Nuevo recolector", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
-                    Text("Puedes añadir varios seguidos", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.new_collector_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+                    Text(stringResource(R.string.new_collector_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Cerrar")
+                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close))
                 }
             }
             added.lastOrNull()?.let { last ->
@@ -98,7 +100,7 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                     ) {
                         Icon(Icons.Default.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
                         Text(
-                            "Trabajador $last guardado",
+                            stringResource(R.string.new_collector_saved, last),
                             style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp),
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
@@ -108,7 +110,7 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nombre del trabajador") },
+                label = { Text(stringResource(R.string.collector_detail_worker_name)) },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
@@ -123,7 +125,7 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
             )
             if (added.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Añadidos ahora:", style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterVertically))
+                    Text(stringResource(R.string.new_collector_added_now), style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterVertically))
                     added.forEach { InitialChip(it) }
                 }
             }
@@ -134,14 +136,14 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                     modifier = Modifier.weight(1f).height(52.dp)
-                ) { Text("Guardar", fontWeight = FontWeight.Bold) }
+                ) { Text(stringResource(R.string.common_save), fontWeight = FontWeight.Bold) }
                 if (added.isNotEmpty()) {
                     Button(
                         onClick = onDismiss,
                         shape = RoundedCornerShape(16.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
                         modifier = Modifier.weight(1f).height(52.dp)
-                    ) { Text("Finalizar", fontWeight = FontWeight.Bold) }
+                    ) { Text(stringResource(R.string.new_collector_finish), fontWeight = FontWeight.Bold) }
                 }
             }
         }

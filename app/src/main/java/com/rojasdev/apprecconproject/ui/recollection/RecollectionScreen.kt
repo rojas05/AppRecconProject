@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -77,8 +79,9 @@ fun RecollectionScreen(
     val snackbar = remember { SnackbarHostState() }
     val colors = RecconTheme.colors.recollection
 
-    LaunchedEffect(state.message) {
-        state.message?.let {
+    val message = state.message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        message?.let {
             snackbar.showSnackbar(it)
             viewModel.messageShown()
         }
@@ -89,13 +92,13 @@ fun RecollectionScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf("Recolectores" to Icons.Outlined.Groups, "Pagados" to Icons.Outlined.Receipt)
+                listOf(R.string.recollection_tab_collectors to Icons.Outlined.Groups, R.string.recollection_tab_paid to Icons.Outlined.Receipt)
                     .forEachIndexed { index, (label, icon) ->
                         NavigationBarItem(
                             selected = tab == index,
                             onClick = { tab = index },
                             icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(label)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = colors.onSoft,
                                 selectedTextColor = colors.onSoft,
@@ -112,7 +115,7 @@ fun RecollectionScreen(
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Recolector", fontWeight = FontWeight.Bold) }
+                    text = { Text(stringResource(R.string.recollection_fab_collector), fontWeight = FontWeight.Bold) }
                 )
             }
         }
@@ -134,8 +137,8 @@ fun RecollectionScreen(
 
     registerFor?.let { row ->
         RegisterSheet(
-            title = "Registrar recolección",
-            subtitle = "${row.name} · hoy",
+            title = stringResource(R.string.recollection_register_title),
+            subtitle = stringResource(R.string.recollection_register_subtitle, row.name),
             initialKg = "",
             initialFeeding = null,
             priceWith = state.priceWith,
@@ -150,14 +153,14 @@ fun RecollectionScreen(
     deleteFor?.let { row ->
         AlertDialog(
             onDismissRequest = { deleteFor = null },
-            title = { Text("¿Eliminar a ${row.name}?") },
-            text = { Text("No tiene recolecciones por pagar. Saldrá de tu lista de recolectores y no se puede deshacer.") },
+            title = { Text(stringResource(R.string.recollection_delete_title, row.name)) },
+            text = { Text(stringResource(R.string.recollection_delete_message)) },
             confirmButton = {
                 TextButton(onClick = { viewModel.deleteCollector(row.id); deleteFor = null }) {
-                    Text("Eliminar", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.recollection_delete), color = MaterialTheme.colorScheme.error)
                 }
             },
-            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
     if (showNew) {
@@ -170,13 +173,13 @@ fun RecollectionScreen(
     if (state.allPaid) {
         AlertDialog(
             onDismissRequest = viewModel::allPaidHandled,
-            title = { Text("¡Recolección completada con éxito!") },
-            text = { Text("Generar nuevo informe.") },
+            title = { Text(stringResource(R.string.recollection_all_paid_title)) },
+            text = { Text(stringResource(R.string.recollection_all_paid_message)) },
             confirmButton = {
-                TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text("Ir a informes") }
+                TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text(stringResource(R.string.recollection_go_reports)) }
             },
             dismissButton = {
-                TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text("Volver a inicio") }
+                TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text(stringResource(R.string.recollection_back_home)) }
             }
         )
     }
@@ -188,9 +191,9 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
     ModuleHeader {
         Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp).size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al inicio")
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.recollection_back_home_cd))
             }
-            Text("Recolección", style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+            Text(stringResource(R.string.recollection_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
             Spacer(Modifier.weight(1f))
             if (tab == 0 && state.toPay.isNotEmpty()) {
                 Button(
@@ -202,19 +205,19 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
                 ) {
                     Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Pagar", fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.recollection_pay), fontWeight = FontWeight.Bold)
                 }
             }
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tab == 0) {
                 Text(
-                    "${formatNumber(state.kgToday)} kg",
+                    stringResource(R.string.common_kg_value, formatNumber(state.kgToday)),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
                     color = colors.onSoft
                 )
                 Text(
-                    "hoy · ${money(state.pendingTotal)} por pagar",
+                    stringResource(R.string.recollection_today_pending, money(state.pendingTotal)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
@@ -226,7 +229,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
                     color = colors.onSoft
                 )
                 Text(
-                    "pagados este mes",
+                    stringResource(R.string.recollection_paid_this_month),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
@@ -244,7 +247,7 @@ private fun CollectorList(
     onDelete: (CollectorRow) -> Unit
 ) {
     if (!state.isLoading && state.rows.isEmpty()) {
-        EmptyState("Registra todo tu equipo de recolectores con el botón «Recolector»")
+        EmptyState(stringResource(R.string.recollection_empty_collectors))
         return
     }
     LazyColumn(
@@ -268,7 +271,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Row(
-                modifier = Modifier.weight(1f).clickable(onClickLabel = "Ver detalle de ${row.name}", onClick = onOpen),
+                modifier = Modifier.weight(1f).clickable(onClickLabel = stringResource(R.string.recollection_open_detail, row.name), onClick = onOpen),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -277,9 +280,9 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                     Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     Text(
                         when {
-                            !row.hasPending -> "Sin recolecciones por pagar"
-                            row.kgToday > 0 -> "${formatNumber(row.kgToday)} kg hoy"
-                            else -> "Sin registro hoy"
+                            !row.hasPending -> stringResource(R.string.recollection_no_pending)
+                            row.kgToday > 0 -> stringResource(R.string.recollection_kg_today, formatNumber(row.kgToday))
+                            else -> stringResource(R.string.recollection_no_record_today)
                         },
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -293,7 +296,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Eliminar a ${row.name}")
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.recollection_delete_cd, row.name))
                 }
             }
             Button(
@@ -303,7 +306,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(48.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = "Registrar recolección de ${row.name}")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.recollection_register_cd, row.name))
             }
         }
     }
@@ -312,7 +315,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
 @Composable
 private fun PaidList(state: RecollectionUiState) {
     if (!state.isLoading && state.paidWeeks.isEmpty()) {
-        EmptyState("Aún no hay pagos registrados")
+        EmptyState(stringResource(R.string.recollection_empty_paid))
         return
     }
     val colors = RecconTheme.colors.recollection
@@ -339,7 +342,7 @@ private fun PaidList(state: RecollectionUiState) {
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
-                                "${formatNumber(paid.kg)} kg",
+                                stringResource(R.string.common_kg_value, formatNumber(paid.kg)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the Compose UI (ui/** and AppActivity). The legacy XML app keeps its own strings.xml. -->
+<resources>
+    <!-- common -->
+    <string name="common_greeting_morning">Buenos días</string>
+    <string name="common_greeting_afternoon">Buenas tardes</string>
+    <string name="common_greeting_night">Buenas noches</string>
+    <string name="common_date_pattern" translatable="false">EEEE d \'de\' MMMM</string>
+    <string name="common_kg_value">%1$s kg</string>
+    <string name="common_kg_suffix">" kg"</string>
+    <string name="common_per_kg_suffix">" /kg"</string>
+    <string name="common_money">$ %1$s</string>
+    <string name="common_money_compact">$%1$d</string>
+    <string name="common_with_feeding">Con alimentación</string>
+    <string name="common_without_feeding">Sin alimentación</string>
+    <string name="common_cancel">Cancelar</string>
+    <string name="common_cancel_caps">CANCELAR</string>
+    <string name="common_save">Guardar</string>
+    <string name="common_close">Cerrar</string>
+    <string name="common_back_cd">Atrás</string>
+
+    <!-- notification permission -->
+    <string name="notification_permission_title">Notificaciones desactivadas</string>
+    <string name="notification_permission_message">Para recibir el recordatorio del informe, active las notificaciones de Reccon en los ajustes del teléfono.</string>
+    <string name="notification_permission_ok">Entendido</string>
+
+    <!-- welcome -->
+    <string name="welcome_logo_cd">Logo de Reccon</string>
+    <string name="welcome_tagline">RECOLECCIÓN Y CONTABILIDAD</string>
+    <string name="welcome_start">Empezar</string>
+    <string name="welcome_footer">Para el caficultor colombiano · funciona sin internet</string>
+
+    <!-- home -->
+    <string name="home_settings_cd">Configuración</string>
+    <string name="home_modules">Módulos</string>
+    <string name="home_labor_title">Jornales</string>
+    <string name="home_labor_caption">jornales hoy · $ %1$s</string>
+    <string name="home_reports_title">Informes</string>
+    <string name="home_reports_caption">esta semana · PDF y Excel</string>
+    <string name="home_collected_today">Recolectado hoy</string>
+    <string name="home_last_7_days">últimos 7 días</string>
+    <string name="home_collectors_count">%1$d recolectores</string>
+    <string name="home_pending_payment">$ %1$s por pagar</string>
+    <string name="home_price_per_kilo">Precio por kilo</string>
+    <string name="home_update">Actualizar</string>
+    <string name="home_recollection_title">Recolección</string>
+    <string name="home_recollection_caption">%1$d recolectores · %2$s kg hoy</string>
+
+    <!-- recollection -->
+    <string name="recollection_title">Recolección</string>
+    <string name="recollection_tab_collectors">Recolectores</string>
+    <string name="recollection_tab_paid">Pagados</string>
+    <string name="recollection_fab_collector">Recolector</string>
+    <string name="recollection_pay">Pagar</string>
+    <string name="recollection_back_home">Volver a inicio</string>
+    <string name="recollection_back_home_cd">Volver al inicio</string>
+    <string name="recollection_today_pending">hoy · %1$s por pagar</string>
+    <string name="recollection_paid_this_month">pagados este mes</string>
+    <string name="recollection_empty_collectors">Registra todo tu equipo de recolectores con el botón «Recolector»</string>
+    <string name="recollection_empty_paid">Aún no hay pagos registrados</string>
+    <string name="recollection_open_detail">Ver detalle de %1$s</string>
+    <string name="recollection_no_pending">Sin recolecciones por pagar</string>
+    <string name="recollection_kg_today">%1$s kg hoy</string>
+    <string name="recollection_no_record_today">Sin registro hoy</string>
+    <string name="recollection_delete_cd">Eliminar a %1$s</string>
+    <string name="recollection_register_cd">Registrar recolección de %1$s</string>
+    <string name="recollection_register_title">Registrar recolección</string>
+    <string name="recollection_register_subtitle">%1$s · hoy</string>
+    <string name="recollection_delete_title">¿Eliminar a %1$s?</string>
+    <string name="recollection_delete_message">No tiene recolecciones por pagar. Saldrá de tu lista de recolectores y no se puede deshacer.</string>
+    <string name="recollection_delete">Eliminar</string>
+    <string name="recollection_all_paid_title">¡Recolección completada con éxito!</string>
+    <string name="recollection_all_paid_message">Generar nuevo informe.</string>
+    <string name="recollection_go_reports">Ir a informes</string>
+    <string name="recollection_price_missing">Configura primero el precio del kilo</string>
+    <string name="recollection_deleted">Recolector eliminado</string>
+    <string name="recollection_added">¡Nueva recolección agregada!</string>
+    <string name="recollection_paid">Recolección pagada</string>
+
+    <!-- new collector sheet -->
+    <string name="new_collector_title">Nuevo recolector</string>
+    <string name="new_collector_hint">Puedes añadir varios seguidos</string>
+    <string name="new_collector_saved">Trabajador %1$s guardado</string>
+    <string name="new_collector_added_now">Añadidos ahora:</string>
+    <string name="new_collector_finish">Finalizar</string>
+
+    <!-- pay sheet -->
+    <string name="pay_sheet_choose">Elige a quién vas a pagar</string>
+    <string name="pay_sheet_confirm_title">¿Pagar a %1$s?</string>
+    <string name="pay_sheet_confirm_message">%1$s kg · Total a pagar %2$s</string>
+
+    <!-- register sheet -->
+    <string name="register_kg_title">Kilos recolectados</string>
+    <string name="register_feeding">Alimentación</string>
+    <string name="register_with">Con</string>
+    <string name="register_without">Sin</string>
+    <string name="register_feeding_choice">%1$s · %2$s</string>
+    <string name="register_no_price">sin precio</string>
+    <string name="register_payment">Pago de esta recolección</string>
+    <string name="register_done">Listo</string>
+    <string name="register_backspace_cd">Borrar</string>
+
+    <!-- collector detail -->
+    <string name="collector_detail_back_cd">Volver a Recolección</string>
+    <string name="collector_detail_more_cd">Más opciones: cambiar nombre</string>
+    <string name="collector_detail_rename">Cambiar nombre</string>
+    <string name="collector_detail_worker_name">Nombre del trabajador</string>
+    <string name="collector_detail_collected">Recolectado</string>
+    <string name="collector_detail_total">Total a pagar</string>
+    <string name="collector_detail_pending_title">Recolecciones por pagar</string>
+    <string name="collector_detail_no_pending">No hay recolecciones por pagar</string>
+    <string name="collector_detail_update_title">Actualizar recolección</string>
+    <string name="collector_detail_update_subtitle">%1$s · %2$s %3$s</string>
+    <string name="collector_detail_update_cd">Actualizar recolección de %1$s %2$s</string>
+    <string name="collector_detail_kg_per_day">Kilos por día</string>
+    <string name="collector_detail_last_7_days">Últimos 7 días</string>
+    <string name="collector_detail_average">Promedio %1$s kg por día</string>
+    <string name="collector_detail_best_day">Mejor día: %1$s</string>
+    <string name="collector_detail_today">hoy</string>
+    <string name="collector_detail_item_summary">%1$s kg · %2$s</string>
+    <string name="collector_detail_feeding_price">%1$s · %2$s</string>
+    <string name="collector_detail_updated">¡Recolección actualizada con éxito!</string>
+    <string name="collector_detail_renamed">Nombre actualizado</string>
+
+    <!-- labor -->
+    <string name="labor_title">Jornales</string>
+    <string name="labor_tab_labor">Jornales</string>
+    <string name="labor_tab_paid">Pagados</string>
+    <string name="labor_fab">Jornal</string>
+    <string name="labor_pay">Pagar</string>
+    <string name="labor_today_subtitle">Hoy, %1$s</string>
+    <string name="labor_today_summary">jornales hoy · %1$s</string>
+    <string name="labor_paid_summary">jornales pagados · %1$s</string>
+    <string name="labor_empty">Registra los jornales de tu equipo con el botón «Jornal»</string>
+    <string name="labor_empty_paid">Aún no hay jornales pagados</string>
+    <string name="labor_update_cd">Actualizar jornal de %1$s</string>
+    <string name="labor_row_summary">%1$s · %2$d · %3$s</string>
+    <string name="labor_days_count">%1$d jornales</string>
+    <string name="labor_no_prices_title">Configura primero los precios</string>
+    <string name="labor_no_prices_message">Para registrar un jornal necesitas al menos una actividad con su precio en Configuración.</string>
+    <string name="labor_go_settings">Ir a Configuración</string>
+    <string name="labor_all_paid_title">¡Jornales completados con éxito!</string>
+    <string name="labor_all_paid_message">Generar nuevo informe.</string>
+    <string name="labor_go_reports">Ir a informes</string>
+    <string name="labor_back_home">Volver a inicio</string>
+    <string name="labor_back_home_cd">Volver al inicio</string>
+    <string name="labor_sheet_add">Agregar jornal</string>
+    <string name="labor_sheet_update">Actualizar jornal</string>
+    <string name="labor_activity">Actividad</string>
+    <string name="labor_worker">Trabajador</string>
+    <string name="labor_pick_worker">Elige o añade uno</string>
+    <string name="labor_close_workers_cd">Cerrar lista de trabajadores</string>
+    <string name="labor_pick_worker_cd">Elegir trabajador</string>
+    <string name="labor_delete_cd">Eliminar a %1$s</string>
+    <string name="labor_new_worker">Nuevo trabajador</string>
+    <string name="labor_add_worker_cd">Añadir trabajador</string>
+    <string name="labor_days_title">Número de jornales</string>
+    <string name="labor_less_cd">Menos</string>
+    <string name="labor_more_cd">Más</string>
+    <string name="labor_days_price">%1$d · %2$s</string>
+    <string name="labor_done">Listo</string>
+    <string name="labor_delete_title">¿Eliminar a %1$s?</string>
+    <string name="labor_delete_message">No tiene jornales por pagar. Saldrá de tu lista de trabajadores y no se puede deshacer.</string>
+    <string name="labor_delete">Eliminar</string>
+    <string name="labor_pay_choose">Elige a quién vas a pagar</string>
+    <string name="labor_pay_confirm_title">¿Pagar a %1$s?</string>
+    <string name="labor_pay_confirm_message">%1$d jornales · Total a pagar %2$s</string>
+    <string name="labor_worker_deleted">Trabajador eliminado</string>
+    <string name="labor_added">¡Jornal agregado!</string>
+    <string name="labor_updated">Jornal actualizado</string>
+    <string name="labor_paid">Jornales pagados</string>
+
+    <!-- settings -->
+    <string name="settings_title">CONFIGURACIÓN</string>
+    <string name="settings_section_recollection">PRECIOS DE RECOLECCIÓN</string>
+    <string name="settings_section_labor">PRECIOS DE JORNALES</string>
+    <string name="settings_section_history">HISTORIAL DE PRECIOS</string>
+    <string name="settings_with_feeding_short">Con Alim.</string>
+    <string name="settings_without_feeding_short">Sin Alim.</string>
+    <string name="settings_add">AÑADIR</string>
+    <string name="settings_change">CAMBIAR</string>
+    <string name="settings_no_work_prices">No hay precios de jornales registrados</string>
+    <string name="settings_valid_since">Vigente desde: %1$s</string>
+    <string name="settings_update_price_title">Actualizar Precio</string>
+    <string name="settings_new_value">Nuevo Valor ($)</string>
+    <string name="settings_update_confirm">ACTUALIZAR</string>
+    <string name="settings_new_work_price_title">Nuevo Precio de Trabajo</string>
+    <string name="settings_activity_hint">Actividad (Ej: Poda)</string>
+    <string name="settings_value_hint">Valor ($)</string>
+    <string name="settings_add_confirm">AGREGAR</string>
+    <string name="settings_icon_title">Ícono de la app</string>
+    <string name="settings_icon_hint">El launcher puede tardar unos segundos en mostrar el cambio.</string>
+    <string name="settings_icon_yellow">Amarillo</string>
+    <string name="settings_icon_red">Rojo</string>
+    <string name="settings_icon_ink">Tinta</string>
+
+    <!-- analytics -->
+    <string name="analytics_title">CONTABILIDAD</string>
+    <string name="analytics_export_cd">Exportar</string>
+    <string name="analytics_section_recollection">RECOLECCIÓN</string>
+    <string name="analytics_section_labor">TRABAJOS / JORNALES</string>
+    <string name="analytics_empty_day">No hay registros para este día</string>
+    <string name="analytics_total_kg">Recolección: \n %1$s Kg</string>
+    <string name="analytics_total_pay">Pago: \n $%1$d</string>
+    <string name="analytics_calendar_title">CALENDARIO DE RECOLECCIÓN</string>
+    <string name="analytics_daily_summary">RESUMEN DIARIO</string>
+    <string name="analytics_not_available">N/A</string>
+    <string name="analytics_record_kg">%1$s Kg recolectados</string>
+    <string name="analytics_default_activity">Trabajo</string>
+    <string-array name="analytics_weekday_initials">
+        <item>L</item>
+        <item>M</item>
+        <item>M</item>
+        <item>J</item>
+        <item>V</item>
+        <item>S</item>
+        <item>D</item>
+    </string-array>
+
+    <!-- reports -->
+    <string name="reports_title">GENERAR INFORMES</string>
+    <string name="reports_intro">Selecciona el tipo de reporte que deseas generar en formato PDF:</string>
+    <string name="reports_weekly_title">Reporte Semanal</string>
+    <string name="reports_weekly_description">Detalle de actividades de los últimos 7 días.</string>
+    <string name="reports_monthly_title">Reporte Mensual</string>
+    <string name="reports_monthly_description">Resumen completo de recolección y jornales del mes actual.</string>
+    <string name="reports_annual_title">Reporte Anual</string>
+    <string name="reports_annual_description">Consolidado histórico de producción y costos del año.</string>
+    <string name="reports_create">CREAR</string>
+</resources>

@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -116,14 +118,14 @@ fun AddJornalSheet(
                 }
                 Column {
                     Text(
-                        if (editing == null) "Agregar jornal" else "Actualizar jornal",
+                        stringResource(if (editing == null) R.string.labor_sheet_add else R.string.labor_sheet_update),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp)
                     )
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
-            Text("Actividad", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
+            Text(stringResource(R.string.labor_activity), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 activities.forEach { item ->
                     val selected = item.id == activityId
@@ -156,13 +158,13 @@ fun AddJornalSheet(
                 ) {
                     InitialAvatar(workerName ?: "?")
                     Column(Modifier.weight(1f)) {
-                        Text("Trabajador", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(workerName ?: "Elige o añade uno", style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                        Text(stringResource(R.string.labor_worker), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(workerName ?: stringResource(R.string.labor_pick_worker), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     }
                     if (editing == null) {
                         Icon(
                             if (picking) Icons.Default.ExpandLess else Icons.Default.ChevronRight,
-                            contentDescription = if (picking) "Cerrar lista de trabajadores" else "Elegir trabajador",
+                            contentDescription = stringResource(if (picking) R.string.labor_close_workers_cd else R.string.labor_pick_worker_cd),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -189,7 +191,7 @@ fun AddJornalSheet(
                             }
                             if (!w.hasPending) {
                                 IconButton(onClick = { deleteFor = w }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Eliminar a ${w.name}")
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.labor_delete_cd, w.name))
                                 }
                             }
                         }
@@ -205,7 +207,7 @@ fun AddJornalSheet(
                     OutlinedTextField(
                         value = newName,
                         onValueChange = { newName = it },
-                        label = { Text("Nuevo trabajador") },
+                        label = { Text(stringResource(R.string.labor_new_worker)) },
                         singleLine = true,
                         shape = RoundedCornerShape(18.dp),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
@@ -225,7 +227,7 @@ fun AddJornalSheet(
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.size(56.dp)
-                    ) { Icon(Icons.Default.Add, contentDescription = "Añadir trabajador") }
+                    ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.labor_add_worker_cd)) }
                 }
             }
 
@@ -234,14 +236,14 @@ fun AddJornalSheet(
                     Modifier.fillMaxWidth().padding(start = 18.dp, top = 10.dp, end = 12.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Número de jornales", style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.labor_days_title), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), modifier = Modifier.weight(1f))
                     Surface(
                         onClick = { days = stepDays(days, -1) },
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.size(48.dp)
-                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Remove, contentDescription = "Menos") } }
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.labor_less_cd)) } }
                     Text(
                         "$days",
                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp),
@@ -253,13 +255,13 @@ fun AddJornalSheet(
                         color = colors.accent,
                         contentColor = colors.onAccent,
                         modifier = Modifier.size(48.dp)
-                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, contentDescription = "Más") } }
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.labor_more_cd)) } }
                 }
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    if (activity == null) "" else "$days · ${money(activity.cost.toDouble())}",
+                    if (activity == null) "" else stringResource(R.string.labor_days_price, days, money(activity.cost.toDouble())),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f)
@@ -279,22 +281,22 @@ fun AddJornalSheet(
                 shape = RoundedCornerShape(18.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                 modifier = Modifier.fillMaxWidth().height(58.dp)
-            ) { Text("Listo", style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
+            ) { Text(stringResource(R.string.labor_done), style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
         }
     }
     deleteFor?.let { w ->
         AlertDialog(
             onDismissRequest = { deleteFor = null },
-            title = { Text("¿Eliminar a ${w.name}?") },
-            text = { Text("No tiene jornales por pagar. Saldrá de tu lista de trabajadores y no se puede deshacer.") },
+            title = { Text(stringResource(R.string.labor_delete_title, w.name)) },
+            text = { Text(stringResource(R.string.labor_delete_message)) },
             confirmButton = {
                 TextButton(onClick = {
                     if (workerId == w.id) workerId = null
                     onDeleteWorker(w.id)
                     deleteFor = null
-                }) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.labor_delete), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }
@@ -316,8 +318,8 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
             modifier = Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Pagar", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
-            Text("Elige a quién vas a pagar", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.labor_pay), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+            Text(stringResource(R.string.labor_pay_choose), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.workerId }) { row ->
                     Surface(onClick = { confirm = row }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
@@ -330,7 +332,7 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
                             Column(Modifier.weight(1f)) {
                                 Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                                 Text(
-                                    "${row.days} jornales",
+                                    stringResource(R.string.labor_days_count, row.days),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -345,10 +347,10 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
     confirm?.let { row ->
         AlertDialog(
             onDismissRequest = { confirm = null },
-            title = { Text("¿Pagar a ${row.name}?") },
-            text = { Text("${row.days} jornales · Total a pagar ${money(row.total)}") },
-            confirmButton = { TextButton(onClick = { onPay(row.workerId); confirm = null }) { Text("Pagar") } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancelar") } }
+            title = { Text(stringResource(R.string.labor_pay_confirm_title, row.name)) },
+            text = { Text(stringResource(R.string.labor_pay_confirm_message, row.days, money(row.total))) },
+            confirmButton = { TextButton(onClick = { onPay(row.workerId); confirm = null }) { Text(stringResource(R.string.labor_pay)) } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
 }

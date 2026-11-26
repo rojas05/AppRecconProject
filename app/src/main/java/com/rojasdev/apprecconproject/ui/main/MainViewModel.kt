@@ -1,14 +1,15 @@
 package com.rojasdev.apprecconproject.ui.main
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.daysIntoWeek
 import com.rojasdev.apprecconproject.domain.model.lastDays
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
-import com.rojasdev.apprecconproject.ui.common.dateLabel
-import com.rojasdev.apprecconproject.ui.common.greeting
+import com.rojasdev.apprecconproject.ui.common.greetingRes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,8 +19,8 @@ import javax.inject.Inject
 
 data class MainUiState(
     val isLoading: Boolean = true,
-    val dateLabel: String = "",
-    val greeting: String = "",
+    val dayMillis: Long = 0L,
+    @StringRes val greeting: Int = R.string.common_greeting_morning,
     val kgLast7Days: List<Double> = List(7) { 0.0 }, // oldest first, last = today
     val kgThisWeek: Double = 0.0,
     val activeCollectors: Int = 0,
@@ -54,8 +55,8 @@ class MainViewModel @Inject constructor(
 
             uiState.value = MainUiState(
                 isLoading = false,
-                dateLabel = dateLabel(now),
-                greeting = greeting(now.get(Calendar.HOUR_OF_DAY)),
+                dayMillis = now.timeInMillis,
+                greeting = greetingRes(now.get(Calendar.HOUR_OF_DAY)),
                 kgLast7Days = kg,
                 kgThisWeek = kg.takeLast(daysIntoWeek(now)).sum(),
                 activeCollectors = collectors.size,

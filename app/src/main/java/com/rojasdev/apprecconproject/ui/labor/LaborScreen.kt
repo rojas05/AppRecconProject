@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -94,10 +95,12 @@ fun LaborScreen(
     var editing by remember { mutableStateOf<LaborRow?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val colors = RecconTheme.colors.labor
-    val subtitle = remember { "Hoy, " + SimpleDateFormat("EEEE d", Locale.forLanguageTag("es-CO")).format(Date()) }
+    val todayName = remember { SimpleDateFormat("EEEE d", Locale.forLanguageTag("es-CO")).format(Date()) }
+    val subtitle = stringResource(R.string.labor_today_subtitle, todayName)
 
-    LaunchedEffect(state.message) {
-        state.message?.let {
+    val message = state.message?.let { stringResource(it) }
+    LaunchedEffect(message) {
+        message?.let {
             snackbar.showSnackbar(it)
             viewModel.messageShown()
         }
@@ -109,13 +112,13 @@ fun LaborScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf("Jornales" to Icons.Default.Schedule, "Pagados" to Icons.Outlined.Receipt)
+                listOf(R.string.labor_tab_labor to Icons.Default.Schedule, R.string.labor_tab_paid to Icons.Outlined.Receipt)
                     .forEachIndexed { index, (label, icon) ->
                         NavigationBarItem(
                             selected = tab == index,
                             onClick = { tab = index },
                             icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(label) },
+                            label = { Text(stringResource(label)) },
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = colors.onSoft,
                                 selectedTextColor = colors.onSoft,
@@ -132,7 +135,7 @@ fun LaborScreen(
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Jornal", fontWeight = FontWeight.Bold) }
+                    text = { Text(stringResource(R.string.labor_fab), fontWeight = FontWeight.Bold) }
                 )
             }
         }
@@ -165,19 +168,19 @@ fun LaborScreen(
     if (showNoPrices) {
         AlertDialog(
             onDismissRequest = { showNoPrices = false },
-            title = { Text("Configura primero los precios") },
-            text = { Text("Para registrar un jornal necesitas al menos una actividad con su precio en Configuración.") },
-            confirmButton = { TextButton(onClick = { showNoPrices = false; onGoSettings() }) { Text("Ir a Configuración") } },
-            dismissButton = { TextButton(onClick = { showNoPrices = false }) { Text("Cancelar") } }
+            title = { Text(stringResource(R.string.labor_no_prices_title)) },
+            text = { Text(stringResource(R.string.labor_no_prices_message)) },
+            confirmButton = { TextButton(onClick = { showNoPrices = false; onGoSettings() }) { Text(stringResource(R.string.labor_go_settings)) } },
+            dismissButton = { TextButton(onClick = { showNoPrices = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
     if (state.allPaid) {
         AlertDialog(
             onDismissRequest = viewModel::allPaidHandled,
-            title = { Text("¡Jornales completados con éxito!") },
-            text = { Text("Generar nuevo informe.") },
-            confirmButton = { TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text("Ir a informes") } },
-            dismissButton = { TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text("Volver a inicio") } }
+            title = { Text(stringResource(R.string.labor_all_paid_title)) },
+            text = { Text(stringResource(R.string.labor_all_paid_message)) },
+            confirmButton = { TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text(stringResource(R.string.labor_go_reports)) } },
+            dismissButton = { TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text(stringResource(R.string.labor_back_home)) } }
         )
     }
 }
@@ -201,13 +204,13 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
         ) {
             Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver al inicio")
+                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.labor_back_home_cd))
                 }
                 Box(Modifier.size(36.dp).background(colors.accent, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                     Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(10.dp))
-                Text("Jornales", style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+                Text(stringResource(R.string.labor_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
                 Spacer(Modifier.weight(1f))
                 if (tab == 0 && state.toPay.isNotEmpty()) {
                     Button(
@@ -219,7 +222,7 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
                     ) {
                         Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Pagar", fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.labor_pay), fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -232,7 +235,7 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
                     color = colors.onSoft
                 )
                 Text(
-                    if (tab == 0) "jornales hoy · ${money(state.today.amount)}" else "jornales pagados · ${money(paidTotal)}",
+                    if (tab == 0) stringResource(R.string.labor_today_summary, money(state.today.amount)) else stringResource(R.string.labor_paid_summary, money(paidTotal)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(bottom = 4.dp)
@@ -253,7 +256,7 @@ private fun JornalIcon() {
 @Composable
 private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
     if (!state.isLoading && state.pending.isEmpty()) {
-        EmptyState("Registra los jornales de tu equipo con el botón «Jornal»")
+        EmptyState(stringResource(R.string.labor_empty))
         return
     }
     val today = remember { Calendar.getInstance() }
@@ -270,7 +273,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.clickable(onClickLabel = "Actualizar jornal de ${row.workerName}") { onEdit(row) }
+                    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.labor_update_cd, row.workerName)) { onEdit(row) }
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(14.dp),
@@ -281,7 +284,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
                         Column(Modifier.weight(1f)) {
                             Text(row.activity, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
-                                "${row.workerName} · ${row.days} · ${money(row.price.toDouble())}",
+                                stringResource(R.string.labor_row_summary, row.workerName, row.days, money(row.price.toDouble())),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -297,7 +300,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
 @Composable
 private fun PaidList(state: LaborUiState) {
     if (!state.isLoading && state.paidWeeks.isEmpty()) {
-        EmptyState("Aún no hay jornales pagados")
+        EmptyState(stringResource(R.string.labor_empty_paid))
         return
     }
     LazyColumn(
@@ -320,7 +323,7 @@ private fun PaidList(state: LaborUiState) {
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
-                                "${paid.days} jornales",
+                                stringResource(R.string.labor_days_count, paid.days),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
