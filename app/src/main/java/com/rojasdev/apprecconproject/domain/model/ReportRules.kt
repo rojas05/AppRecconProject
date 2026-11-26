@@ -46,8 +46,11 @@ data class ReportTotals(
     val grandTotal: Double get() = collectionTotal + laborTotal
 }
 
-/** A per-kilo price that was applied in the period. */
-data class PriceUse(val feeding: String, val price: Int, val kg: Double)
+/** A per-kilo price that was applied in the period, with the first and last day ("yyyy-MM-dd") it was used. */
+data class PriceUse(val feeding: String, val price: Int, val kg: Double, val from: String = "", val to: String = "")
+
+/** A [LaborLine] with its jornales per report bucket (day, week or month). */
+data class LaborBucketLine(val line: LaborLine, val daysByBucket: List<Int>)
 
 /** Weekly: the Monday-based week of [today]; monthly: its calendar month; annual: its calendar year. */
 fun reportPeriod(kind: ReportKind, today: LocalDate): ReportPeriod = when (kind) {
@@ -98,10 +101,12 @@ fun collectorLines(report: Report): List<CollectorLine> {
 }
 
 /** Jornales grouped by activity and worker (legacy work table), sorted by activity then worker. */
-fun laborLines(rows: List<LaborRow>): List<LaborLine> =
-    rows.groupBy { Triple(it.activity, it.workerId, it.price) }.map { (_, own) ->
-        LaborLine(own.first().activity, own.first().workerName, own.sumOf { it.days }, own.first().price, own.sumOf { laborAmount(it.days, it.price) })
-    }.sortedWith(compareBy({ it.activity }, { it.workerName }))
+fun laborLines(rows: List<LaborRow>): List<LaborLine> = laborGroups(rows).map { it.first }
+
+private fun laborGroups(rows: List<LaborRow>): List<Pair<LaborLine, List<LaborRow>>> =
+    rows.groupBy { Triple(it.activity, it.workerId, it.price) }.values.map { own ->
+        LaborLine(own.first().activity, own.first().workerName, own.sumOf { it.days }, own.first().price, own.sumOf { laborAmount(it.days, it.price) }) to own
+    }.sortedWith(compareBy({ it.first.activity }, { it.first.workerName }))
 
 fun reportTotals(report: Report): ReportTotals {
     val labor = laborTotals(report.labor)
@@ -117,7 +122,10 @@ fun reportTotals(report: Report): ReportTotals {
 /** Prices applied to the collections, each (feeding, price) once, with the kilos paid at it. */
 fun priceUses(collections: List<CollectionEntry>): List<PriceUse> =
     collections.groupBy { it.feeding to it.price.toInt() }
-        .map { (key, own) -> PriceUse(key.first, key.second, own.sumOf { it.kg }) }
+        .map { (key, own) ->
+            val days = own.map { it.date.take(10) }
+            PriceUse(key.first, key.second, own.sumOf { it.kg }, days.min(), days.max())
+        }
         .sortedWith(compareBy({ it.feeding }, { it.price }))
 
 /** Kilos of every collector per bucket. */
@@ -126,6 +134,23 @@ fun bucketKg(report: Report): List<Double> {
     val kg = DoubleArray(buckets.size)
     report.collections.forEach { e -> bucketIndex(buckets, e.date).takeIf { it >= 0 }?.let { kg[it] += e.kg } }
     return kg.toList()
+}
+
+/** Jornales (days and money) of every worker per bucket. */
+fun bucketLabor(report: Report): List<LaborTotals> {
+    val buckets = reportBuckets(report.period)
+    val rows = report.labor.groupBy { bucketIndex(buckets, it.date) }
+    return buckets.indices.map { laborTotals(rows[it].orEmpty()) }
+}
+
+/** [laborLines] of the report, each with its jornales per bucket. */
+fun laborBucketLines(report: Report): List<LaborBucketLine> {
+    val buckets = reportBuckets(report.period)
+    return laborGroups(report.labor).map { (line, own) ->
+        val days = IntArray(buckets.size)
+        own.forEach { r -> bucketIndex(buckets, r.date).takeIf { it >= 0 }?.let { days[it] += r.days } }
+        LaborBucketLine(line, days.toList())
+    }
 }
 
 /** Money (collections only) of every collector per bucket. */

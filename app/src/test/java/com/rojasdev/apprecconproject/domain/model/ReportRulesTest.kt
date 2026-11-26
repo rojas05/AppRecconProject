@@ -122,4 +122,52 @@ class ReportRulesTest {
         assertEquals(1400.0, bucketMoney(report)[1], 0.0)
         assertEquals("Informe_Semanal(2026-11-29).pdf", reportFileName(period, "pdf"))
     }
+
+    private fun weekReport(collections: List<CollectionEntry>, labor: List<LaborRow>) =
+        Report(reportPeriod(ReportKind.Weekly, day(2026, 11, 25)), "2026-11-29 10:00:00", collections, labor)
+
+    @Test
+    fun bucketLaborSumsDaysAndMoneyPerBucket() {
+        val report = weekReport(
+            emptyList(),
+            listOf(
+                job("Jairo", "Desyerbe", 1, 50_000, "2026-11-23"),
+                job("Luis", "Desyerbe", 1, 50_000, "2026-11-23"),
+                job("Jairo", "Abonado", 2, 55_000, "2026-11-25")
+            )
+        )
+        val buckets = bucketLabor(report)
+        assertEquals(7, buckets.size)
+        assertEquals(LaborTotals(2, 100_000.0), buckets[0])
+        assertEquals(LaborTotals(0, 0.0), buckets[1])
+        assertEquals(LaborTotals(2, 110_000.0), buckets[2])
+    }
+
+    @Test
+    fun laborBucketLinesSpreadEachLineDaysOverTheBuckets() {
+        val report = weekReport(
+            emptyList(),
+            listOf(
+                job("Jairo", "Desyerbe", 1, 50_000, "2026-11-23"),
+                job("Jairo", "Desyerbe", 1, 50_000, "2026-11-24"),
+                job("Jairo", "Abonado", 1, 55_000, "2026-11-28")
+            )
+        )
+        val lines = laborBucketLines(report)
+        assertEquals(laborLines(report.labor), lines.map { it.line })
+        assertEquals(listOf(0, 0, 0, 0, 0, 1, 0), lines[0].daysByBucket)
+        assertEquals(listOf(1, 1, 0, 0, 0, 0, 0), lines[1].daysByBucket)
+    }
+
+    @Test
+    fun priceUsesKeepTheFirstAndLastDayOfEachPrice() {
+        val uses = priceUses(
+            listOf(
+                entry(1, "Ana", 10.0, 650.0, "yes", "2026-11-02 08:00:00"),
+                entry(2, "Ana", 10.0, 650.0, "yes", "2026-11-01 08:00:00"),
+                entry(3, "Ana", 10.0, 700.0, "yes", "2026-11-03 08:00:00")
+            )
+        )
+        assertEquals(listOf("2026-11-01" to "2026-11-02", "2026-11-03" to "2026-11-03"), uses.map { it.from to it.to })
+    }
 }
