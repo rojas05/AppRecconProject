@@ -18,3 +18,15 @@ fun daysIntoWeek(today: Calendar): Int = (today.get(Calendar.DAY_OF_WEEK) + 5) %
 
 /** Same format the legacy screens store: "yyyy-MM-dd HH:mm:ss". */
 fun nowString(): String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
+
+/** Milliseconds from [now] to the next local midnight (at least 1). */
+fun millisUntilNextDay(now: Calendar): Long {
+    val next = (now.clone() as Calendar).apply {
+        add(Calendar.DAY_OF_YEAR, 1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    return (next.timeInMillis - now.timeInMillis).coerceAtLeast(1)
+}

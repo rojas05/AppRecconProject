@@ -23,7 +23,7 @@ import com.rojasdev.apprecconproject.data.local.entity.WorkEntity
         WorkEntity::class
     ],
     version = 2,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class AppDataBase : RoomDatabase() {
 

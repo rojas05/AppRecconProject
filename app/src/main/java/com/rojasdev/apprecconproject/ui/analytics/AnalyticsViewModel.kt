@@ -6,9 +6,14 @@ import com.rojasdev.apprecconproject.domain.usecase.GetAnalyticsDataUseCase
 import com.rojasdev.apprecconproject.domain.model.DailyCollection
 import com.rojasdev.apprecconproject.domain.model.DailyLabor
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
@@ -39,107 +44,53 @@ data class AnalyticsUiState(
 
 @HiltViewModel
 class AnalyticsViewModel @Inject constructor(
-    private val getAnalyticsDataUseCase: GetAnalyticsDataUseCase
+    getAnalyticsDataUseCase: GetAnalyticsDataUseCase
 ) : ViewModel() {
 
-    val uiState: StateFlow<AnalyticsUiState>
-        field = MutableStateFlow(AnalyticsUiState())
+    private val selectedDate = MutableStateFlow(SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date()))
 
-    private val calendar = Calendar.getInstance()
+    /** Visible month as (year, month 1-12). */
+    private val month = MutableStateFlow(Calendar.getInstance().let { it.get(Calendar.YEAR) to it.get(Calendar.MONTH) + 1 })
 
-    init {
-        val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        uiState.value = uiState.value.copy(
-            selectedDate = today,
-            currentMonth = calendar.get(Calendar.MONTH) + 1,
-            currentYear = calendar.get(Calendar.YEAR)
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<AnalyticsUiState> = combine(
+        selectedDate,
+        month,
+        getAnalyticsDataUseCase.observeDatesWithActivity(),
+        selectedDate.flatMapLatest { getAnalyticsDataUseCase.observeDailyData(it) }
+    ) { date, (year, monthOfYear), (collectionDates, workDates), data ->
+        val first = Calendar.getInstance().apply { set(year, monthOfYear - 1, 1) }
+        val days = (1..first.getActualMaximum(Calendar.DAY_OF_MONTH)).map { i ->
+            val dateStr = String.format("%04d-%02d-%02d", year, monthOfYear, i)
+            CalendarDay(
+                date = dateStr,
+                dayOfMonth = i.toString(),
+                isSelected = dateStr == date,
+                hasCollection = dateStr in collectionDates,
+                hasWork = dateStr in workDates
+            )
+        }
+        AnalyticsUiState(
+            selectedDate = date,
+            currentMonth = monthOfYear,
+            currentYear = year,
+            monthName = SimpleDateFormat("MMMM", Locale("es", "ES")).format(first.time).uppercase(),
+            calendarDays = days,
+            dailyCollectionRecords = data.collectionRecords,
+            dailyWorkRecords = data.workRecords,
+            totalKg = data.totalKg,
+            totalCollectionMoney = data.totalCollectionMoney,
+            totalWorkDays = data.totalWorkDays,
+            totalWorkMoney = data.totalWorkMoney,
+            isLoading = false
         )
-        updateCalendar()
-        loadDayData(today)
-    }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AnalyticsUiState(isLoading = true))
 
     fun onDateSelected(date: String) {
-        uiState.value = uiState.value.copy(selectedDate = date)
-        updateCalendar()
-        loadDayData(date)
+        selectedDate.value = date
     }
 
-    fun nextMonth() {
-        calendar.add(Calendar.MONTH, 1)
-        updateCalendarState()
-    }
+    fun nextMonth() = month.update { (y, m) -> if (m == 12) y + 1 to 1 else y to m + 1 }
 
-    fun previousMonth() {
-        calendar.add(Calendar.MONTH, -1)
-        updateCalendarState()
-    }
-
-    private fun updateCalendarState() {
-        uiState.value = uiState.value.copy(
-            currentMonth = calendar.get(Calendar.MONTH) + 1,
-            currentYear = calendar.get(Calendar.YEAR)
-        )
-        updateCalendar()
-    }
-
-    private fun updateCalendar() {
-        viewModelScope.launch {
-            val month = uiState.value.currentMonth
-            val year = uiState.value.currentYear
-            
-            val sdf = SimpleDateFormat("MMMM", Locale("es", "ES"))
-            val cal = Calendar.getInstance()
-            cal.set(year, month - 1, 1)
-            val monthName = sdf.format(cal.time).uppercase()
-
-            // Fetch days with data from UseCase
-            val (collectionDates, workDates) = getAnalyticsDataUseCase.getDatesWithActivity()
-
-            val days = mutableListOf<CalendarDay>()
-            
-            // First day of month
-            cal.set(Calendar.DAY_OF_MONTH, 1)
-            val firstDayOfWeek = cal.get(Calendar.DAY_OF_WEEK) // Sunday = 1
-            
-            // Days from previous month to fill start of week (assuming Monday start like legacy)
-            // But legacy seems to use domingo as end of week list in getDaysMonth. 
-            // Let's use a simpler Grid approach 7 columns.
-            
-            val daysInMonth = cal.getActualMaximum(Calendar.DAY_OF_MONTH)
-            
-            for (i in 1..daysInMonth) {
-                val dateStr = String.format("%04d-%02d-%02d", year, month, i)
-                days.add(CalendarDay(
-                    date = dateStr,
-                    dayOfMonth = i.toString(),
-                    isSelected = dateStr == uiState.value.selectedDate,
-                    hasCollection = collectionDates.any { it == dateStr },
-                    hasWork = workDates.any { it == dateStr }
-                ))
-            }
-            
-            uiState.value = uiState.value.copy(
-                monthName = monthName,
-                calendarDays = days
-            )
-        }
-    }
-
-    private fun loadDayData(date: String) {
-        viewModelScope.launch {
-            uiState.value = uiState.value.copy(isLoading = true)
-            
-            val data = getAnalyticsDataUseCase.executeDailyData(date)
-
-            uiState.value = uiState.value.copy(
-                dailyCollectionRecords = data.collectionRecords,
-                dailyWorkRecords = data.workRecords,
-                totalKg = data.totalKg,
-                totalCollectionMoney = data.totalCollectionMoney,
-                totalWorkDays = data.totalWorkDays,
-                totalWorkMoney = data.totalWorkMoney,
-                isLoading = false
-            )
-        }
-    }
+    fun previousMonth() = month.update { (y, m) -> if (m == 1) y - 1 to 12 else y to m - 1 }
 }

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import com.rojasdev.apprecconproject.domain.model.Collector
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.NewLabor
@@ -18,4 +19,9 @@ interface LaborRepository {
     suspend fun updateJornal(id: Int, days: Int, activity: PriceSetting)
     /** Legacy order: worker first, then its jornales. */
     suspend fun payWorker(id: Int)
+
+    fun observeWorkers(): Flow<List<Collector>>
+    fun observePendingWorkerIds(): Flow<List<Long>>
+    fun observeActivities(): Flow<List<PriceSetting>>
+    fun observeRows(paid: Boolean): Flow<List<LaborRow>>
 }

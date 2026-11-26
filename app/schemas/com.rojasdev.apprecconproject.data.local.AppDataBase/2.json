@@ -1,0 +1,229 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 2,
+    "identityHash": "0bf3a400b3fc6df3f7605665bb3bda59",
+    "entities": [
+      {
+        "tableName": "Recolectores",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PK_ID_Recolector` INTEGER PRIMARY KEY AUTOINCREMENT, `name_recolector` TEXT NOT NULL, `estado_recolector` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "PK_ID_Recolector",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name_recolector",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "estado_recolector",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PK_ID_Recolector"
+          ]
+        }
+      },
+      {
+        "tableName": "Recoleccion",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PK_ID_Recoleccion` INTEGER PRIMARY KEY AUTOINCREMENT, `Cantidad` REAL NOT NULL, `Fecha` TEXT NOT NULL, `Estado` TEXT, `Fk_recolector` INTEGER NOT NULL, `Fk_Configuracion` INTEGER NOT NULL, FOREIGN KEY(`Fk_recolector`) REFERENCES `Recolectores`(`PK_ID_Recolector`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`Fk_Configuracion`) REFERENCES `Configuracion`(`PK_ID_Configuracion`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "ID",
+            "columnName": "PK_ID_Recoleccion",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "total",
+            "columnName": "Cantidad",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "Estado",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "collector",
+            "columnName": "Fk_recolector",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setting",
+            "columnName": "Fk_Configuracion",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PK_ID_Recoleccion"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "Recolectores",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "Fk_recolector"
+            ],
+            "referencedColumns": [
+              "PK_ID_Recolector"
+            ]
+          },
+          {
+            "table": "Configuracion",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "Fk_Configuracion"
+            ],
+            "referencedColumns": [
+              "PK_ID_Configuracion"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "Configuracion",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PK_ID_Configuracion` INTEGER PRIMARY KEY AUTOINCREMENT, `Alimentacion` TEXT NOT NULL, `Precio` INTEGER NOT NULL, `Estado` TEXT NOT NULL, `Fecha` TEXT NOT NULL)",
+        "fields": [
+          {
+            "fieldPath": "Id",
+            "columnName": "PK_ID_Configuracion",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "feeding",
+            "columnName": "Alimentacion",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cost",
+            "columnName": "Precio",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "Estado",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PK_ID_Configuracion"
+          ]
+        }
+      },
+      {
+        "tableName": "WorkEntity",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`PK_ID_Trabajo` INTEGER PRIMARY KEY AUTOINCREMENT, `cantidad` INTEGER NOT NULL, `actividad` TEXT NOT NULL, `Fecha` TEXT NOT NULL, `Estado` TEXT, `Fk_recolector` INTEGER NOT NULL, `Fk_Configuracion` INTEGER NOT NULL, FOREIGN KEY(`Fk_recolector`) REFERENCES `Recolectores`(`PK_ID_Recolector`) ON UPDATE NO ACTION ON DELETE NO ACTION , FOREIGN KEY(`Fk_Configuracion`) REFERENCES `Configuracion`(`PK_ID_Configuracion`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "fields": [
+          {
+            "fieldPath": "ID",
+            "columnName": "PK_ID_Trabajo",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "amount",
+            "columnName": "cantidad",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "total",
+            "columnName": "actividad",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "date",
+            "columnName": "Fecha",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "state",
+            "columnName": "Estado",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "collector",
+            "columnName": "Fk_recolector",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setting",
+            "columnName": "Fk_Configuracion",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": true,
+          "columnNames": [
+            "PK_ID_Trabajo"
+          ]
+        },
+        "foreignKeys": [
+          {
+            "table": "Recolectores",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "Fk_recolector"
+            ],
+            "referencedColumns": [
+              "PK_ID_Recolector"
+            ]
+          },
+          {
+            "table": "Configuracion",
+            "onDelete": "NO ACTION",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "Fk_Configuracion"
+            ],
+            "referencedColumns": [
+              "PK_ID_Configuracion"
+            ]
+          }
+        ]
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '0bf3a400b3fc6df3f7605665bb3bda59')"
+    ]
+  }
+}

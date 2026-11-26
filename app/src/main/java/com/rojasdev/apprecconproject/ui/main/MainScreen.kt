@@ -91,7 +91,6 @@ fun MainScreen(
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { viewModel.refresh() }
     MainContent(onNavigate = onNavigate, uiState = uiState, adsReady = adsReady)
 }
 

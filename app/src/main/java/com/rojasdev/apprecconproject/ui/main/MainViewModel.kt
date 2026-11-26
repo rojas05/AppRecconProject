@@ -9,11 +9,15 @@ import com.rojasdev.apprecconproject.domain.model.lastDays
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
+import com.rojasdev.apprecconproject.ui.common.dayTicker
 import com.rojasdev.apprecconproject.ui.common.greetingRes
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import java.util.Calendar
 import javax.inject.Inject
 
@@ -41,19 +45,20 @@ class MainViewModel @Inject constructor(
     private val collectorRepository: CollectorRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<MainUiState>
-        field = MutableStateFlow(MainUiState())
-
-    /** Called each time Inicio is shown, so the totals include what other screens saved. */
-    fun refresh() {
-        viewModelScope.launch {
-            val now = Calendar.getInstance()
-            val days = lastDays(now)
-            val kg = days.map { analyticsRepository.getKgOn(it) }
-            val labor = analyticsRepository.getLaborOn(days.last())
-            val collectors = collectorRepository.getCollectors()
-
-            uiState.value = MainUiState(
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val uiState: StateFlow<MainUiState> = dayTicker().flatMapLatest { now ->
+        val days = lastDays(now)
+        combine(
+            combine(days.map { analyticsRepository.observeKgOn(it) }) { it.toList() },
+            analyticsRepository.observeLaborOn(days.last()),
+            collectorRepository.observeCollectors(),
+            analyticsRepository.observePendingPayment(),
+            combine(
+                settingsRepository.observeActivePrice("yes"),
+                settingsRepository.observeActivePrice("no")
+            ) { yes, no -> (yes?.cost ?: 0) to (no?.cost ?: 0) }
+        ) { kg, labor, collectors, pending, prices ->
+            MainUiState(
                 isLoading = false,
                 dayMillis = now.timeInMillis,
                 greeting = greetingRes(now.get(Calendar.HOUR_OF_DAY)),
@@ -61,12 +66,12 @@ class MainViewModel @Inject constructor(
                 kgThisWeek = kg.takeLast(daysIntoWeek(now)).sum(),
                 activeCollectors = collectors.size,
                 collectorInitials = collectors.take(3).map { it.name.trim().take(1).uppercase() },
-                pendingPayment = analyticsRepository.getPendingPayment(),
-                priceYesAliment = settingsRepository.getActivePrice("yes")?.cost ?: 0,
-                priceNoAliment = settingsRepository.getActivePrice("no")?.cost ?: 0,
+                pendingPayment = pending,
+                priceYesAliment = prices.first,
+                priceNoAliment = prices.second,
                 laborToday = labor.days,
                 laborTodayMoney = labor.amount
             )
         }
-    }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MainUiState())
 }

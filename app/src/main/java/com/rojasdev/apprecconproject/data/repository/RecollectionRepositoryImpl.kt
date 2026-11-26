@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.data.local.dao.RecollectionDao
 import com.rojasdev.apprecconproject.data.local.mapper.toDomain
 import com.rojasdev.apprecconproject.data.local.mapper.toEntity
@@ -27,4 +28,9 @@ class RecollectionRepositoryImpl @Inject constructor(
 
     override suspend fun getKgByCollector(datePrefix: String): List<CollectorKg> =
         recollectionDao.getKgByCollector("$datePrefix%").map { it.toDomain() }
+
+    override fun observePendingCollectorIds() = recollectionDao.observeFkIdCollectors()
+
+    override fun observeKgByCollector(datePrefix: String) =
+        recollectionDao.observeKgByCollector("$datePrefix%").map { l -> l.map { it.toDomain() } }
 }

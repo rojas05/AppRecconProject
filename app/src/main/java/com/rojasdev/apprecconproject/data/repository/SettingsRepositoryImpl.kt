@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.data.local.dao.SettingDao
 import com.rojasdev.apprecconproject.data.local.mapper.toDomain
 import com.rojasdev.apprecconproject.data.local.mapper.toEntity
@@ -30,4 +31,12 @@ class SettingsRepositoryImpl @Inject constructor(
     override suspend fun addWorkPrice(activityName: String, cost: Int) {
         settingDao.insertConfig(PriceSetting(null, activityName, cost, "active", nowString()).toEntity())
     }
+
+    override fun observeActivePrice(aliment: String) = settingDao.observeAliment(aliment).map { l -> l.firstOrNull()?.toDomain() }
+
+    override fun observeActiveWorkPrices() = settingDao.observePriceWork().map { l -> l.map { it.toDomain() } }
+
+    override fun observeArchivedPrices() = settingDao.observeAlimentArchived().map { l -> l.map { it.toDomain() } }
+
+    override fun observeWorkPriceCount() = settingDao.observePriceWorkCount()
 }

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import com.rojasdev.apprecconproject.domain.model.LaborTotals
 import com.rojasdev.apprecconproject.domain.model.DailyAnalyticsData
 
@@ -16,5 +17,11 @@ interface AnalyticsRepository {
 
     /** Money owed for collections not yet paid. */
     suspend fun getPendingPayment(): Double
-}
 
+    fun observeDailyData(date: String): Flow<DailyAnalyticsData>
+    fun observeDatesWithCollection(): Flow<List<String>>
+    fun observeDatesWithWork(): Flow<List<String>>
+    fun observeKgOn(date: String): Flow<Double>
+    fun observeLaborOn(date: String): Flow<LaborTotals>
+    fun observePendingPayment(): Flow<Double>
+}

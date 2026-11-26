@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.data.local.dao
 
 import androidx.room.Dao
+import kotlinx.coroutines.flow.Flow
 import androidx.room.Insert
 import androidx.room.Query
 import com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector
@@ -222,4 +223,75 @@ interface RecolectoresDao {
                 "GROUP BY wor.Fk_recolector "
     )
     suspend fun getWeekPdfWork(startDate: String, endDate: String): List<pdfModel>
+
+    // ---- Flow reads (same SQL as the suspend queries above; re-emit when a table changes) ----
+
+    @Query("SELECT * FROM recolectores WHERE estado_recolector == 'active'")
+    fun observeAllRecolector(): Flow<List<RecolectoresEntity>>
+
+    @Query("SELECT * FROM recolectores WHERE estado_recolector == 'work-active'")
+    fun observeAllWorkMen(): Flow<List<RecolectoresEntity>>
+
+    @Query("SELECT * FROM recolectores WHERE PK_ID_Recolector = :id")
+    fun observeCollector(id: Int): Flow<RecolectoresEntity?>
+
+    @Query(
+        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, re.Cantidad, " +
+                "con.Precio * re.Cantidad AS result, con.Precio, " +
+                "re.Estado, con.Alimentacion, re.Fecha, re.Fk_Configuracion " +
+                "FROM recolectores r " +
+                "INNER JOIN Recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Estado == 'archive' ORDER BY re.Fecha DESC"
+    )
+    fun observePaidCollections(): Flow<List<collectorCollection>>
+
+    @Query(
+        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, re.Cantidad, " +
+                "con.Precio * re.Cantidad AS result, con.Precio, " +
+                "re.Estado, con.Alimentacion, re.Fecha, re.Fk_Configuracion " +
+                "FROM recolectores r " +
+                "INNER JOIN Recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Estado == :state AND re.Fk_recolector LIKE :id  ORDER BY re.Fecha DESC"
+    )
+    fun observeCollectorAndCollection(state: String, id: Int): Flow<List<collectorCollection>>
+
+    /** One row per active collector with unpaid collections (same totals as [getCollectorAndCollectionTotal]). */
+    @Query(
+        "SELECT r.PK_ID_Recolector ,r.name_recolector, sum(re.Cantidad) " +
+                "AS kg_collection, sum(re.Cantidad * c.Precio) AS price_total " +
+                "FROM recolectores r " +
+                "INNER JOIN recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN configuracion c ON re.Fk_Configuracion = c.PK_ID_Configuracion " +
+                "WHERE r.estado_recolector == 'active' AND re.Estado == 'active' " +
+                "GROUP BY r.PK_ID_Recolector ORDER BY r.PK_ID_Recolector"
+    )
+    fun observeCollectorsWithTotal(): Flow<List<collecionTotalCollector>>
+
+    /** One row per collector with collections on the day (same sums as [getAllCollectorAndCollectionId]). */
+    @Query(
+        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, SUM(re.Cantidad) AS Cantidad, " +
+                "SUM(re.Cantidad * con.Precio) AS result, con.Precio, " +
+                "re.Estado, con.Alimentacion, re.Fecha, re.Fk_Configuracion " +
+                "FROM recolectores r " +
+                "INNER JOIN Recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Fecha LIKE :dates " +
+                "GROUP BY r.PK_ID_Recolector ORDER BY r.PK_ID_Recolector"
+    )
+    fun observeDailyCollections(dates: String): Flow<List<allCollecionAndCollector>>
+
+    /** One row per collector with jornales on the day (same sums as [getAllCollectorAndWorkId]). */
+    @Query(
+        "SELECT r.PK_ID_Recolector, r.name_recolector, wor.PK_ID_Trabajo, SUM(wor.Cantidad) AS cantidad, " +
+                "SUM(wor.cantidad * con.Precio) AS result, con.Precio, " +
+                "wor.Fecha, wor.Fk_Configuracion, wor.actividad " +
+                "FROM recolectores r " +
+                "INNER JOIN WorkEntity wor ON r.PK_ID_Recolector = wor.Fk_recolector " +
+                "INNER JOIN Configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE wor.Fecha LIKE :dates " +
+                "GROUP BY r.PK_ID_Recolector ORDER BY r.PK_ID_Recolector"
+    )
+    fun observeDailyWork(dates: String): Flow<List<allWorkAndCollector>>
 }

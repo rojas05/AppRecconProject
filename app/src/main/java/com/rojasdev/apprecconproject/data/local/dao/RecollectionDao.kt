@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.data.local.dao
 
 import androidx.room.Dao
+import kotlinx.coroutines.flow.Flow
 import androidx.room.Insert
 import androidx.room.Query
 import com.rojasdev.apprecconproject.data.local.model.CollectorKgRecord
@@ -39,4 +40,24 @@ interface RecollectionDao {
                 "WHERE re.Fecha LIKE :dates "
     )
     suspend fun getTotalKgDate(dates: String): totalCollection
+
+    // ---- Flow reads (same SQL as the suspend queries above; re-emit when a table changes) ----
+
+    @Query("SELECT Fecha FROM Recoleccion")
+    fun observeDateCollection(): Flow<List<String>>
+
+    @Query("SELECT Fk_recolector FROM Recoleccion  WHERE Estado == 'active'")
+    fun observeFkIdCollectors(): Flow<List<Long>>
+
+    @Query("SELECT Fk_recolector AS collectorId, SUM(Cantidad) AS kg FROM Recoleccion WHERE Fecha LIKE :dates GROUP BY Fk_recolector")
+    fun observeKgByCollector(dates: String): Flow<List<CollectorKgRecord>>
+
+    @Query(
+        "SELECT sum(re.Cantidad) AS Cantidad, " +
+                "sum(re.Cantidad * con.Precio) AS result " +
+                "FROM Recoleccion re " +
+                "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE re.Fecha LIKE :dates "
+    )
+    fun observeTotalKgDate(dates: String): Flow<totalCollection>
 }

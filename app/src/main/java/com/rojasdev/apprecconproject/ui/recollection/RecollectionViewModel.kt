@@ -15,12 +15,18 @@ import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.rojasdev.apprecconproject.ui.common.dayTicker
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import javax.inject.Inject
 
@@ -53,45 +59,55 @@ class RecollectionViewModel @Inject constructor(
     private val analyticsRepository: AnalyticsRepository
 ) : ViewModel() {
 
-    val uiState: StateFlow<RecollectionUiState>
-        field = MutableStateFlow(RecollectionUiState())
+    /** One-off feedback (snackbar message, "all paid" prompt) layered over the observed data. */
+    private data class Feedback(@StringRes val message: Int? = null, val allPaid: Boolean = false)
 
-    init {
-        load()
-    }
+    private val feedback = MutableStateFlow(Feedback())
 
-    fun load() {
-        viewModelScope.launch {
-            val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-            val collectors = collectorRepository.getCollectors()
-            val pendingIds = recollectionRepository.getPendingCollectorIds()
-            val kgByCollector = recollectionRepository.getKgByCollector(today).associate { it.collectorId to it.kg }
-            val totals = collectorRepository.getCollectorsWithTotal()
-            val paid = collectorRepository.getPaidCollections().map {
-                PaidRow(it.collectorId, it.collectorName, it.date, it.kg, it.total)
-            }
-            uiState.update {
-                it.copy(
-                    isLoading = false,
-                    rows = collectors.map { c ->
-                        CollectorRow(c.id, c.name, kgByCollector[c.id] ?: 0.0, !canDeleteCollector(c.id, pendingIds))
-                    },
-                    kgToday = kgByCollector.values.sum(),
-                    pendingTotal = analyticsRepository.getPendingPayment(),
-                    toPay = totals.map { t -> PayRow(t.collectorId, t.name, t.kg, t.total) },
-                    paidWeeks = groupPaidByWeek(paid),
-                    paidThisMonth = paid.filter { r -> r.date.startsWith(today.take(7)) }.sumOf { r -> r.total },
-                    priceWith = settingsRepository.getActivePrice("yes")?.cost,
-                    priceWithout = settingsRepository.getActivePrice("no")?.cost
-                )
-            }
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val data: Flow<RecollectionUiState> = dayTicker().flatMapLatest { now ->
+        val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(now.time)
+        combine(
+            combine(
+                collectorRepository.observeCollectors(),
+                recollectionRepository.observePendingCollectorIds(),
+                recollectionRepository.observeKgByCollector(today)
+            ) { collectors, pendingIds, kgList ->
+                val kgByCollector = kgList.associate { it.collectorId to it.kg }
+                collectors.map { c ->
+                    CollectorRow(c.id, c.name, kgByCollector[c.id] ?: 0.0, !canDeleteCollector(c.id, pendingIds))
+                } to kgByCollector.values.sum()
+            },
+            collectorRepository.observeCollectorsWithTotal(),
+            collectorRepository.observePaidCollections(),
+            analyticsRepository.observePendingPayment(),
+            combine(
+                settingsRepository.observeActivePrice("yes"),
+                settingsRepository.observeActivePrice("no")
+            ) { yes, no -> yes?.cost to no?.cost }
+        ) { rowsAndKg, totals, paidCollections, pendingTotal, prices ->
+            val paid = paidCollections.map { PaidRow(it.collectorId, it.collectorName, it.date, it.kg, it.total) }
+            RecollectionUiState(
+                isLoading = false,
+                rows = rowsAndKg.first,
+                kgToday = rowsAndKg.second,
+                pendingTotal = pendingTotal,
+                toPay = totals.map { t -> PayRow(t.collectorId, t.name, t.kg, t.total) },
+                paidWeeks = groupPaidByWeek(paid),
+                paidThisMonth = paid.filter { r -> r.date.startsWith(today.take(7)) }.sumOf { r -> r.total },
+                priceWith = prices.first,
+                priceWithout = prices.second
+            )
         }
     }
+
+    val uiState: StateFlow<RecollectionUiState> = combine(data, feedback) { d, f ->
+        d.copy(message = f.message, allPaid = f.allPaid)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecollectionUiState())
 
     fun addCollector(name: String) {
         viewModelScope.launch {
             collectorRepository.addCollector(name.trim())
-            load()
         }
     }
 
@@ -100,9 +116,8 @@ class RecollectionViewModel @Inject constructor(
             // Re-check against the database: only collectors without pending collections may go.
             if (canDeleteCollector(id, recollectionRepository.getPendingCollectorIds())) {
                 collectorRepository.deleteCollector(id)
-                uiState.update { it.copy(message = R.string.recollection_deleted) }
+                feedback.update { it.copy(message = R.string.recollection_deleted) }
             }
-            load()
         }
     }
 
@@ -110,14 +125,13 @@ class RecollectionViewModel @Inject constructor(
         viewModelScope.launch {
             val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
             if (config?.id == null) {
-                uiState.update { it.copy(message = R.string.recollection_price_missing) }
+                feedback.update { it.copy(message = R.string.recollection_price_missing) }
                 return@launch
             }
             recollectionRepository.addRecollection(
                 NewCollection(collectorId, kg, nowString(), config.id)
             )
-            uiState.update { it.copy(message = R.string.recollection_added) }
-            load()
+            feedback.update { it.copy(message = R.string.recollection_added) }
         }
     }
 
@@ -127,12 +141,11 @@ class RecollectionViewModel @Inject constructor(
             collectorRepository.markPaid(collectorId)
             recollectionRepository.archiveCollection(collectorId)
             val none = recollectionRepository.getPendingCollectorIds().isEmpty()
-            uiState.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
-            load()
+            feedback.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
         }
     }
 
-    fun messageShown() = uiState.update { it.copy(message = null) }
+    fun messageShown() = feedback.update { it.copy(message = null) }
 
-    fun allPaidHandled() = uiState.update { it.copy(allPaid = false) }
+    fun allPaidHandled() = feedback.update { it.copy(allPaid = false) }
 }

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import kotlinx.coroutines.flow.Flow
 import com.rojasdev.apprecconproject.domain.model.CollectorKg
 import com.rojasdev.apprecconproject.domain.model.NewCollection
 
@@ -11,4 +12,7 @@ interface RecollectionRepository {
     suspend fun getPendingCollectorIds(): List<Long>
     /** Kilos per collector for dates starting with [datePrefix] ("yyyy-MM-dd"). */
     suspend fun getKgByCollector(datePrefix: String): List<CollectorKg>
+
+    fun observePendingCollectorIds(): Flow<List<Long>>
+    fun observeKgByCollector(datePrefix: String): Flow<List<CollectorKg>>
 }

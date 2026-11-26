@@ -12,12 +12,17 @@ import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import com.rojasdev.apprecconproject.ui.common.dayTicker
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 import javax.inject.Inject
 
@@ -59,59 +64,54 @@ class CollectorDetailViewModel @Inject constructor(
 
     private val collectorId: Int = checkNotNull(savedStateHandle["id"])
 
-    val uiState: StateFlow<DetailUiState>
-        field = MutableStateFlow(DetailUiState())
+    private val feedback = MutableStateFlow<Int?>(null)
 
-    init {
-        load()
-    }
-
-    private fun load() {
-        viewModelScope.launch {
-            val collector = collectorRepository.getCollector(collectorId)
-            val pending = collectorRepository.getPendingCollections(collectorId)
-            val today = Calendar.getInstance()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private val data: Flow<DetailUiState> = dayTicker().flatMapLatest { today ->
+        combine(
+            collectorRepository.observeCollector(collectorId),
+            collectorRepository.observePendingCollections(collectorId),
+            settingsRepository.observeActivePrice("yes"),
+            settingsRepository.observeActivePrice("no")
+        ) { collector, pending, yes, no ->
             val days = lastDays(today)
             val perDay = kgByDay(pending.map { it.date to it.kg }, days)
             val withData = perDay.filter { it > 0 }
             val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             val weekday = SimpleDateFormat("EEEE", Locale.forLanguageTag("es-CO"))
             val best = perDay.indices.maxByOrNull { perDay[it] }?.takeIf { perDay[it] > 0 }
-            uiState.update {
-                it.copy(
-                    isLoading = false,
-                    name = collector?.name.orEmpty(),
-                    kg = pending.sumOf { c -> c.kg },
-                    total = pending.sumOf { c -> c.total },
-                    items = pending.map { c ->
-                        PendingItem(
-                            c.id, c.date,
-                            c.kg, c.total, c.price, c.feeding == "yes"
-                        )
-                    },
-                    chartKg = perDay,
-                    chartLabels = days.map { d -> weekday.format(iso.parse(d)!!).take(1).uppercase() },
-                    averageKg = if (withData.isEmpty()) 0.0 else withData.sum() / withData.size,
-                    bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(iso.parse(days[i])!!) },
-                    bestDayIsToday = best == days.lastIndex,
-                    priceWith = settingsRepository.getActivePrice("yes")?.cost,
-                    priceWithout = settingsRepository.getActivePrice("no")?.cost
-                )
-            }
+            DetailUiState(
+                isLoading = false,
+                name = collector?.name.orEmpty(),
+                kg = pending.sumOf { c -> c.kg },
+                total = pending.sumOf { c -> c.total },
+                items = pending.map { c ->
+                    PendingItem(c.id, c.date, c.kg, c.total, c.price, c.feeding == "yes")
+                },
+                chartKg = perDay,
+                chartLabels = days.map { d -> weekday.format(iso.parse(d)!!).take(1).uppercase() },
+                averageKg = if (withData.isEmpty()) 0.0 else withData.sum() / withData.size,
+                bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(iso.parse(days[i])!!) },
+                bestDayIsToday = best == days.lastIndex,
+                priceWith = yes?.cost,
+                priceWithout = no?.cost
+            )
         }
     }
+
+    val uiState: StateFlow<DetailUiState> = combine(data, feedback) { d, message -> d.copy(message = message) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DetailUiState())
 
     /** Legacy update: new kilos and feeding setting, and the collection date becomes now. */
     fun update(collectionId: Int, kg: Double, withFeeding: Boolean) {
         viewModelScope.launch {
             val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
             if (config?.id == null) {
-                uiState.update { it.copy(message = R.string.recollection_price_missing) }
+                feedback.value = R.string.recollection_price_missing
                 return@launch
             }
             recollectionRepository.updateCollection(collectionId, nowString(), collectorId, kg, config.id)
-            uiState.update { it.copy(message = R.string.collector_detail_updated) }
-            load()
+            feedback.value = R.string.collector_detail_updated
         }
     }
 
@@ -120,10 +120,9 @@ class CollectorDetailViewModel @Inject constructor(
         if (clean.isEmpty()) return
         viewModelScope.launch {
             collectorRepository.renameCollector(collectorId, clean)
-            uiState.update { it.copy(message = R.string.collector_detail_renamed) }
-            load()
+            feedback.value = R.string.collector_detail_renamed
         }
     }
 
-    fun messageShown() = uiState.update { it.copy(message = null) }
+    fun messageShown() { feedback.value = null }
 }

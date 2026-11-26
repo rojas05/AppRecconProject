@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.data.local.dao
 
 import androidx.room.Dao
+import kotlinx.coroutines.flow.Flow
 import androidx.room.Insert
 import androidx.room.Query
 import com.rojasdev.apprecconproject.data.local.model.LaborRowRecord
@@ -67,4 +68,31 @@ interface WorkDao {
 
     @Query("UPDATE WorkEntity SET Cantidad = :days, Fk_Configuracion = :setting, actividad = :activity WHERE PK_ID_Trabajo = :id")
     suspend fun updateLabor(id: Int, days: Int, setting: Int, activity: String)
+
+    // ---- Flow reads (same SQL as the suspend queries above; re-emit when a table changes) ----
+
+    @Query("SELECT Fecha FROM WorkEntity")
+    fun observeDateWork(): Flow<List<String>>
+
+    @Query("SELECT Fk_recolector FROM WorkEntity WHERE Estado == 'active' ")
+    fun observeFkIdCollectors(): Flow<List<Long>>
+
+    @Query(
+        "SELECT sum(wor.cantidad) AS Cantidad, " +
+                "sum(wor.cantidad * con.Precio) AS result " +
+                "FROM WorkEntity wor " +
+                "INNER JOIN Configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE wor.Fecha LIKE :dates "
+    )
+    fun observeTotalWorkDate(dates: String): Flow<totalCollection>
+
+    @Query(
+        "SELECT wor.PK_ID_Trabajo, wor.Fk_recolector, r.name_recolector, wor.actividad, wor.cantidad, " +
+                "con.Precio AS Precio, wor.Estado, wor.Fecha, wor.Fk_Configuracion " +
+                "FROM WorkEntity wor " +
+                "INNER JOIN recolectores r ON wor.Fk_recolector = r.PK_ID_Recolector " +
+                "INNER JOIN configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE wor.Estado == :state ORDER BY wor.Fecha DESC"
+    )
+    fun observeLaborRows(state: String): Flow<List<LaborRowRecord>>
 }

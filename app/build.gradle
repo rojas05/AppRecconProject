@@ -42,6 +42,11 @@ android {
 
 }
 
+// Room writes the database schema (JSON per version) under app/schemas, for migration tests (plan §4).
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 dependencies {
     // AndroidX & UI
     implementation libs.androidx.core.ktx

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
 import com.rojasdev.apprecconproject.data.local.dao.SettingDao
 import com.rojasdev.apprecconproject.data.local.dao.WorkDao
@@ -41,4 +42,13 @@ class LaborRepositoryImpl @Inject constructor(
         recolectoresDao.updateCollectorState(id)
         workDao.updateWorkState(id)
     }
+
+    override fun observeWorkers() = recolectoresDao.observeAllWorkMen().map { l -> l.map { it.toDomain() } }
+
+    override fun observePendingWorkerIds() = workDao.observeFkIdCollectors()
+
+    override fun observeActivities() = settingDao.observePriceWork().map { l -> l.map { it.toDomain() } }
+
+    override fun observeRows(paid: Boolean) =
+        workDao.observeLaborRows(if (paid) "archive" else "active").map { l -> l.map { it.toDomain() } }
 }

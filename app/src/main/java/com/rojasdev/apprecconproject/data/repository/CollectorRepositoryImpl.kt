@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
 import com.rojasdev.apprecconproject.data.local.mapper.newCollectorEntity
 import com.rojasdev.apprecconproject.data.local.mapper.toDomain
@@ -42,4 +43,16 @@ class CollectorRepositoryImpl @Inject constructor(
         }
         return result
     }
+
+    override fun observeCollectors() = recolectoresDao.observeAllRecolector().map { l -> l.map { it.toDomain() } }
+
+    override fun observeCollector(id: Int) = recolectoresDao.observeCollector(id).map { it?.toDomain() }
+
+    override fun observePendingCollections(id: Int) =
+        recolectoresDao.observeCollectorAndCollection("active", id).map { l -> l.map { it.toDomain() } }
+
+    override fun observePaidCollections() = recolectoresDao.observePaidCollections().map { l -> l.map { it.toDomain() } }
+
+    override fun observeCollectorsWithTotal() = recolectoresDao.observeCollectorsWithTotal()
+        .map { l -> l.filter { it.name_recolector != null }.map { it.toDomain() } }
 }

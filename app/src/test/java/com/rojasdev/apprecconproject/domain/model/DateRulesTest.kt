@@ -23,4 +23,11 @@ class DateRulesTest {
         assertEquals(3, daysIntoWeek(day(2026, 11, 25))) // Wednesday
         assertEquals(7, daysIntoWeek(day(2026, 11, 29))) // Sunday
     }
+
+    @Test
+    fun nextDayStartsAtLocalMidnight() {
+        val evening = day(2026, 11, 26).apply { set(Calendar.HOUR_OF_DAY, 23); set(Calendar.MINUTE, 30) }
+        assertEquals(30 * 60 * 1000L, millisUntilNextDay(evening))
+        assertEquals(24 * 60 * 60 * 1000L, millisUntilNextDay(day(2026, 11, 26)))
+    }
 }
