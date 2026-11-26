@@ -11,6 +11,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S7. "Migra y pasa los permisos": move notification permission, the report reminder alarm and the AdMob consent (UMP) from the legacy/launcher activity into the Compose app, with the AdMob banner shown only after consent (plan §2 alarms, §3 UMP, §4 una sola Activity).
 - S8. "haz tambien el splas como se maqueto en el tablero": Splash v5 (`docs/producto/disenos/Splash.html`): system splash "Cereza roja" (light, `#A60E18`) and "Noche de finca" (dark, `#0F1C12`) with logo + "Reccon" in Fredoka; welcome screen "hojas sobre las curvas" with "RECOLECCIÓN Y CONTABILIDAD", button "Empezar" and "Para el caficultor colombiano · funciona sin internet".
 - S9. "deja los 3 iconos y que se puedan cambiar en ajustes": yellow (default), red and ink app icons, chosen in Configuración (V10 "Ícono de la app").
+- S10. "Si,SOluciona todo eso que no esta bien si haz esa tarea cuando termines para no seguir desarrollando de esa manera adejas si esta usando inyeccion de dependencia, siguiendo el plan y todo lo documentado para  la actulizacion": fix the audit findings (L17): repository interfaces in domain/repository; domain models + mappers so Room entities/row models stay in data; ViewModels depend only on repositories/use cases; DAOs never import domain types; shared UI helpers in a common file; UI strings in strings.xml; everything wired with Hilt; plan §4/§5 items on the touched code (domain models and mappers, collectAsStateWithLifecycle, explicit backing fields / stateIn / sealed UI state where natural). Room database, DAOs and entities move out of `legacy/` into `data/local/` with schema, table names and DB name unchanged.
+- S11. "sobre el icono de compartir puedes usar lo que ya brinda android studio": share actions use the Material icon `Icons.Outlined.Share` (material-icons-extended), not the custom compartir_chat drawing.
 - S6. Plan constraints: 100% Compose, minSdk 23, DB schema unchanged unless migrated, no new dependency without need.
 
 ## Tasks
@@ -25,6 +27,9 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T8 (S7, S8) Single Activity, Splash v5 (core-splashscreen), permissions, alarm, UMP consent + AdMob banner on Inicio — inline — commit: 7282b94
 - [x] T9 (S8) Welcome screen (first run) — inline — commit: 7282b94
 - [x] T10 (S9) Three app icons + picker in Configuración — inline — commit: 7282b94
+
+- [ ] T11 (S10, S6) Architecture cleanup (layers, domain models + mappers, ViewModels without DAOs, data/local, Hilt, plan §4/§5 on touched code) — delegated writer (long-session backstop) — in progress
+- [ ] T12 (S10) UI strings to strings.xml — delegated writer after T11 — pending
 
 ## Log
 
@@ -45,3 +50,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L15 (2026-11-26) T5 by writer (c03416e): V5 tabs Jornales/Pagados, V6 sheet with activity chips, worker picker, pay per worker + all-paid prompt, no-price guide. Deviations: activity = chosen work price name (legacy free text), stepper only, paid workers leave the list as in legacy. LaborRulesTest 6/6 (RED observed). Parent: build + 25 unit tests green; WorkDao adds getLaborRows/updateLabor only.
 - L16 (2026-11-26) User: "EN un suabgentes quiero que rediseñes los assets de esta app en el mismo tablero que tenemos todas las maquetacion y logo, que tenga un mismo estilo con la que tenemos ahora". Done by a design subagent: board "Assets de la app" (Assets.dc.html, x=9720 y=9880) in artifact version 1795709002-81ff; 26 redesigned + 7 new line icons, 4 empty states, PDF logo; SVGs in docs/producto/assets/app-icons/ (untracked folder). Not yet in the app.
 - L17 (2026-11-26) User: "SI estas usando las buenas paracticas como de nombre de archivos siguiendo la arquitectura nueva etc..." Audit: naming ok; gaps: repo interfaces in data/, Room entities in domain/ui, ViewModels using DAOs, DAO importing a domain model, shared helpers in MainViewModel.kt, hardcoded UI strings. Proposed T11 architecture cleanup after T5; awaiting the user's answer.
+- L18 (2026-11-26) User: "Si,SOluciona todo eso que no esta bien si haz esa tarea cuando termines para no seguir desarrollando de esa manera adejas si esta usando inyeccion de dependencia, siguiendo el plan y todo lo documentado para  la actulizacion, sobre el icono de compartir puedes usar lo que ya brinda android studio". Layout stays layer-first (existing convention; feature-first migration was presented as a separate decision). DAOs with Flow, exportSchema and the migration test stay as their own plan §4 items (next after T12).
