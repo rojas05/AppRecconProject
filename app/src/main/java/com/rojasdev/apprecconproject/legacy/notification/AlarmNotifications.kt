@@ -24,7 +24,7 @@ class AlarmNotifications : android.content.BroadcastReceiver() {
         val pendingIntent: PendingIntent = PendingIntent.getActivity(context, 0, intent, flag)
 
         val notification = NotificationCompat.Builder(context, com.rojasdev.apprecconproject.legacy.controller.recconApp.Companion.NOTIFICATION_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_reccon_round)
+            .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("Recuerda generear tu infome de recolecion")
             .setContentText("NO pierdad tus datos y genera un hisorial de recoleciones")
             .setStyle(

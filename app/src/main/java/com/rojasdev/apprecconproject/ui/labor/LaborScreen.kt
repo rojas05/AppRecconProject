@@ -55,7 +55,7 @@ fun LaborContent(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         icon = { Icon(Icons.Default.Engineering, null) },
-                        label = { Text("Jornales", fontFamily = Comfortaa, color = Color.White) },
+                        label = { Text("Jornales", fontFamily = Sora, color = Color.White) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = accentColor,
                             selectedTextColor = Color.White,
@@ -68,7 +68,7 @@ fun LaborContent(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         icon = { Icon(Icons.Default.Group, null) },
-                        label = { Text("Personal", fontFamily = Comfortaa, color = Color.White) },
+                        label = { Text("Personal", fontFamily = Sora, color = Color.White) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = accentColor,
                             selectedTextColor = Color.White,
@@ -112,7 +112,7 @@ fun LaborContent(
                         Text(
                             if (selectedTab == 0) "RESUMEN DE JORNALES" else "PERSONAL DE TRABAJO",
                             style = MaterialTheme.typography.titleLarge,
-                            fontFamily = Comfortaa,
+                            fontFamily = Sora,
                             fontWeight = FontWeight.Black,
                             color = Color.White
                         )
@@ -157,14 +157,14 @@ fun LaborSummaryHeader(days: Double, amount: Double) {
             Text(
                 text = "${days.toInt()}",
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
             Text(
                 text = "Días Totales",
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 color = Color.White.copy(alpha = 0.8f)
             )
         }
@@ -175,14 +175,14 @@ fun LaborSummaryHeader(days: Double, amount: Double) {
             Text(
                 text = "$${amount.toInt()}",
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
             Text(
                 text = "Total a Pagar",
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 color = Color.White.copy(alpha = 0.8f)
             )
         }
@@ -214,20 +214,20 @@ fun LaborCard(item: workTotalCollector) {
             Column(Modifier.weight(1f)) {
                 Text(
                     item.name_recolector ?: "N/A",
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     fontWeight = FontWeight.Black,
                     style = MaterialTheme.typography.titleMedium
                 )
                 Text(
                     "${item.days_work.toInt()} días registrados",
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     color = Color.Gray
                 )
             }
             Text(
                 "$${item.total.toInt()}",
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = OrangeLegacy,
                 style = MaterialTheme.typography.titleLarge
@@ -239,8 +239,8 @@ fun LaborCard(item: workTotalCollector) {
 @Composable
 fun WorkerItem(worker: RecolectoresEntity) {
     ListItem(
-        headlineContent = { Text(worker.name, fontFamily = Comfortaa, fontWeight = FontWeight.Black) },
-        supportingContent = { Text("Estado: ${worker.state.uppercase()}", fontFamily = Comfortaa) },
+        headlineContent = { Text(worker.name, fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text("Estado: ${worker.state.uppercase()}", fontFamily = Sora) },
         leadingContent = {
             Surface(
                 modifier = Modifier.size(40.dp),

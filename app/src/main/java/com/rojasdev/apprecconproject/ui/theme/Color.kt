@@ -1,101 +1,91 @@
 package com.rojasdev.apprecconproject.ui.theme
 
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
-// ── Brand accents (Legacy Essence) ─────────────────────────
-val HippieGreenLegacy = Color(0xFF4F864F) // Principal Informes
-val ThunderbirdLegacy = Color(0xFFC62828)  // Principal Recolección (Ajustado de #a60e18 para M3)
-val OrangeLegacy = Color(0xFFF16821)      // Principal Jornales
-val CinnabarLegacy = Color(0xFFE63933)    // Domingos / Alertas
-val TomThumbLegacy = Color(0xFF065C19)    // Variante Verde Oscuro
+// ── "Cafetal vueltiao" brand palette (docs/producto/03-identidad-y-disenos.md) ──
+val RecconRed = Color(0xFFA60E18)       // Logo, Recolección
+val RecconYellow = Color(0xFFFACC15)    // App icon, Jornales, hero figures
+val RecconGreen = Color(0xFF065C19)     // Primary buttons, Informes, logo leaves
+val Paper = Color(0xFFF7F3EC)           // Light background, text on dark grounds
+val Ink = Color(0xFF0F1C12)             // Dark grounds (hero card, dark theme)
+val TextStrong = Color(0xFF0F172A)
+val TextMuted = Color(0xFF475569)
+val Hairline = Color(0xFFE8E2D6)
+val DashedBorder = Color(0xFFCFC7B8)
 
-val RedAccent = ThunderbirdLegacy
-val OnRedAccent = Color(0xFFFFFFFF)
-val RedSoft = Color(0xFFFFEBEE)
-val OnRedSoft = ThunderbirdLegacy
+// Dark theme counterparts (V11 / V12)
+val InkCard = Color(0xFF18261C)
+val InkHairline = Color(0xFF26352B)
+val PaperMuted = Color(0xFFCBD5C0)
+val RedOnDark = Color(0xFFFF8980)
+val YellowOnDark = Color(0xFFF5D75E)
+val GreenOnDark = Color(0xFF8AD986)
 
+// Older names still used by screens that are not redesigned yet (tasks T4–T7).
+val ThunderbirdLegacy = RecconRed
+val HippieGreenLegacy = RecconGreen
+val OrangeLegacy = Color(0xFF735C00)
+val CinnabarLegacy = Color(0xFFE63933)
+val TomThumbLegacy = RecconGreen
+val RedAccent = RecconRed
 val OrangeAccent = OrangeLegacy
-val OnOrangeAccent = Color(0xFFFFFFFF)
-val OrangeSoft = Color(0xFFFFF3E0)
-val OnOrangeSoft = OrangeLegacy
+val GreenAccent = RecconGreen
 
-val GreenAccent = HippieGreenLegacy
-val OnGreenAccent = Color(0xFFFFFFFF)
-val GreenSoft = Color(0xFFE8F5E9)
-val OnGreenSoft = HippieGreenLegacy
-
-// Dark variants (lighter for contrast on dark backgrounds)
-val RedAccentDark = Color(0xFFFF8A80)
-val OnRedAccentDark = Color(0xFF690005)
-val RedSoftDark = Color(0xFF3D1512)
-val OnRedSoftDark = Color(0xFFFFB3AB)
-
-val OrangeAccentDark = Color(0xFFFFB74D)
-val OnOrangeAccentDark = Color(0xFF3D1F00)
-val OrangeSoftDark = Color(0xFF3D2100)
-val OnOrangeSoftDark = Color(0xFFFFCC80)
-
-val GreenAccentDark = Color(0xFFA5D6A7)
-val OnGreenAccentDark = Color(0xFF00391A)
-val GreenSoftDark = Color(0xFF123A15)
-val OnGreenSoftDark = Color(0xFFB9E4BB)
-
-// ── M3 semantic roles ─────────────────────────────────────
 val LightColorScheme = lightColorScheme(
-    primary = RedAccent,
-    onPrimary = OnRedAccent,
-    primaryContainer = Color(0xFFFFDAD6),
-    onPrimaryContainer = Color(0xFF410002),
-    secondary = OrangeAccent,
-    onSecondary = OnOrangeAccent,
-    secondaryContainer = Color(0xFFFFE0B2),
-    onSecondaryContainer = Color(0xFF2B1600),
-    tertiary = GreenAccent,
-    onTertiary = OnGreenAccent,
-    tertiaryContainer = Color(0xFFC8E6C9),
-    onTertiaryContainer = Color(0xFF002106),
-    background = Color(0xFFFAF9F6),
-    onBackground = Color(0xFF1D1B1A),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1D1B1A),
-    surfaceVariant = Color(0xFFF0EDE9),
-    onSurfaceVariant = Color(0xFF4F4A47),
-    outline = Color(0xFF7A7571),
-    outlineVariant = Color(0xFFDDD9D4)
+    primary = RecconGreen,
+    onPrimary = Color.White,
+    primaryContainer = Color(0xFFE3F2E1),
+    onPrimaryContainer = RecconGreen,
+    secondary = RecconRed,
+    onSecondary = Paper,
+    secondaryContainer = Color(0xFFFBE9E7),
+    onSecondaryContainer = RecconRed,
+    tertiary = RecconYellow,
+    onTertiary = Ink,
+    tertiaryContainer = Color(0xFFFFF4C7),
+    onTertiaryContainer = Color(0xFF735C00),
+    background = Paper,
+    onBackground = TextStrong,
+    surface = Color.White,
+    onSurface = TextStrong,
+    surfaceVariant = Color(0xFFEDE8DF),
+    onSurfaceVariant = TextMuted,
+    outline = DashedBorder,
+    outlineVariant = Hairline
 )
 
 val DarkColorScheme = darkColorScheme(
-    primary = RedAccentDark,
-    onPrimary = OnRedAccentDark,
-    primaryContainer = Color(0xFF93000A),
-    onPrimaryContainer = Color(0xFFFFDAD6),
-    secondary = OrangeAccentDark,
-    onSecondary = OnOrangeAccentDark,
-    secondaryContainer = Color(0xFF753C00),
-    onSecondaryContainer = Color(0xFFFFE0B2),
-    tertiary = GreenAccentDark,
-    onTertiary = OnGreenAccentDark,
-    tertiaryContainer = Color(0xFF00522A),
-    onTertiaryContainer = Color(0xFFC8E6C9),
-    background = Color(0xFF1A1412),
-    onBackground = Color(0xFFEBE4E0),
-    surface = Color(0xFF1A1412),
-    onSurface = Color(0xFFEBE4E0),
-    surfaceVariant = Color(0xFF4A4440),
-    onSurfaceVariant = Color(0xFFCBC4BF),
-    outline = Color(0xFF948D88),
-    outlineVariant = Color(0xFF4A4440)
+    primary = GreenOnDark,
+    onPrimary = Ink,
+    primaryContainer = Color(0xFF17301D),
+    onPrimaryContainer = GreenOnDark,
+    secondary = RedOnDark,
+    onSecondary = Ink,
+    secondaryContainer = Color(0xFF3A1A1C),
+    onSecondaryContainer = RedOnDark,
+    tertiary = YellowOnDark,
+    onTertiary = Ink,
+    tertiaryContainer = Color(0xFF3A3110),
+    onTertiaryContainer = YellowOnDark,
+    background = Ink,
+    onBackground = Paper,
+    surface = InkCard,
+    onSurface = Paper,
+    surfaceVariant = InkHairline,
+    onSurfaceVariant = PaperMuted,
+    outline = Color(0xFF4A5A4E),
+    outlineVariant = InkHairline
 )
 
-// ── Module accents (esencia legacy) ───────────────────────
+// ── One colour per module ─────────────────────────────────
 data class RecconModuleColors(
-    val accent: Color,
-    val onAccent: Color,
-    val soft: Color,
-    val onSoft: Color
+    val accent: Color,   // icon tile background
+    val onAccent: Color, // icon on the tile
+    val soft: Color,     // card background
+    val onSoft: Color    // emphasized figures on the card
 )
 
 data class RecconColors(
@@ -105,15 +95,15 @@ data class RecconColors(
 )
 
 val LightRecconColors = RecconColors(
-    recollection = RecconModuleColors(RedAccent, OnRedAccent, RedSoft, OnRedSoft),
-    labor = RecconModuleColors(OrangeAccent, OnOrangeAccent, OrangeSoft, OnOrangeSoft),
-    accounting = RecconModuleColors(GreenAccent, OnGreenAccent, GreenSoft, OnGreenSoft)
+    recollection = RecconModuleColors(RecconRed, Paper, Color(0xFFFBE9E7), RecconRed),
+    labor = RecconModuleColors(RecconYellow, Ink, Color(0xFFFFF4C7), Color(0xFF735C00)),
+    accounting = RecconModuleColors(RecconGreen, Color.White, Color(0xFFE3F2E1), RecconGreen)
 )
 
 val DarkRecconColors = RecconColors(
-    recollection = RecconModuleColors(RedAccentDark, OnRedAccentDark, RedSoftDark, OnRedSoftDark),
-    labor = RecconModuleColors(OrangeAccentDark, OnOrangeAccentDark, OrangeSoftDark, OnOrangeSoftDark),
-    accounting = RecconModuleColors(GreenAccentDark, OnGreenAccentDark, GreenSoftDark, OnGreenSoftDark)
+    recollection = RecconModuleColors(RecconRed, Paper, Color(0xFF3A1A1C), RedOnDark),
+    labor = RecconModuleColors(RecconYellow, Ink, Color(0xFF3A3110), YellowOnDark),
+    accounting = RecconModuleColors(RecconGreen, Color.White, Color(0xFF17301D), GreenOnDark)
 )
 
 val LocalRecconColors = staticCompositionLocalOf { LightRecconColors }

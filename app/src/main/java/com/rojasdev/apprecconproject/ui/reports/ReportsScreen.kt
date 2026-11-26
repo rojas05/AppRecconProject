@@ -45,7 +45,7 @@ fun ReportsScreen(
             item {
                 Text(
                     "Selecciona el tipo de reporte que deseas generar en formato PDF:",
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.Gray
                 )
@@ -102,7 +102,7 @@ fun ReportTypeCard(
                 Text(
                     text = title.uppercase(),
                     style = MaterialTheme.typography.titleLarge,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     fontWeight = FontWeight.Black,
                     color = Color.White
                 )
@@ -123,7 +123,7 @@ fun ReportTypeCard(
                 Text(
                     description,
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     color = Color.White,
                     modifier = Modifier.weight(1f)
                 )
@@ -132,7 +132,7 @@ fun ReportTypeCard(
                     colors = ButtonDefaults.buttonColors(containerColor = color),
                     shape = MaterialTheme.shapes.small
                 ) {
-                    Text("CREAR", fontSize = 10.sp, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
+                    Text("CREAR", fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
                 }
             }
         }

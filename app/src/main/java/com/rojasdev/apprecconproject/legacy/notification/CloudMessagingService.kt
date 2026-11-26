@@ -29,7 +29,7 @@ class CloudMessagingService : com.google.firebase.messaging.FirebaseMessagingSer
         val bitmap = downloadImage(message.data["imageUrl"])
         val notificationBuilder =
             NotificationCompat.Builder(this, com.rojasdev.apprecconproject.legacy.controller.recconApp.Companion.NOTIFICATION_CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_logo_notification)
+                .setSmallIcon(R.drawable.ic_notification)
                 .setContentTitle(message.notification?.title)
                 .setContentText(message.notification?.body)
                 .setContentIntent(pendingIntent)

@@ -78,7 +78,7 @@ fun RecollectionContent(
                         selected = selectedTab == 0,
                         onClick = { selectedTab = 0 },
                         icon = { Icon(Icons.Default.Payments, contentDescription = null) },
-                        label = { Text("Pagos", fontFamily = Comfortaa, color = Color.White) },
+                        label = { Text("Pagos", fontFamily = Sora, color = Color.White) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = accentColor,
                             selectedTextColor = Color.White,
@@ -91,7 +91,7 @@ fun RecollectionContent(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
                         icon = { Icon(Icons.Default.List, contentDescription = null) },
-                        label = { Text("Personal", fontFamily = Comfortaa, color = Color.White) },
+                        label = { Text("Personal", fontFamily = Sora, color = Color.White) },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = accentColor,
                             selectedTextColor = Color.White,
@@ -140,7 +140,7 @@ fun RecollectionContent(
                         Text(
                             text = if (selectedTab == 0) "RESUMEN DE PAGOS" else "GESTIÓN DE PERSONAL",
                             style = MaterialTheme.typography.titleLarge,
-                            fontFamily = Comfortaa,
+                            fontFamily = Sora,
                             fontWeight = FontWeight.Black,
                             color = Color.White
                         )
@@ -181,14 +181,14 @@ fun TotalSummaryHeader(kg: Double, amount: Double) {
             Text(
                 text = "${kg} Kg",
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
             Text(
                 text = "Recolectado",
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 color = Color.White.copy(alpha = 0.8f)
             )
         }
@@ -199,14 +199,14 @@ fun TotalSummaryHeader(kg: Double, amount: Double) {
             Text(
                 text = "$${amount.toInt()}",
                 style = MaterialTheme.typography.headlineLarge,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
             Text(
                 text = "Total a Pagar",
                 style = MaterialTheme.typography.labelMedium,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 color = Color.White.copy(alpha = 0.8f)
             )
         }
@@ -221,12 +221,12 @@ fun AddCollectorDialog(
     var name by remember { mutableStateOf("") }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nuevo Recolector", fontFamily = Comfortaa, fontWeight = FontWeight.Black) },
+        title = { Text("Nuevo Recolector", fontFamily = Sora, fontWeight = FontWeight.Black) },
         text = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text("Nombre Completo", fontFamily = Comfortaa) },
+                label = { Text("Nombre Completo", fontFamily = Sora) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
                 colors = OutlinedTextFieldDefaults.colors(
@@ -240,12 +240,12 @@ fun AddCollectorDialog(
                 onClick = { if (name.isNotBlank()) onConfirm(name) },
                 colors = ButtonDefaults.buttonColors(containerColor = ThunderbirdLegacy)
             ) {
-                Text("GUARDAR", fontFamily = Comfortaa, fontWeight = FontWeight.Black)
+                Text("GUARDAR", fontFamily = Sora, fontWeight = FontWeight.Black)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("CANCELAR", fontFamily = Comfortaa, color = Color.Gray)
+                Text("CANCELAR", fontFamily = Sora, color = Color.Gray)
             }
         }
     )
@@ -318,20 +318,20 @@ fun CollectionCard(item: collecionTotalCollector) {
                 Text(
                     text = item.name_recolector ?: "Desconocido",
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     fontWeight = FontWeight.Black
                 )
                 Text(
                     text = "${item.kg_collection} Kg recolectados",
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     color = Color.Gray
                 )
             }
             Text(
                 text = "$${item.price_total.toInt()}",
                 style = MaterialTheme.typography.titleLarge,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = ThunderbirdLegacy
             )
@@ -351,8 +351,8 @@ fun CollectorsList(
     ) {
         items(collectors) { collector ->
             ListItem(
-                headlineContent = { Text(collector.name, fontFamily = Comfortaa, fontWeight = FontWeight.Black) },
-                supportingContent = { Text("Estado: ${collector.state.uppercase()}", fontFamily = Comfortaa) },
+                headlineContent = { Text(collector.name, fontFamily = Sora, fontWeight = FontWeight.Black) },
+                supportingContent = { Text("Estado: ${collector.state.uppercase()}", fontFamily = Sora) },
                 leadingContent = {
                     Surface(
                         shape = CircleShape,
@@ -368,7 +368,7 @@ fun CollectorsList(
                 },
                 trailingContent = {
                     TextButton(onClick = { collector.id?.let { onArchive(it) } }) {
-                        Text("ARCHIVAR", fontFamily = Comfortaa, color = Color.Gray, fontSize = 10.sp)
+                        Text("ARCHIVAR", fontFamily = Sora, color = Color.Gray, fontSize = 10.sp)
                     }
                 },
                 colors = ListItemDefaults.colors(containerColor = Color.White),

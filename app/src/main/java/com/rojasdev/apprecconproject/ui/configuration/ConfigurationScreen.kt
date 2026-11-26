@@ -123,7 +123,7 @@ fun ConfigurationContent(
                     TextButton(onClick = onAddWork, modifier = Modifier.padding(end = Spacing.md)) {
                         Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp), tint = OrangeLegacy)
                         Spacer(Modifier.width(4.dp))
-                        Text("AÑADIR", color = OrangeLegacy, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
+                        Text("AÑADIR", color = OrangeLegacy, fontFamily = Sora, fontWeight = FontWeight.Black)
                     }
                 }
             }
@@ -181,8 +181,8 @@ fun ActivePriceCard(
                 Icon(icon, null, modifier = Modifier.padding(8.dp), tint = accent)
             }
             Spacer(Modifier.height(Spacing.sm))
-            Text(label, style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray)
-            Text("$${setting.cost}", style = MaterialTheme.typography.headlineMedium, fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = accent)
+            Text(label, style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
+            Text("$${setting.cost}", style = MaterialTheme.typography.headlineMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = accent)
             Spacer(Modifier.height(Spacing.sm))
             Button(
                 onClick = onUpdate,
@@ -191,7 +191,7 @@ fun ActivePriceCard(
                 colors = ButtonDefaults.buttonColors(containerColor = accent),
                 shape = RoundedCornerShape(8.dp)
             ) {
-                Text("CAMBIAR", fontSize = 10.sp, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
+                Text("CAMBIAR", fontSize = 10.sp, fontFamily = Sora, fontWeight = FontWeight.Black)
             }
         }
     }
@@ -209,10 +209,10 @@ fun WorkPriceItem(price: SettingEntity, onUpdate: () -> Unit) {
             Icon(painterResource(id = R.drawable.ic_recolector), null, tint = OrangeLegacy, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(price.feeding, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
-                Text("Vigente desde: ${price.date}", style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray)
+                Text(price.feeding, fontFamily = Sora, fontWeight = FontWeight.Black)
+                Text("Vigente desde: ${price.date}", style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
             }
-            Text("$${price.cost}", fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
+            Text("$${price.cost}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
         }
     }
 }
@@ -228,12 +228,12 @@ fun HistoryPriceCard(price: SettingEntity) {
             Text(
                 if (price.feeding == "yes") "Con Alim." else if (price.feeding == "no") "Sin Alim." else price.feeding,
                 style = MaterialTheme.typography.labelSmall,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 maxLines = 1
             )
-            Text("$${price.cost}", style = MaterialTheme.typography.titleMedium, fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = Color.DarkGray)
-            Text(price.date, style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray, fontSize = 9.sp)
+            Text("$${price.cost}", style = MaterialTheme.typography.titleMedium, fontFamily = Sora, fontWeight = FontWeight.Black, color = Color.DarkGray)
+            Text(price.date, style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray, fontSize = 9.sp)
         }
     }
 }

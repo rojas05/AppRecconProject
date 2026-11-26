@@ -351,9 +351,9 @@ fun DaySummaryHeader(uiState: AnalyticsUiState) {
 @Composable
 fun CollectionRecordItem(record: allCollecionAndCollector) {
     ListItem(
-        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Comfortaa, fontWeight = FontWeight.Black) },
-        supportingContent = { Text("${record.Cantidad} Kg recolectados", fontFamily = Comfortaa) },
-        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
+        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text("${record.Cantidad} Kg recolectados", fontFamily = Sora) },
+        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,
@@ -378,9 +378,9 @@ fun CollectionRecordItem(record: allCollecionAndCollector) {
 @Composable
 fun WorkRecordItem(record: allWorkAndCollector) {
     ListItem(
-        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Comfortaa, fontWeight = FontWeight.Black) },
-        supportingContent = { Text(record.actividad ?: "Trabajo", fontFamily = Comfortaa) },
-        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = OrangeLegacy) },
+        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text(record.actividad ?: "Trabajo", fontFamily = Sora) },
+        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,

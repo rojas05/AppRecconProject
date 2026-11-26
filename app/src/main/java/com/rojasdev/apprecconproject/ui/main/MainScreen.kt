@@ -104,7 +104,7 @@ fun MainContent(
                 Text(
                     "Operaciones",
                     style = MaterialTheme.typography.titleLarge,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     fontWeight = FontWeight.Black,
                     color = Color.DarkGray,
                     modifier = Modifier.padding(start = 4.dp)
@@ -150,14 +150,14 @@ fun PremiumWelcomeHeader(onNavigate: (String) -> Unit) {
             Text(
                 "¡Hola!",
                 style = MaterialTheme.typography.displaySmall,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 fontWeight = FontWeight.Black,
                 color = Color.White
             )
             Text(
                 "Hoy es una buena cosecha",
                 style = MaterialTheme.typography.titleMedium,
-                fontFamily = Comfortaa,
+                fontFamily = Sora,
                 color = Color.White.copy(alpha = 0.9f)
             )
         }
@@ -202,7 +202,7 @@ fun PriceDashboard(uiState: MainUiState, onNavigate: (String) -> Unit) {
                 Text(
                     "Precios de Recolección",
                     style = MaterialTheme.typography.titleMedium,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     fontWeight = FontWeight.Black,
                     color = Color.DarkGray
                 )
@@ -271,14 +271,14 @@ fun PriceItem(label: String, price: Int, icon: Int, modifier: Modifier) {
         Text(
             text = "$$price",
             style = MaterialTheme.typography.headlineSmall,
-            fontFamily = Comfortaa,
+            fontFamily = Sora,
             fontWeight = FontWeight.Black,
             color = ThunderbirdLegacy
         )
         Text(
             text = label,
             style = MaterialTheme.typography.labelSmall,
-            fontFamily = Comfortaa,
+            fontFamily = Sora,
             color = Color.Gray,
             textAlign = TextAlign.Center
         )
@@ -348,13 +348,13 @@ fun PremiumModuleCard(module: HomeModule) {
                     text = module.title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Black,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     color = Color.DarkGray
                 )
                 Text(
                     text = module.description,
                     style = MaterialTheme.typography.bodySmall,
-                    fontFamily = Comfortaa,
+                    fontFamily = Sora,
                     color = Color.Gray
                 )
             }
