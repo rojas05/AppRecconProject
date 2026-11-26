@@ -132,7 +132,7 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
                 if (!state.isLoading && state.items.isEmpty()) {
                     item { EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.collector_detail_no_pending)) }
                 }
-                items(state.items, key = { it.id }) { item -> PendingRow(item) { editing = item } }
+                items(state.items, key = { it.id }) { item -> PendingRow(item, Modifier.animateItem()) { editing = item } }
             }
         }
     }
@@ -209,11 +209,11 @@ private fun KgChart(state: DetailUiState) {
 }
 
 @Composable
-private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
+private fun PendingRow(item: PendingItem, modifier: Modifier, onUpdate: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     val day = dayLabel(item.date, remember { java.time.LocalDate.now() })
     val time = timeLabel(item.date)
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Row(
             Modifier.padding(start = 14.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,

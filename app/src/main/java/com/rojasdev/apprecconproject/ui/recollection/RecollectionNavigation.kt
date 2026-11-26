@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
+import androidx.lifecycle.compose.dropUnlessResumed
+import com.rojasdev.apprecconproject.ui.common.rememberResumedCheck
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -11,14 +13,15 @@ import com.rojasdev.apprecconproject.ui.receipt.openCollectionReceipt
 /** Every Recolección route (V2, V3, V4, V11, V13–V15). Entry route: "recoleccion". */
 fun NavGraphBuilder.recollectionGraph(navController: NavHostController) {
     composable<Recollection> {
+        val isResumed = rememberResumedCheck()
         RecollectionScreen(
-            onBack = { navController.popBackStack() },
-            onOpenCollector = { navController.navigate(CollectorDetail(it)) },
-            onGoReports = { navController.navigate(Reports) },
-            onOpenReceipt = { id, week -> navController.openCollectionReceipt(id, week) }
+            onBack = dropUnlessResumed { navController.popBackStack() },
+            onOpenCollector = { if (isResumed()) navController.navigate(CollectorDetail(it)) },
+            onGoReports = dropUnlessResumed { navController.navigate(Reports) },
+            onOpenReceipt = { id, week -> if (isResumed()) navController.openCollectionReceipt(id, week) }
         )
     }
     composable<CollectorDetail> {
-        CollectorDetailScreen(onBack = { navController.popBackStack() })
+        CollectorDetailScreen(onBack = dropUnlessResumed { navController.popBackStack() })
     }
 }

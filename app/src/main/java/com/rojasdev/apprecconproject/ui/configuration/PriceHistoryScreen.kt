@@ -69,7 +69,7 @@ fun PriceHistoryScreen(onBack: () -> Unit, viewModel: PricesViewModel = hiltView
                         modifier = Modifier.padding(top = 8.dp)
                     )
                 }
-                items(month.entries, key = { it.price.id ?: 0 }) { HistoryCard(it) }
+                items(month.entries, key = { it.price.id ?: 0 }) { HistoryCard(it, Modifier.animateItem()) }
             }
             item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 16.dp)) }
         }
@@ -77,7 +77,7 @@ fun PriceHistoryScreen(onBack: () -> Unit, viewModel: PricesViewModel = hiltView
 }
 
 @Composable
-private fun HistoryCard(entry: PriceHistoryEntry) {
+private fun HistoryCard(entry: PriceHistoryEntry, modifier: Modifier = Modifier) {
     val price = entry.price
     val work = price.kind == PriceKind.WORK
     val kind = stringResource(if (work) R.string.prices_kind_labor else R.string.prices_kind_collection)
@@ -85,7 +85,7 @@ private fun HistoryCard(entry: PriceHistoryEntry) {
     else stringResource(R.string.prices_range, shortDay(price.date), shortDay(entry.endDate!!))
     val colors = if (work) RecconTheme.colors.labor else RecconTheme.colors.recollection
     Row(
-        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp)).padding(14.dp),
+        modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -11,17 +12,17 @@ import com.rojasdev.apprecconproject.ui.Settings
 fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable<Settings> {
         ConfigurationScreen(
-            onBack = { navController.popBackStack() },
-            onOpenPrices = { navController.navigate(Prices) }
+            onBack = dropUnlessResumed { navController.popBackStack() },
+            onOpenPrices = dropUnlessResumed { navController.navigate(Prices) }
         )
     }
     composable<Prices> {
         PricesScreen(
-            onBack = { navController.popBackStack() },
-            onOpenHistory = { navController.navigate(PriceHistory) }
+            onBack = dropUnlessResumed { navController.popBackStack() },
+            onOpenHistory = dropUnlessResumed { navController.navigate(PriceHistory) }
         )
     }
     composable<PriceHistory> {
-        PriceHistoryScreen(onBack = { navController.popBackStack() })
+        PriceHistoryScreen(onBack = dropUnlessResumed { navController.popBackStack() })
     }
 }

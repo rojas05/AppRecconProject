@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.Motion
+import com.rojasdev.apprecconproject.ui.theme.entrance
 import com.rojasdev.apprecconproject.ui.theme.Outfit
 import com.rojasdev.apprecconproject.ui.theme.Paper
 import com.rojasdev.apprecconproject.ui.theme.PaperMuted
@@ -62,21 +64,31 @@ fun WelcomeScreen(onStart: () -> Unit, dark: Boolean = isSystemInDarkTheme()) {
             colorFilter = ColorFilter.tint(Paper),
             modifier = Modifier.fillMaxSize()
         )
-        CoffeeLeaves(Modifier.fillMaxSize())
+        // Leaves drift in from the edges, then logo, wordmark, tagline, button and caption follow.
+        CoffeeLeaves(Modifier.fillMaxSize().entrance(scaleFrom = 1.12f, offsetY = 0.dp, durationMs = Motion.Long))
         Column(
             modifier = Modifier.align(Alignment.Center),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Image(painterResource(R.drawable.reccon_logo_ground), contentDescription = stringResource(R.string.welcome_logo_cd), modifier = Modifier.size(110.dp, 120.dp))
-            Text(stringResource(R.string.app_name), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 58.sp, lineHeight = 58.sp, color = Paper)
+            Image(
+                painterResource(R.drawable.reccon_logo_ground),
+                contentDescription = stringResource(R.string.welcome_logo_cd),
+                modifier = Modifier.size(110.dp, 120.dp).entrance(Motion.staggerDelay(1), scaleFrom = 0.9f, offsetY = 0.dp, durationMs = Motion.MediumLong)
+            )
+            Text(
+                stringResource(R.string.app_name),
+                fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 58.sp, lineHeight = 58.sp, color = Paper,
+                modifier = Modifier.entrance(Motion.staggerDelay(2))
+            )
             Text(
                 stringResource(R.string.welcome_tagline),
                 fontFamily = Outfit,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp,
                 letterSpacing = 0.2.em,
-                color = soft
+                color = soft,
+                modifier = Modifier.entrance(Motion.staggerDelay(3))
             )
         }
         Column(
@@ -91,7 +103,7 @@ fun WelcomeScreen(onStart: () -> Unit, dark: Boolean = isSystemInDarkTheme()) {
                 onClick = onStart,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = RecconYellow, contentColor = Ink),
-                modifier = Modifier.fillMaxWidth().height(54.dp)
+                modifier = Modifier.fillMaxWidth().height(54.dp).entrance(Motion.staggerDelay(4))
             ) {
                 Text(stringResource(R.string.welcome_start), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 19.sp)
             }
@@ -99,7 +111,8 @@ fun WelcomeScreen(onStart: () -> Unit, dark: Boolean = isSystemInDarkTheme()) {
                 stringResource(R.string.welcome_footer),
                 fontSize = 13.sp,
                 color = caption,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                modifier = Modifier.entrance(Motion.staggerDelay(5))
             )
         }
     }

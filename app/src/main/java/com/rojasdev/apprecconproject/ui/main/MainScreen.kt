@@ -43,7 +43,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -79,6 +85,11 @@ import com.rojasdev.apprecconproject.ui.components.AdBanner
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.Motion
+import com.rojasdev.apprecconproject.ui.theme.animateGrowIn
+import com.rojasdev.apprecconproject.ui.theme.animatedAmount
+import com.rojasdev.apprecconproject.ui.theme.entrance
+import com.rojasdev.apprecconproject.ui.theme.pressScale
 import com.rojasdev.apprecconproject.ui.theme.Paper
 import com.rojasdev.apprecconproject.ui.theme.RecconGreen
 import com.rojasdev.apprecconproject.ui.theme.RecconModuleColors
@@ -101,6 +112,10 @@ fun MainScreen(
 @Composable
 fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsReady: Boolean = false) {
     val datePattern = stringResource(R.string.common_date_pattern)
+    // The entrance plays the first time Inicio is shown, not when coming back to it or on rotation.
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val play = remember { !entered }
+    LaunchedEffect(Unit) { entered = true }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -123,11 +138,11 @@ fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsRead
                 Text(remember(uiState.day) { dateLabel(uiState.day, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
             }
-            TodayHeroCard(uiState)
-            PriceCard(uiState, onUpdate = { onNavigate(Prices) })
+            Box(Modifier.entrance(Motion.staggerDelay(0), enabled = play)) { TodayHeroCard(uiState) }
+            Box(Modifier.entrance(Motion.staggerDelay(1), enabled = play)) { PriceCard(uiState, onUpdate = { onNavigate(Prices) }) }
             Text(stringResource(R.string.home_modules), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
-            RecollectionTile(uiState, onClick = { onNavigate(Recollection) })
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.entrance(Motion.staggerDelay(2), enabled = play)) { RecollectionTile(uiState, onClick = { onNavigate(Recollection) }) }
+            Row(Modifier.entrance(Motion.staggerDelay(3), enabled = play), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmallModuleTile(
                     title = stringResource(R.string.home_labor_title),
                     figure = "${uiState.laborToday}",
@@ -213,7 +228,7 @@ private fun TodayHeroCard(uiState: MainUiState) {
             ) {
                 Text(
                     buildAnnotatedString {
-                        append(formatNumber(uiState.kgToday))
+                        append(formatNumber(animatedAmount(uiState.kgToday)))
                         withStyle(SpanStyle(fontSize = 22.sp)) { append(kgSuffix) }
                     },
                     style = MaterialTheme.typography.displayLarge,
@@ -237,11 +252,12 @@ private fun TodayHeroCard(uiState: MainUiState) {
 @Composable
 private fun WeekBars(kg: List<Double>) {
     val max = kg.maxOrNull()?.takeIf { it > 0 } ?: 1.0
+    val grown = kg.mapIndexed { i, value -> key(i) { animateGrowIn((value / max).toFloat()) } }
     Canvas(Modifier.size(100.dp, 40.dp)) {
         val barWidth = 9.dp.toPx()
         val step = 15.dp.toPx()
-        kg.forEachIndexed { i, value ->
-            val h = (value / max * size.height).toFloat()
+        kg.forEachIndexed { i, _ ->
+            val h = grown[i] * size.height
             drawRoundRect(
                 color = if (i == kg.lastIndex) RecconYellow else Paper.copy(alpha = 0.35f),
                 topLeft = Offset(i * step, size.height - h),
@@ -328,11 +344,13 @@ private fun ModuleIcon(@DrawableRes icon: Int, colors: RecconModuleColors, box: 
 
 @Composable
 private fun ModuleCard(colors: RecconModuleColors, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
     Box(
         modifier = modifier
+            .pressScale(interaction)
             .clip(RoundedCornerShape(24.dp))
             .background(colors.soft)
-            .clickable(role = Role.Button, onClick = onClick)
+            .clickable(interactionSource = interaction, indication = LocalIndication.current, role = Role.Button, onClick = onClick)
     ) {
         ContourTexture(MaterialTheme.colorScheme.onBackground.copy(alpha = 0.25f), Modifier.matchParentSize())
         Box(Modifier.padding(16.dp)) { content() }

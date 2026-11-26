@@ -22,6 +22,8 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Motion
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
 import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 
@@ -104,9 +109,12 @@ fun AppIconPicker(modifier: Modifier = Modifier) {
                         }
                         .padding(bottom = 4.dp)
                 ) {
+                    val reduced = LocalReducedMotion.current
+                    val ring by animateColorAsState(if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, motionSpec(reduced, Motion.ShortMedium, Motion.Standard), label = "ring")
+                    val ringWidth by animateDpAsState(if (isSelected) 3.dp else 1.dp, motionSpec(reduced, Motion.ShortMedium, Motion.Standard), label = "ringWidth")
                     Box(
                         Modifier
-                            .border(3.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(22.dp))
+                            .border(ringWidth, ring, RoundedCornerShape(22.dp))
                             .padding(6.dp)
                     ) {
                         AppIconPreview(icon)

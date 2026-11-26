@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -68,6 +69,9 @@ import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.theme.Ink
 import com.rojasdev.apprecconproject.ui.theme.Outfit
+import com.rojasdev.apprecconproject.ui.theme.animateGrowIn
+import com.rojasdev.apprecconproject.ui.theme.animatedAmount
+import com.rojasdev.apprecconproject.ui.theme.smoothSize
 import com.rojasdev.apprecconproject.ui.theme.Paper
 import com.rojasdev.apprecconproject.ui.theme.RecconGreen
 import com.rojasdev.apprecconproject.ui.theme.RecconRed
@@ -180,6 +184,7 @@ fun ReportsScreen(
             }
             items(state.generated, key = { it.path }) { file ->
                 GeneratedRow(
+                    modifier = Modifier.animateItem(),
                     file = file,
                     softColor = colors.soft,
                     onShare = { share(context, file, chooserTitle) },
@@ -234,7 +239,7 @@ private fun periodText(period: ReportPeriod): String = when (period.kind) {
 @Composable
 private fun PreviewCard(state: ReportsUiState) {
     val report = state.report
-    Surface(shape = RoundedCornerShape(18.dp), color = Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(18.dp), color = Ink, modifier = Modifier.fillMaxWidth().smoothSize()) {
         Column(Modifier.padding(18.dp)) {
             Text(
                 stringResource(R.string.reports_preview).uppercase(),
@@ -247,7 +252,7 @@ private fun PreviewCard(state: ReportsUiState) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(painterResource(R.drawable.ic_coffee_bag), contentDescription = null, tint = RecconYellow, modifier = Modifier.size(28.dp))
                 Text(
-                    stringResource(R.string.reports_kg_unit, formatNumber(state.totals.kg)),
+                    stringResource(R.string.reports_kg_unit, formatNumber(animatedAmount(state.totals.kg))),
                     fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = RecconYellow
                 )
             }
@@ -263,7 +268,7 @@ private fun PreviewCard(state: ReportsUiState) {
             )
             Spacer(Modifier.height(14.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Figure(stringResource(R.string.reports_to_pay), compactMoney(state.totals.collectionTotal), Modifier.weight(1f))
+                Figure(stringResource(R.string.reports_to_pay), compactMoney(animatedAmount(state.totals.collectionTotal)), Modifier.weight(1f))
                 Figure(stringResource(R.string.reports_collectors), state.totals.collectors.toString(), Modifier.weight(1f))
                 Figure(
                     stringResource(R.string.reports_labor),
@@ -289,9 +294,10 @@ private fun Figure(label: String, value: String, modifier: Modifier) {
 private fun Bars(values: List<Double>) {
     val max = (values.maxOrNull() ?: 0.0).takeIf { it > 0 } ?: 1.0
     Row(Modifier.fillMaxWidth().height(56.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-        values.forEach { v ->
+        values.forEachIndexed { i, v ->
+            val h = key(i) { animateGrowIn((4 + 52 * (v / max)).toFloat()) }
             Box(
-                Modifier.weight(1f).height((4 + 52 * (v / max)).dp)
+                Modifier.weight(1f).height(h.dp)
                     .clip(RoundedCornerShape(4.dp))
                     .background(if (v == max && v > 0) RecconRed else RecconGreen.copy(alpha = if (v > 0) 1f else 0.35f))
             )
@@ -300,13 +306,13 @@ private fun Bars(values: List<Double>) {
 }
 
 @Composable
-private fun GeneratedRow(file: StoredReport, softColor: Color, onShare: () -> Unit, onSave: () -> Unit) {
+private fun GeneratedRow(modifier: Modifier, file: StoredReport, softColor: Color, onShare: () -> Unit, onSave: () -> Unit) {
     val meta = stringResource(
         R.string.reports_file_meta,
         DateTimeFormatter.ofPattern("d MMM, h:mm a", spanish).format(Instant.ofEpochMilli(file.modified).atZone(ZoneId.systemDefault())),
         maxOf(1L, file.bytes / 1024).toInt()
     )
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth()) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(softColor), contentAlignment = Alignment.Center) {
                 Icon(

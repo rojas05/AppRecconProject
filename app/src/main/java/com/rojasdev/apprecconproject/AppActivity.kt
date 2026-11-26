@@ -12,6 +12,7 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
@@ -40,7 +41,9 @@ import com.rojasdev.apprecconproject.ui.Destination
 import com.rojasdev.apprecconproject.ui.Home
 import com.rojasdev.apprecconproject.ui.Welcome
 import com.rojasdev.apprecconproject.ui.destinationForExtra
+import com.rojasdev.apprecconproject.ui.theme.Motion
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.theme.isReducedMotion
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -68,7 +71,17 @@ class AppActivity : ComponentActivity() {
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition { startDestination == null }
+        val splash = installSplashScreen()
+        splash.setKeepOnScreenCondition { startDestination == null }
+        splash.setOnExitAnimationListener { provider ->
+            // Fade the splash out while its icon grows a little; the icon view can be null before API 31.
+            val view = provider.view
+            if (isReducedMotion()) return@setOnExitAnimationListener provider.remove()
+            provider.iconView?.animate()?.scaleX(1.08f)?.scaleY(1.08f)
+                ?.setDuration(Motion.Medium.toLong())?.setInterpolator(DecelerateInterpolator())?.start()
+            view.animate().alpha(0f).setDuration(Motion.Medium.toLong()).setInterpolator(DecelerateInterpolator())
+                .withEndAction { provider.remove() }.start()
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 

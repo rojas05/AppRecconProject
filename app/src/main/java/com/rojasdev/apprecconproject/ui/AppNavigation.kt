@@ -1,6 +1,19 @@
 package com.rojasdev.apprecconproject.ui
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import com.rojasdev.apprecconproject.ui.common.rememberResumedCheck
+import androidx.lifecycle.compose.dropUnlessResumed
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Motion
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
 import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -27,28 +40,50 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
         if (openRoute != null && startDestination == Home) navController.navigate(openRoute)
     }
 
-    NavHost(navController = navController, startDestination = startDestination) {
-        composable<Welcome> {
-            WelcomeScreen(onStart = {
+    // Shared axis X (Material motion): 30 dp slide + fade. Pop mirrors it, which is what the
+    // predictive back gesture drags on Android 14+.
+    val reduced = LocalReducedMotion.current
+    val shift = with(LocalDensity.current) { 30.dp.roundToPx() }
+    val fadeOut = motionSpec<Float>(reduced, Motion.FadeOut, Motion.EmphasizedAccelerate)
+    val fadeIn = motionSpec<Float>(reduced, Motion.FadeIn, Motion.EmphasizedDecelerate, Motion.FadeOut)
+    val slideIn = motionSpec<IntOffset>(reduced, Motion.Medium, Motion.EmphasizedDecelerate)
+    val slideOut = motionSpec<IntOffset>(reduced, Motion.Medium, Motion.EmphasizedAccelerate)
+
+    NavHost(
+        navController = navController,
+        startDestination = startDestination,
+        enterTransition = { slideInHorizontally(slideIn) { shift } + fadeIn(fadeIn) },
+        exitTransition = { slideOutHorizontally(slideOut) { -shift } + fadeOut(fadeOut) },
+        popEnterTransition = { slideInHorizontally(slideIn) { -shift } + fadeIn(fadeIn) },
+        popExitTransition = { slideOutHorizontally(slideOut) { shift } + fadeOut(fadeOut) }
+    ) {
+        composable<Welcome>(
+            exitTransition = { fadeOut(fadeOut) }
+        ) {
+            WelcomeScreen(onStart = dropUnlessResumed {
                 // Same as the legacy first run: register the prices before using the modules.
                 navController.navigate(Home) { popUpTo<Welcome> { inclusive = true } }
                 navController.navigate(Settings)
             })
         }
-        composable<Home> {
-            MainScreen(onNavigate = { navController.navigate(it) }, adsReady = adsReady)
+        // Fade through from Welcome: the new root fades in (with a slight scale) after the old one is gone.
+        composable<Home>(
+            enterTransition = { fadeIn(fadeIn) + scaleIn(motionSpec(reduced, Motion.Medium), initialScale = 0.92f) }
+        ) {
+            val isResumed = rememberResumedCheck()
+            MainScreen(onNavigate = { if (isResumed()) navController.navigate(it) }, adsReady = adsReady)
         }
         recollectionGraph(navController)
         laborGraph(navController)
         receiptGraph(navController)
         composable<Calendar> {
             AnalyticsScreen(
-                onBack = { navController.popBackStack() },
-                onOpenReports = { navController.navigate(Reports) }
+                onBack = dropUnlessResumed { navController.popBackStack() },
+                onOpenReports = dropUnlessResumed { navController.navigate(Reports) }
             )
         }
         composable<Reports> {
-            ReportsScreen(onBack = { navController.popBackStack() })
+            ReportsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
         settingsGraph(navController)
         helpGraph(navController, adsReady)

@@ -59,6 +59,7 @@ fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
                 items(rows, key = { it.id }) { row ->
                     Surface(
                         onClick = { confirm = row },
+                        modifier = Modifier.animateItem(),
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surface
                     ) {

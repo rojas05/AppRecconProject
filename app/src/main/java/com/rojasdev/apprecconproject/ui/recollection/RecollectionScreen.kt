@@ -53,7 +53,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.animation.AnimatedVisibility
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.FadeThroughContent
+import com.rojasdev.apprecconproject.ui.components.LoadingEmptyContent
+import com.rojasdev.apprecconproject.ui.components.fabEnter
+import com.rojasdev.apprecconproject.ui.components.fabExit
 import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
@@ -110,7 +115,7 @@ fun RecollectionScreen(
             }
         },
         floatingActionButton = {
-            if (tab == 0) {
+            AnimatedVisibility(visible = tab == 0, enter = fabEnter(), exit = fabExit()) {
                 ExtendedFloatingActionButton(
                     onClick = { showNew = true },
                     containerColor = colors.accent,
@@ -123,15 +128,17 @@ fun RecollectionScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             RecollectionHeader(state, tab, onBack, onPay = { showPay = true })
-            if (tab == 0) {
-                CollectorList(
-                    state = state,
-                    onOpen = onOpenCollector,
-                    onRegister = { registerFor = it },
-                    onDelete = { deleteFor = it }
-                )
-            } else {
-                PaidList(state, onOpenReceipt)
+            FadeThroughContent(tab) { current ->
+                if (current == 0) {
+                    CollectorList(
+                        state = state,
+                        onOpen = onOpenCollector,
+                        onRegister = { registerFor = it },
+                        onDelete = { deleteFor = it }
+                    )
+                } else {
+                    PaidList(state, onOpenReceipt)
+                }
             }
         }
     }
@@ -248,29 +255,27 @@ private fun CollectorList(
     onRegister: (CollectorRow) -> Unit,
     onDelete: (CollectorRow) -> Unit
 ) {
-    if (state.isLoading) {
-        LoadingState()
-        return
-    }
-    if (state.rows.isEmpty()) {
-        EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.recollection_empty_title), message = stringResource(R.string.recollection_empty_collectors))
-        return
-    }
+    LoadingEmptyContent(
+        loading = state.isLoading,
+        empty = state.rows.isEmpty(),
+        emptyContent = { EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.recollection_empty_title), message = stringResource(R.string.recollection_empty_collectors)) }
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(state.rows, key = { it.id }) { row ->
-            CollectorCard(row, onOpen = { onOpen(row.id) }, onRegister = { onRegister(row) }, onDelete = { onDelete(row) })
+            CollectorCard(row, onOpen = { onOpen(row.id) }, onRegister = { onRegister(row) }, onDelete = { onDelete(row) }, modifier = Modifier.animateItem())
         }
+    }
     }
 }
 
 @Composable
-private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () -> Unit, onDelete: () -> Unit) {
+private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val colors = RecconTheme.colors.recollection
-    Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+    Surface(modifier = modifier, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Row(
             modifier = Modifier.padding(start = 14.dp, top = 12.dp, end = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -320,15 +325,12 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
 
 @Composable
 private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) -> Unit) {
-    if (state.isLoading) {
-        LoadingState()
-        return
-    }
-    if (state.paidWeeks.isEmpty()) {
-        EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.recollection_empty_paid))
-        return
-    }
     val colors = RecconTheme.colors.recollection
+    LoadingEmptyContent(
+        loading = state.isLoading,
+        empty = state.paidWeeks.isEmpty(),
+        emptyContent = { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.recollection_empty_paid)) }
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
@@ -336,11 +338,12 @@ private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) ->
     ) {
         state.paidWeeks.forEach { week ->
             item(key = "w${week.start}") {
-                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), modifier = Modifier.animateItem())
             }
             items(week.items, key = { "${week.start}-${it.collectorId}" }) { paid ->
                 Surface(
                     onClick = { onOpenReceipt(paid.collectorId, week.start) },
+                    modifier = Modifier.animateItem(),
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface
                 ) {
@@ -371,5 +374,6 @@ private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) ->
                 }
             }
         }
+    }
     }
 }

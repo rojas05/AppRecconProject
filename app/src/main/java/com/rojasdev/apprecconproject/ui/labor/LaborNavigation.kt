@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import androidx.lifecycle.compose.dropUnlessResumed
+import com.rojasdev.apprecconproject.ui.common.rememberResumedCheck
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
@@ -11,11 +13,12 @@ import com.rojasdev.apprecconproject.ui.receipt.openLaborReceipt
 /** Every Jornales route (V5, V6; V6 is a sheet over V5). Entry route: "labor". */
 fun NavGraphBuilder.laborGraph(navController: NavHostController) {
     composable<Labor> {
+        val isResumed = rememberResumedCheck()
         LaborScreen(
-            onBack = { navController.popBackStack() },
-            onGoReports = { navController.navigate(Reports) },
-            onGoSettings = { navController.navigate(Settings) },
-            onOpenReceipt = { id, week -> navController.openLaborReceipt(id, week) }
+            onBack = dropUnlessResumed { navController.popBackStack() },
+            onGoReports = dropUnlessResumed { navController.navigate(Reports) },
+            onGoSettings = dropUnlessResumed { navController.navigate(Settings) },
+            onOpenReceipt = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week) }
         )
     }
 }

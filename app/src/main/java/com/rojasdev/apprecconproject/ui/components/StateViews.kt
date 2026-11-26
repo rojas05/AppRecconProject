@@ -1,6 +1,5 @@
 package com.rojasdev.apprecconproject.ui.components
 
-import android.provider.Settings
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -29,18 +28,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.PathParser
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Motion
 import com.rojasdev.apprecconproject.ui.theme.Outfit
+import com.rojasdev.apprecconproject.ui.theme.entrance
 import com.rojasdev.apprecconproject.ui.theme.Sora
 
 /** Loading: the coco filling with cherries, plus an optional line of text. */
@@ -67,11 +69,17 @@ fun EmptyState(
     action: (@Composable () -> Unit)? = null
 ) {
     Column(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp),
+        modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp)
+            .entrance(scaleFrom = 0.92f, offsetY = 0.dp, durationMs = Motion.MediumLong),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Image(painterResource(illustration), contentDescription = null, modifier = Modifier.size(width = 180.dp, height = 162.dp))
+        val float = if (illustration == R.drawable.ill_robot) robotFloat() else 0f
+        Image(
+            painterResource(illustration),
+            contentDescription = null,
+            modifier = Modifier.size(width = 180.dp, height = 162.dp).graphicsLayer { translationY = float * density }
+        )
         if (badge != null) Icon(painterResource(badge), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
         StateText(title, MaterialTheme.colorScheme.onBackground, bold = true)
         if (message != null) StateText(message, MaterialTheme.colorScheme.onSurfaceVariant, bold = false)
@@ -91,6 +99,20 @@ fun ErrorState(message: String, modifier: Modifier = Modifier, onRetry: (() -> U
             { OutlinedButton(onClick = retry) { Text(stringResource(R.string.state_retry)) } }
         }
     )
+}
+
+/** Idle float of the robot, in dp: ±3 over 2.4 s; still when animations are off. */
+@Composable
+private fun robotFloat(): Float {
+    if (LocalReducedMotion.current) return 0f
+    val transition = rememberInfiniteTransition(label = "robot")
+    val offset by transition.animateFloat(
+        initialValue = -3f,
+        targetValue = 3f,
+        animationSpec = infiniteRepeatable(tween(1200, easing = Motion.Standard), RepeatMode.Reverse),
+        label = "float"
+    )
+    return offset
 }
 
 @Composable
@@ -115,11 +137,7 @@ private val cherryLeaf = PathParser().parsePathString("M0 -12C3 -18 10 -18 12 -1
 /** The "carga_coco" animation (2.0 s loop) drawn with Canvas; still frame when system animations are off. */
 @Composable
 fun CocoLoading(size: Dp = 96.dp, modifier: Modifier = Modifier) {
-    val context = LocalContext.current
-    val animate = remember {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
-    }
-    val t = if (animate) {
+    val t = if (!LocalReducedMotion.current) {
         val transition = rememberInfiniteTransition(label = "coco")
         val running by transition.animateFloat(
             initialValue = 0f,

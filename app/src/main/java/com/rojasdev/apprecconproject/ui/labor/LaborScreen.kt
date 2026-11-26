@@ -62,7 +62,12 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.groupByDay
 import com.rojasdev.apprecconproject.domain.model.laborAmount
+import androidx.compose.animation.AnimatedVisibility
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.FadeThroughContent
+import com.rojasdev.apprecconproject.ui.components.LoadingEmptyContent
+import com.rojasdev.apprecconproject.ui.components.fabEnter
+import com.rojasdev.apprecconproject.ui.components.fabExit
 import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
@@ -125,7 +130,7 @@ fun LaborScreen(
             }
         },
         floatingActionButton = {
-            if (tab == 0) {
+            AnimatedVisibility(visible = tab == 0, enter = fabEnter(), exit = fabExit()) {
                 ExtendedFloatingActionButton(
                     onClick = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true },
                     containerColor = colors.accent,
@@ -138,7 +143,9 @@ fun LaborScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             LaborHeader(state, tab, onBack, onPay = { showPay = true })
-            if (tab == 0) PendingList(state, onEdit = { editing = it }) else PaidList(state, onOpenReceipt)
+            FadeThroughContent(tab) { current ->
+                if (current == 0) PendingList(state, onEdit = { editing = it }) else PaidList(state, onOpenReceipt)
+            }
         }
     }
 
@@ -208,7 +215,7 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.labor_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
                 Spacer(Modifier.weight(1f))
-                if (tab == 0 && state.toPay.isNotEmpty()) {
+                AnimatedVisibility(visible = tab == 0 && state.toPay.isNotEmpty(), enter = fabEnter(), exit = fabExit()) {
                     Button(
                         onClick = onPay,
                         shape = RoundedCornerShape(14.dp),
@@ -251,15 +258,12 @@ private fun JornalIcon() {
 
 @Composable
 private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
-    if (state.isLoading) {
-        LoadingState()
-        return
-    }
-    if (state.pending.isEmpty()) {
-        EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty))
-        return
-    }
     val today = remember { LocalDate.now() }
+    LoadingEmptyContent(
+        loading = state.isLoading,
+        empty = state.pending.isEmpty(),
+        emptyContent = { EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty)) }
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
@@ -267,13 +271,13 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
     ) {
         groupByDay(state.pending).forEach { (day, rows) ->
             item(key = "d$day") {
-                Text(dayLabel(day, today), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(dayLabel(day, today), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), modifier = Modifier.animateItem())
             }
             items(rows, key = { it.id }) { row ->
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.clickable(onClickLabel = stringResource(R.string.labor_update_cd, row.workerName)) { onEdit(row) }
+                    modifier = Modifier.animateItem().clickable(onClickLabel = stringResource(R.string.labor_update_cd, row.workerName)) { onEdit(row) }
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(14.dp),
@@ -295,18 +299,16 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
             }
         }
     }
+    }
 }
 
 @Composable
 private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) {
-    if (state.isLoading) {
-        LoadingState()
-        return
-    }
-    if (state.paidWeeks.isEmpty()) {
-        EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.labor_empty_paid))
-        return
-    }
+    LoadingEmptyContent(
+        loading = state.isLoading,
+        empty = state.paidWeeks.isEmpty(),
+        emptyContent = { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.labor_empty_paid)) }
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
@@ -314,11 +316,12 @@ private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) 
     ) {
         state.paidWeeks.forEach { week ->
             item(key = "w${week.start}") {
-                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), modifier = Modifier.animateItem())
             }
             items(week.items, key = { "${week.start}-${it.workerId}" }) { paid ->
                 Surface(
                     onClick = { onOpenReceipt(paid.workerId, week.start) },
+                    modifier = Modifier.animateItem(),
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface
                 ) {
@@ -346,6 +349,7 @@ private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) 
                 }
             }
         }
+    }
     }
 }
 

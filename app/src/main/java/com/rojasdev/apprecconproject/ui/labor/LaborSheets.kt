@@ -39,7 +39,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.runtime.Composable
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Motion
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
+import com.rojasdev.apprecconproject.ui.theme.smoothSize
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -106,7 +111,7 @@ fun AddJornalSheet(
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
         Column(
-            modifier = Modifier.imePadding().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
+            modifier = Modifier.imePadding().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp).smoothSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -126,11 +131,14 @@ fun AddJornalSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 activities.forEach { item ->
                     val selected = item.id == activityId
+                    val reduced = LocalReducedMotion.current
+                    val chipColor by animateColorAsState(if (selected) colors.accent else MaterialTheme.colorScheme.background, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chip")
+                    val chipContent by animateColorAsState(if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chipContent")
                     Surface(
                         onClick = { activityId = item.id },
                         shape = RoundedCornerShape(14.dp),
-                        color = if (selected) colors.accent else MaterialTheme.colorScheme.background,
-                        contentColor = if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground,
+                        color = chipColor,
+                        contentColor = chipContent,
                         border = if (selected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
@@ -170,7 +178,7 @@ fun AddJornalSheet(
             if (picking && editing == null) {
                 LazyColumn(Modifier.heightIn(max = 200.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(workers, key = { it.id }) { w ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.animateItem(), verticalAlignment = Alignment.CenterVertically) {
                             Surface(
                                 onClick = { workerId = w.id; picking = false },
                                 shape = RoundedCornerShape(16.dp),
@@ -319,7 +327,7 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
             Text(stringResource(R.string.labor_pay_choose), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.workerId }) { row ->
-                    Surface(onClick = { confirm = row }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                    Surface(onClick = { confirm = row }, modifier = Modifier.animateItem(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
                         Row(
                             Modifier.fillMaxWidth().padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,

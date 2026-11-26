@@ -98,7 +98,7 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
                     Text(stringResource(R.string.prices_previous_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 } else {
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(state.previous.take(PREVIOUS_IN_STRIP), key = { it.price.id ?: 0 }) { PreviousCard(it) }
+                        items(state.previous.take(PREVIOUS_IN_STRIP), key = { it.price.id ?: 0 }) { PreviousCard(it, Modifier.animateItem()) }
                     }
                 }
             }
@@ -136,9 +136,9 @@ private fun KiloPrice(price: PriceSetting, onUpdate: () -> Unit) {
 }
 
 @Composable
-private fun PreviousCard(entry: PriceHistoryEntry) {
+private fun PreviousCard(entry: PriceHistoryEntry, modifier: Modifier = Modifier) {
     Column(
-        Modifier
+        modifier
             .width(140.dp)
             .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
             .padding(12.dp)
