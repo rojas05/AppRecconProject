@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Cafetal vueltiao" grounds: Splash v5 Cereza roja (light) / Noche de finca (night). -->
+    <color name="reccon_splash_background">#A60E18</color>
+    <color name="reccon_window_background">#F7F3EC</color>
+
+    <!-- The single Compose activity. -->
+    <style name="Theme.Reccon" parent="Theme.MaterialComponents.DayNight.NoActionBar.Bridge">
+        <item name="android:windowBackground">@color/reccon_window_background</item>
+    </style>
+
+    <!-- System splash (core-splashscreen), then Theme.Reccon. -->
+    <style name="Theme.Reccon.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/reccon_splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/splash_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.Reccon</item>
+    </style>
+</resources>

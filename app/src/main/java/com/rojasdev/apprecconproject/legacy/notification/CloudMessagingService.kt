@@ -11,7 +11,7 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.firebase.messaging.RemoteMessage
-import com.rojasdev.apprecconproject.MainActivity
+import com.rojasdev.apprecconproject.AppActivity
 import com.rojasdev.apprecconproject.R
 import java.net.HttpURLConnection
 import java.net.URL
@@ -49,7 +49,7 @@ class CloudMessagingService : com.google.firebase.messaging.FirebaseMessagingSer
     }
 
     private fun createPendingIntent(url: String?): PendingIntent {
-        val intent = Intent(this, MainActivity::class.java).apply {
+        val intent = Intent(this, AppActivity::class.java).apply {
             putExtra("url", url)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }

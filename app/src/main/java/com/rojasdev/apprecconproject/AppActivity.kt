@@ -1,126 +1,163 @@
 package com.rojasdev.apprecconproject
 
 import android.Manifest
-import android.content.pm.PackageManager
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
-import androidx.appcompat.app.AlertDialog
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
-import com.rojasdev.apprecconproject.legacy.controller.recconApp
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import com.google.android.gms.ads.MobileAds
+import com.google.android.ump.ConsentRequestParameters
+import com.google.android.ump.UserMessagingPlatform
+import com.rojasdev.apprecconproject.data.repository.SettingsRepository
 import com.rojasdev.apprecconproject.legacy.notification.AlarmNotifications
-import android.provider.Settings
-import com.rojasdev.apprecconproject.legacy.ActivityMainModule
+import com.rojasdev.apprecconproject.ui.AppNavigation
+import com.rojasdev.apprecconproject.ui.Routes
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
 import java.util.Calendar
+import javax.inject.Inject
 
-class MainActivity : AppCompatActivity() {
-    @RequiresApi(Build.VERSION_CODES.O)
+/**
+ * The only activity: system splash (Splash v5), first-run check, permissions, the weekly report
+ * reminder, AdMob consent and the Compose navigation.
+ */
+@AndroidEntryPoint
+class AppActivity : ComponentActivity() {
+
+    @Inject lateinit var settingsRepository: SettingsRepository
+
+    private var startDestination by mutableStateOf<String?>(null)
+    private var adsReady by mutableStateOf(false)
+    private var notificationsDenied by mutableStateOf(false)
+
+    private val notificationPermission =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            notificationsDenied = !granted
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen().setKeepOnScreenCondition { startDestination == null }
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        startActivity(Intent(this, com.rojasdev.apprecconproject.ui.ComposeMainActivity::class.java))
-
-        val url = intent.getStringExtra("url")
-        if (url != null) {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            startActivity(intent)
-        } else {
-            Log.e("ActivityUrl", "No se encontro url")
+        // A push notification may carry a link (CloudMessagingService).
+        if (savedInstanceState == null) {
+            intent.getStringExtra(EXTRA_URL)?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
         }
 
+        lifecycleScope.launch {
+            // First run (no price registered yet, same check as the legacy app): welcome screen.
+            startDestination = if (settingsRepository.getActivePrice("yes") == null) Routes.WELCOME else Routes.MAIN
+        }
         askNotificationPermission()
-        sheduleNotification()
-    }
+        scheduleReportReminder()
+        gatherAdsConsent()
 
-    private fun sheduleNotification() {
-        val intent = Intent(applicationContext, AlarmNotifications::class.java)
-        val pendingIntent = PendingIntent.getBroadcast(
-            applicationContext,
-            recconApp.NOTIFICATION_ID.nextInt(),
-            intent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        checkAndScheduleAlarm(pendingIntent)
-
-    }
-
-    private fun checkAndScheduleAlarm(pendingIntent: PendingIntent) {
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            if (alarmManager.canScheduleExactAlarms().not()) {
-                Log.i("Notification error", "No tienes permiso para programar alarmas exactas")
-                val intentSettings = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
-                startActivity(intentSettings)
-                return
+        setContent {
+            RecconTheme {
+                startDestination?.let { start ->
+                    AppNavigation(
+                        startDestination = start,
+                        openRoute = intent.getStringExtra(EXTRA_ROUTE),
+                        adsReady = adsReady
+                    )
+                }
+                if (notificationsDenied) {
+                    AlertDialog(
+                        onDismissRequest = { notificationsDenied = false },
+                        confirmButton = { TextButton(onClick = { notificationsDenied = false }) { Text("Entendido") } },
+                        title = { Text("Notificaciones desactivadas") },
+                        text = { Text("Para recibir el recordatorio del informe, active las notificaciones de Reccon en los ajustes del teléfono.") }
+                    )
+                }
             }
         }
-
-        try {
-            alarmManager.setExact(
-                AlarmManager.RTC_WAKEUP,
-                getNextAlarmTime(),
-                pendingIntent
-            )
-        } catch (e: SecurityException) {
-            e.printStackTrace()
-            Log.i("Alarm Error", "Error al programar la alarma: ${e.message}")
-        }
-
-    }
-
-    private fun getNextAlarmTime(): Long {
-        val calendar = Calendar.getInstance()
-        val dayOfWeek = calendar.get(Calendar.DAY_OF_WEEK)
-        val daysUntilSaturday = if (dayOfWeek < Calendar.SATURDAY) {
-            Calendar.SATURDAY - dayOfWeek
-        } else {
-            7 - dayOfWeek + Calendar.SATURDAY
-        }
-        calendar.add(Calendar.DAY_OF_YEAR, daysUntilSaturday)
-        calendar.set(Calendar.HOUR_OF_DAY, 8)
-        calendar.set(Calendar.MINUTE, 0)
-        calendar.set(Calendar.SECOND, 0)
-        calendar.set(Calendar.MILLISECOND,0)
-        return calendar.timeInMillis
     }
 
     private fun askNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
-            requestPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 
-    private val requestPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { isGranted: Boolean ->
-        if (!isGranted) {
-            showPermissionDeniedMessage()
-        }
+    /**
+     * Saturday 8:00 reminder to generate the report (same time as the legacy app). A reminder needs
+     * no exact time, so an inexact alarm is used: no SCHEDULE_EXACT_ALARM permission and no trip to
+     * the system settings on every start. A fixed request code replaces the pending alarm instead of
+     * adding one per app start.
+     */
+    private fun scheduleReportReminder() {
+        val pendingIntent = PendingIntent.getBroadcast(
+            applicationContext,
+            REMINDER_REQUEST_CODE,
+            Intent(applicationContext, AlarmNotifications::class.java),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextSaturdayAt8(Calendar.getInstance()), pendingIntent)
     }
 
-    private fun showPermissionDeniedMessage() {
-        AlertDialog.Builder(this)
-            .setTitle("Permiso de Notificaciones Denegado")
-            .setMessage("Para recibir notificaciones, por favor concede el permiso de notificaciones en la configuración de la aplicación.")
-            .setPositiveButton("OK") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
+    /** Google UMP consent first; ads are initialised only when they may be requested. */
+    private fun gatherAdsConsent() {
+        val consent = UserMessagingPlatform.getConsentInformation(this)
+        val params = ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build()
+        consent.requestConsentInfoUpdate(
+            this,
+            params,
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                    if (consent.canRequestAds()) initAds()
+                }
+            },
+            { if (consent.canRequestAds()) initAds() }
+        )
+        // Consent given in a previous session: no need to wait for the update.
+        if (consent.canRequestAds()) initAds()
     }
 
+    private fun initAds() {
+        if (adsReady) return
+        MobileAds.initialize(this)
+        adsReady = true
+    }
+
+    companion object {
+        const val EXTRA_URL = "url"
+        const val EXTRA_ROUTE = "route"
+        private const val REMINDER_REQUEST_CODE = 8
+    }
+}
+
+/** Next Saturday at 8:00 strictly after [now] (a Saturday after 8:00 moves to the next week). */
+internal fun nextSaturdayAt8(now: Calendar): Long {
+    val alarm = (now.clone() as Calendar).apply {
+        set(Calendar.HOUR_OF_DAY, 8)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }
+    val days = (Calendar.SATURDAY - now.get(Calendar.DAY_OF_WEEK) + 7) % 7
+    alarm.add(Calendar.DAY_OF_YEAR, days)
+    if (!alarm.after(now)) alarm.add(Calendar.DAY_OF_YEAR, 7)
+    return alarm.timeInMillis
 }

@@ -102,10 +102,11 @@ fun ConfigurationContent(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                uiState.priceYesAliment?.let {
+                // First run: no price yet, the card registers it (Id = null, see ConfigurationViewModel.updatePrice).
+                (uiState.priceYesAliment ?: SettingEntity(null, "yes", 0, "active", "")).let {
                     ActivePriceCard(it, "Con Alim.", painterResource(id = R.drawable.ic_kilogramo), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
-                uiState.priceNoAliment?.let {
+                (uiState.priceNoAliment ?: SettingEntity(null, "no", 0, "active", "")).let {
                     ActivePriceCard(it, "Sin Alim.", painterResource(id = R.drawable.ic_bolsa_de_cafe), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
             }
@@ -156,6 +157,10 @@ fun ConfigurationContent(
                 }
             }
             
+            Spacer(Modifier.height(24.dp))
+
+            AppIconPicker(modifier = Modifier.padding(horizontal = 16.dp))
+
             Spacer(Modifier.height(32.dp))
         }
     }

@@ -1,0 +1,131 @@
+package com.rojasdev.apprecconproject.ui.configuration
+
+import android.content.ComponentName
+import android.content.Context
+import android.content.pm.PackageManager
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.theme.Ink
+import com.rojasdev.apprecconproject.ui.theme.RecconRed
+import com.rojasdev.apprecconproject.ui.theme.RecconYellow
+
+/** The three launcher icons; each one is an activity-alias in AndroidManifest.xml. */
+enum class AppIcon(val alias: String, val label: String, val background: Color, @DrawableRes val foreground: Int) {
+    YELLOW(".MainActivity", "Amarillo", RecconYellow, R.drawable.ic_reccon_foreground),
+    RED(".IconRed", "Rojo", RecconRed, R.drawable.ic_reccon_foreground_red),
+    INK(".IconInk", "Tinta", Ink, R.drawable.ic_reccon_foreground_ink);
+
+    private fun component(context: Context) = ComponentName(context.packageName, context.packageName + alias)
+
+    private fun isEnabled(context: Context): Boolean =
+        when (context.packageManager.getComponentEnabledSetting(component(context))) {
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> this == YELLOW // manifest default
+            else -> false
+        }
+
+    companion object {
+        fun current(context: Context): AppIcon = entries.firstOrNull { it.isEnabled(context) } ?: YELLOW
+
+        /** Enables [icon] first and then disables the others, so the app is never left without a launcher entry. */
+        fun select(context: Context, icon: AppIcon) {
+            val pm = context.packageManager
+            pm.setComponentEnabledSetting(icon.component(context), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
+            entries.filter { it != icon }.forEach {
+                pm.setComponentEnabledSetting(it.component(context), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
+            }
+        }
+    }
+}
+
+/** V10 · "Ícono de la app": three previews, the chosen one ringed in green. */
+@Composable
+fun AppIconPicker(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var selected by remember { mutableStateOf(AppIcon.current(context)) }
+
+    Column(
+        modifier
+            .fillMaxWidth()
+            .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(22.dp))
+            .padding(horizontal = 18.dp, vertical = 16.dp)
+    ) {
+        Text("Ícono de la app", style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp))
+        Text(
+            "El launcher puede tardar unos segundos en mostrar el cambio.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 2.dp, bottom = 10.dp)
+        )
+        Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppIcon.entries.forEach { icon ->
+                val isSelected = icon == selected
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(22.dp))
+                        .selectable(selected = isSelected, role = Role.RadioButton) {
+                            if (!isSelected) {
+                                AppIcon.select(context, icon)
+                                selected = icon
+                            }
+                        }
+                        .padding(bottom = 4.dp)
+                ) {
+                    Box(
+                        Modifier
+                            .border(3.dp, if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent, RoundedCornerShape(22.dp))
+                            .padding(6.dp)
+                    ) {
+                        AppIconPreview(icon)
+                    }
+                    Text(icon.label, style = MaterialTheme.typography.labelMedium)
+                }
+            }
+        }
+    }
+}
+
+/** The adaptive icon as a squircle: background colour + the 108 dp foreground cropped to its visible 72 dp. */
+@Composable
+private fun AppIconPreview(icon: AppIcon) {
+    Box(
+        modifier = Modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(26))
+            .background(icon.background),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(painterResource(icon.foreground), contentDescription = null, modifier = Modifier.requiredSize(84.dp))
+    }
+}

@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -66,6 +67,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.AD_UNIT_HOME
+import com.rojasdev.apprecconproject.ui.components.AdBanner
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Ink
 import com.rojasdev.apprecconproject.ui.theme.Paper
@@ -80,16 +83,24 @@ import com.rojasdev.apprecconproject.ui.theme.Sora
 @Composable
 fun MainScreen(
     onNavigate: (String) -> Unit,
+    adsReady: Boolean,
     viewModel: MainViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.refresh() }
-    MainContent(onNavigate = onNavigate, uiState = uiState)
+    MainContent(onNavigate = onNavigate, uiState = uiState, adsReady = adsReady)
 }
 
 @Composable
-fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState) {
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Boolean = false) {
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        bottomBar = {
+            if (adsReady) {
+                AdBanner(AD_UNIT_HOME, Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 10.dp))
+            }
+        }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

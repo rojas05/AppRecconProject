@@ -8,6 +8,7 @@ hilt = "2.60.1"
 firebaseCrashlyticsPlugin = "3.0.7"
 
 coreKtxVersion = "1.19.0"
+coreSplashscreenVersion = "1.2.0"
 appcompatVersion = "1.7.1"
 constraintlayoutVersion = "2.2.1"
 activityKtxVersion = "1.13.0"
@@ -37,6 +38,7 @@ espressoCoreVersion = "3.7.0"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtxVersion" }
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "coreSplashscreenVersion" }
 androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "appcompatVersion" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version.ref = "constraintlayoutVersion" }
 androidx-activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activityKtxVersion" }

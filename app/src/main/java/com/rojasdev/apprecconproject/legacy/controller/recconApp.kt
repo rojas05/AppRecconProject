@@ -6,7 +6,6 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import android.util.Log
-import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.tasks.OnCompleteListener
 import com.google.firebase.messaging.FirebaseMessaging
 import dagger.hilt.android.HiltAndroidApp
@@ -22,7 +21,7 @@ class recconApp : android.app.Application() {
 
     override fun onCreate() {
         super.onCreate()
-        MobileAds.initialize(this)
+        // MobileAds is initialised by AppActivity once the UMP consent allows ads.
 
         /*Token de FCM*/
         FirebaseMessaging.getInstance().token.addOnCompleteListener(OnCompleteListener { task ->

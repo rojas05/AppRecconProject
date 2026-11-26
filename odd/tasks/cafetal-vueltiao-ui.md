@@ -8,6 +8,9 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S3. Theme tokens from the board: red `#A60E18`, yellow `#FACC15`, primary buttons green `#065C19`, paper `#F7F3EC`, ink `#0F1C12`; Sora for titles and figures, Outfit for text; module colours: Recolección red (soft `#FBE9E7`), Jornales yellow (text `#735C00`, soft `#FFF4C7`), Informes green (soft `#E3F2E1`). Light and dark themes (V11/V12).
 - S4. App icon "moneda a sangre": square, yellow background, vector coin as adaptive foreground, monochrome layer (Android 13+), notification icon v2 (white coin with cut S and three leaves, no cherries). (Red/ink alternatives chosen in Configuración: later, see V10.)
 - S5. Screens V1–V18 keep the legacy flow (AGENTS.md "Innovar sin alienar", rules.md): implemented screen by screen in Compose.
+- S7. "Migra y pasa los permisos": move notification permission, the report reminder alarm and the AdMob consent (UMP) from the legacy/launcher activity into the Compose app, with the AdMob banner shown only after consent (plan §2 alarms, §3 UMP, §4 una sola Activity).
+- S8. "haz tambien el splas como se maqueto en el tablero": Splash v5 (`docs/producto/disenos/Splash.html`): system splash "Cereza roja" (light, `#A60E18`) and "Noche de finca" (dark, `#0F1C12`) with logo + "Reccon" in Fredoka; welcome screen "hojas sobre las curvas" with "RECOLECCIÓN Y CONTABILIDAD", button "Empezar" and "Para el caficultor colombiano · funciona sin internet".
+- S9. "deja los 3 iconos y que se puedan cambiar en ajustes": yellow (default), red and ink app icons, chosen in Configuración (V10 "Ícono de la app").
 - S6. Plan constraints: 100% Compose, minSdk 23, DB schema unchanged unless migrated, no new dependency without need.
 
 ## Tasks
@@ -15,11 +18,13 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T1 (S3, S6) Theme: colours, Sora/Outfit bundled fonts, shapes, dark scheme — inline — commit: 875eafd
 - [x] T2 (S4) App icon: adaptive layers, monochrome, notification v2 — inline — commit: 875eafd
 - [x] T3 (S2, S3, S5) V1 Inicio: header with logo, greeting, "Recolectado hoy" hero with 7-day bars, price card, module tiles — inline — commit: bd3ed45 (ad slot deferred, see L6)
-- [ ] T4 (S5) V2/V3/V11/V13–V15 Recolección screens — pending
+- [ ] T4 (S5) V2/V3/V4/V11/V13–V15 Recolección screens — delegated writer (Writer trigger a: parallel to T8–T10, disjoint surfaces) — pending
 - [ ] T5 (S5) V5/V6 Jornales — pending
 - [ ] T6 (S5) V7/V8/V9 Informes, calendar, comprobante — pending
 - [ ] T7 (S5) V10/V16–V18 Configuración and precios — pending
-- [ ] T8 (S4) Splash v5 with core-splashscreen (plan §4 "Una sola Activity") — pending
+- [ ] T8 (S7, S8) Single Activity, Splash v5 (core-splashscreen), permissions, alarm, UMP consent + AdMob banner on Inicio — inline — pending
+- [ ] T9 (S8) Welcome screen (first run) — inline — pending
+- [ ] T10 (S9) Three app icons + picker in Configuración — inline — pending
 
 ## Log
 
@@ -30,4 +35,5 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L5 (2026-11-26) T3 done (bd3ed45). Evidence: `./gradlew assembleDebug testDebugUnitTest` exit 0; HomeSummaryTest 5/5 (dates, Monday week, greeting, es-CO grouping, date label). Not verified on a device or emulator (no AVD on this machine): visual check of V1, icon on launcher, notification icon still pending.
 - L6 Deferred: AdMob banner slot on Inicio needs the UMP consent flow first (consent only lives in legacy ActivityMainModule, which Compose no longer reaches; plan §3/§4). Red/ink icon alternatives belong to V10. svg2vd.py sits in docs/producto/ which is untracked (user's folder), so it is not committed.
 - L7 RDD: assess over 26ea2ff..bd3ed45 (untracked excluded) → risk medium, review_due false (under_budget); boundary stays pending at 26ea2ff. Risk: none (UI and resources only; no stored data, contracts or concurrency touched).
-- Next: T4 Recolección screens (V2, V3, V13–V15, dark V11).
+- L8 (2026-11-26) User: "Migra y pasa los permisos, continua con el siguinete paso y haz tambien el splas como se maqueto en el tablero, y deja los 3 iconos y que se puedan cambiar en ajustes"
+- L9 (2026-11-26) T8–T10 written inline: AppActivity (renamed from MainActivity) is the single Compose activity with core-splashscreen 1.2.0 (Theme.Reccon.Starting, splash_mark light/night generated with the Fredoka wordmark; rendered check fits the 192 dp circle); splash held until the first-run check ends. Permissions: POST_NOTIFICATIONS with a Compose dialog on denial; Saturday 8:00 report reminder now inexact (setAndAllowWhileIdle, fixed request code, SCHEDULE_EXACT_ALARM removed; fixes duplicate alarms per start and the legacy Sunday→13 days jump); reminder opens the Compose reports calendar. UMP: requestConsentInfoUpdate + loadAndShowConsentFormIfRequired, MobileAds.initialize only when canRequestAds (moved out of recconApp); AdMob banner (legacy home unit) on Inicio after consent. Welcome "hojas sobre las curvas" on first run (no "yes" price, same check as legacy) → Empezar → Inicio + Configuración; Configuración can now register the first prices (it only edited existing ones). Icons: ".MainActivity" kept as the yellow activity-alias so existing home-screen shortcuts survive; ".IconRed"/".IconInk" aliases; picker in Configuración (AppIcon.kt). ReminderScheduleTest 4 cases.

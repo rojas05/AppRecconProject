@@ -15,7 +15,9 @@ class AlarmNotifications : android.content.BroadcastReceiver() {
     }
 
     private fun createSimpleNotification(context: Context) {
-        val intent = Intent(context, com.rojasdev.apprecconproject.legacy.ActivityInformes::class.java).apply {
+        // Opens the reports calendar of the Compose app (the legacy ActivityInformes is no longer used).
+        val intent = Intent(context, com.rojasdev.apprecconproject.AppActivity::class.java).apply {
+            putExtra(com.rojasdev.apprecconproject.AppActivity.EXTRA_ROUTE, com.rojasdev.apprecconproject.ui.Routes.REPORTS_CALENDAR)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         }
 

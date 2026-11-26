@@ -2,7 +2,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
@@ -22,11 +21,6 @@
 
 
 
-        <activity
-            android:name=".ui.ComposeMainActivity"
-            android:exported="false"
-            android:label="Recolectores Compose"
-            android:theme="@style/Theme.AppRecconProject" />
 
         <receiver android:name=".legacy.notification.AlarmNotifications"
             android:enabled="true" />
@@ -100,17 +94,49 @@
                 android:value="" />
         </activity>
         <activity
+            android:name=".AppActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Reccon.Starting" />
+
+        <!-- Launcher entries for the three app icons (Configuración > Ícono de la app). Exactly
+             one is enabled at a time; yellow is the default. ".MainActivity" keeps the component name of
+             the old launcher activity so home-screen shortcuts survive the update. See ui/configuration/AppIcon.kt. -->
+        <activity-alias
             android:name=".MainActivity"
+            android:enabled="true"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppRecconProject.splash"
-            tools:ignore="LockedOrientationActivity">
+            android:icon="@mipmap/ic_reccon"
+            android:roundIcon="@mipmap/ic_reccon_round"
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconRed"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon_red"
+            android:roundIcon="@mipmap/ic_reccon_red_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon_ink"
+            android:roundIcon="@mipmap/ic_reccon_ink_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"

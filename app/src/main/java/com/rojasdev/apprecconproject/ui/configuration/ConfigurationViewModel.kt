@@ -55,8 +55,8 @@ class ConfigurationViewModel @Inject constructor(
 
     fun updatePrice(currentSetting: SettingEntity, newCost: Int) {
         viewModelScope.launch {
-            // 1. Archive current
-            settingDao.updateConfig(currentSetting.Id, "archived")
+            // 1. Archive current (none on first run: the price is being registered)
+            currentSetting.Id?.let { settingDao.updateConfig(it, "archived") }
             
             // 2. Insert new active
             val newSetting = SettingEntity(
