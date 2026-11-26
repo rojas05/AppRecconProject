@@ -111,7 +111,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            HomeTopBar(onSettings = { onNavigate("configuracion") })
+            HomeTopBar(onHelp = { onNavigate("ayuda") }, onSettings = { onNavigate("configuracion") })
             Column {
                 Text(remember(uiState.dayMillis) { dateLabel(Calendar.getInstance().apply { timeInMillis = uiState.dayMillis }, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
@@ -145,7 +145,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
 }
 
 @Composable
-private fun HomeTopBar(onSettings: () -> Unit) {
+private fun HomeTopBar(onHelp: () -> Unit, onSettings: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().height(64.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -154,6 +154,9 @@ private fun HomeTopBar(onSettings: () -> Unit) {
         Image(painterResource(R.drawable.reccon_logo_mark), contentDescription = null, modifier = Modifier.size(32.dp, 35.dp))
         Text(stringResource(R.string.app_name), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 27.sp, color = MaterialTheme.colorScheme.secondary)
         Spacer(Modifier.weight(1f))
+        IconButton(onClick = onHelp) {
+            Icon(painterResource(R.drawable.ic_headset), contentDescription = stringResource(R.string.home_help_cd))
+        }
         IconButton(onClick = onSettings, modifier = Modifier.offset(x = 12.dp)) {
             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings_cd))
         }

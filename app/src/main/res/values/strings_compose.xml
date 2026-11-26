@@ -366,4 +366,36 @@
     <string name="receipt_error">No se pudo generar el comprobante</string>
     <string name="receipt_not_found">No hay pagos para esta semana</string>
     <string name="receipt_jornal_unit">%1$s jornales</string>
+    <!-- help and support (legacy texts, typos fixed) -->
+    <string name="home_help_cd">Ayuda</string>
+    <string name="help_title">Ayuda y soporte</string>
+    <string name="help_whatsapp_title">Escríbanos por WhatsApp</string>
+    <string name="help_whatsapp_body">¿Tiene una pregunta? ¡Estamos aquí para ayudarle! Escríbanos al WhatsApp de soporte 317 015 74 14.</string>
+    <string name="help_whatsapp_button">¡Conversemos en WhatsApp!</string>
+    <string name="help_whatsapp_message">¡Holaa amigos de RECCON!</string>
+    <string name="help_no_whatsapp_title">Lo sentimos, no tiene instalado WhatsApp</string>
+    <string name="help_no_whatsapp_body">Vaya a la Play Store y descargue WhatsApp. Escríbanos al WhatsApp de soporte 317 015 74 14.</string>
+    <string name="help_play_store">Play Store</string>
+    <string name="help_ready">Listo</string>
+    <string name="help_guide_title">¿Cómo se usa Reccon?</string>
+    <string name="help_guide_prices_title">Precios</string>
+    <string name="help_guide_prices_body">Para que Reccon funcione bien, registre los precios por kilogramo recolectado y de los jornales en Configuración.</string>
+    <string name="help_guide_recollection_title">Recolección</string>
+    <string name="help_guide_recollection_body">Añada el recolector (escriba su nombre y presione añadir), ingrese los kilos recolectados y seleccione la alimentación.</string>
+    <string name="help_guide_labor_title">Jornales</string>
+    <string name="help_guide_labor_body">Registre los jornales del día de cada trabajador; Reccon calcula el total a pagar con el precio vigente.</string>
+    <string name="help_guide_reports_title">Informes</string>
+    <string name="help_guide_reports_body">Elija la semana en el calendario y presione Generar informe para ver el total a pagar, compartirlo o guardarlo en PDF y Excel.</string>
+    <string name="help_faq_calendar_title">¿Por qué hay días vacíos en el calendario?</string>
+    <string name="help_faq_calendar_body">Un día sin punto de color no tiene recolecciones ni jornales registrados. Al registrarlos, el día se marca solo.</string>
+    <string name="help_faq_report_title">¿Por qué mi informe sale vacío?</string>
+    <string name="help_faq_report_body">El informe suma lo registrado en la semana elegida. Revise que esa semana tenga recolecciones o jornales.</string>
+    <string name="help_support_title">Apoye a Reccon</string>
+    <string name="help_support_body">Puede apoyar el proyecto viendo un breve anuncio. ¡Gracias por formar parte de la familia Reccon!</string>
+    <string name="help_support_button">Apoyar el proyecto</string>
+    <string name="help_support_unavailable">Disponible cuando acepte el uso de anuncios.</string>
+    <string name="help_support_error">No se pudo cargar el anuncio. Intente más tarde.</string>
+    <string name="help_facebook_button">Únase a nuestra comunidad en Facebook</string>
+    <string name="help_no_facebook">No tiene instalado un navegador o Facebook</string>
+    <string name="help_version">Reccon versión %1$s</string>
 </resources>
