@@ -5,11 +5,9 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rojasdev.apprecconproject.domain.model.dayLabel
 import com.rojasdev.apprecconproject.domain.model.kgByDay
 import com.rojasdev.apprecconproject.domain.model.lastDays
 import com.rojasdev.apprecconproject.domain.model.nowString
-import com.rojasdev.apprecconproject.domain.model.timeLabel
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
@@ -25,8 +23,8 @@ import javax.inject.Inject
 
 data class PendingItem(
     val id: Int,
-    val day: String,
-    val time: String,
+    /** Collection date "yyyy-MM-dd HH:mm:ss"; the screen formats it. */
+    val date: String,
     val kg: Double,
     val total: Double,
     val price: Double,
@@ -87,7 +85,7 @@ class CollectorDetailViewModel @Inject constructor(
                     total = pending.sumOf { c -> c.total },
                     items = pending.map { c ->
                         PendingItem(
-                            c.id, dayLabel(c.date, today), timeLabel(c.date),
+                            c.id, c.date,
                             c.kg, c.total, c.price, c.feeding == "yes"
                         )
                     },

@@ -59,7 +59,9 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.weekLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /** V2 / V4 / V11: collectors and paid collections, with the V3, V14, V15 sheets on top. */
@@ -224,7 +226,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
                 )
             } else {
                 Text(
-                    com.rojasdev.apprecconproject.domain.model.compactMoney(state.paidThisMonth),
+                    compactMoney(state.paidThisMonth),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
                     color = colors.onSoft
                 )
@@ -326,7 +328,7 @@ private fun PaidList(state: RecollectionUiState) {
     ) {
         state.paidWeeks.forEach { week ->
             item(key = "w${week.start}") {
-                Text(week.label, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             items(week.items, key = { "${week.start}-${it.collectorId}" }) { paid ->
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {

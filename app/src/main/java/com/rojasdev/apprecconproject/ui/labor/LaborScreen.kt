@@ -66,11 +66,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.LaborRow
-import com.rojasdev.apprecconproject.domain.model.dayLabel
 import com.rojasdev.apprecconproject.domain.model.groupByDay
 import com.rojasdev.apprecconproject.domain.model.laborAmount
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.weekLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -310,7 +311,7 @@ private fun PaidList(state: LaborUiState) {
     ) {
         state.paidWeeks.forEach { week ->
             item(key = "w${week.start}") {
-                Text(week.label, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
+                Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             items(week.items, key = { "${week.start}-${it.workerId}" }) { paid ->
                 Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {

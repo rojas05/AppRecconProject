@@ -53,7 +53,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.timeLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /** V13: collector detail with the 7-day chart and the pending collections ("Actualizar"). */
@@ -134,9 +136,10 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
     }
 
     editing?.let { item ->
+        val today = remember { java.util.Calendar.getInstance() }
         RegisterSheet(
             title = stringResource(R.string.collector_detail_update_title),
-            subtitle = stringResource(R.string.collector_detail_update_subtitle, state.name, item.day, item.time),
+            subtitle = stringResource(R.string.collector_detail_update_subtitle, state.name, dayLabel(item.date, today), timeLabel(item.date)),
             initialKg = formatNumber(item.kg).replace(".", ""),
             initialFeeding = item.withFeeding,
             priceWith = state.priceWith,
@@ -206,6 +209,8 @@ private fun KgChart(state: DetailUiState) {
 @Composable
 private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
     val colors = RecconTheme.colors.recollection
+    val day = dayLabel(item.date, remember { java.util.Calendar.getInstance() })
+    val time = timeLabel(item.date)
     Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Row(
             Modifier.padding(start = 14.dp, top = 12.dp, end = 8.dp, bottom = 12.dp),
@@ -213,8 +218,8 @@ private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Column(Modifier.width(62.dp)) {
-                Text(item.day, style = MaterialTheme.typography.titleSmall)
-                Text(item.time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(day, style = MaterialTheme.typography.titleSmall)
+                Text(time, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(stringResource(R.string.collector_detail_item_summary, formatNumber(item.kg), money(item.total)), style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp))
@@ -231,7 +236,7 @@ private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
                 }
             }
             IconButton(onClick = onUpdate, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.collector_detail_update_cd, item.day, item.time))
+                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.collector_detail_update_cd, day, time))
             }
         }
     }

@@ -40,14 +40,14 @@ fun payRows(pending: List<LaborRow>): List<LaborPayRow> =
 
 data class LaborPaidItem(val workerId: Int, val name: String, val days: Int, val total: Double)
 
-data class LaborPaidWeek(val start: String, val label: String, val items: List<LaborPaidItem>)
+data class LaborPaidWeek(val start: String, val end: String, val items: List<LaborPaidItem>)
 
 /** Paid jornales grouped by Monday-first week (newest first), then summed per worker. */
 fun laborPaidWeeks(rows: List<LaborRow>): List<LaborPaidWeek> =
     rows.groupBy { weekStart(it.date) }.toSortedMap(reverseOrder()).map { (start, inWeek) ->
         LaborPaidWeek(
             start,
-            weekLabel(start),
+            weekEnd(start),
             inWeek.groupBy { it.workerId }.map { (id, own) ->
                 val t = laborTotals(own)
                 LaborPaidItem(id, own.first().workerName, t.days, t.amount)

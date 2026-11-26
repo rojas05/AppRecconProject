@@ -1,12 +1,8 @@
 package com.rojasdev.apprecconproject.domain.model
 
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
-
-private val spanish: Locale = Locale.forLanguageTag("es-CO")
 
 /** Kilos of one collector over a set of collections. */
 data class CollectorKg(val collectorId: Int, val kg: Double)
@@ -16,7 +12,7 @@ data class PaidRow(val collectorId: Int, val name: String, val date: String, val
 
 data class PaidItem(val collectorId: Int, val name: String, val kg: Double, val total: Double)
 
-data class PaidWeek(val start: String, val label: String, val items: List<PaidItem>)
+data class PaidWeek(val start: String, val end: String, val items: List<PaidItem>)
 
 /** Kilos typed on the keypad: accepts "28,5" or "28.5"; zero or garbage is rejected. */
 fun parseKg(input: String): Double? = input.replace(',', '.').toDoubleOrNull()?.takeIf { it > 0 }
@@ -42,11 +38,6 @@ fun canDeleteCollector(collectorId: Int, pendingCollectorIds: Collection<Long>):
 fun kgByDay(collections: List<Pair<String, Double>>, days: List<String>): List<Double> =
     days.map { day -> collections.filter { it.first.startsWith(day) }.sumOf { it.second } }
 
-/** "$ 873.600" under a million, "$ 1,55 M" above. */
-fun compactMoney(value: Double): String =
-    if (value >= 1_000_000) "$ ${DecimalFormat("0.##", DecimalFormatSymbols(spanish)).format(value / 1_000_000)} M"
-    else "$ ${DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(value)}"
-
 private fun iso(pattern: String) = SimpleDateFormat(pattern, Locale.US)
 
 /** Monday of the week containing [date] ("yyyy-MM-dd..."), as "yyyy-MM-dd". */
@@ -56,15 +47,11 @@ fun weekStart(date: String): String {
     return iso("yyyy-MM-dd").format(cal.time)
 }
 
-/** "Semana del 18 al 24 de noviembre" (or across months: "del 28 de noviembre al 4 de diciembre"). */
-fun weekLabel(start: String): String {
-    val from = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(start)!! }
-    val to = (from.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, 6) }
-    val day = SimpleDateFormat("d", spanish)
-    val dayMonth = SimpleDateFormat("d 'de' MMMM", spanish)
-    return if (from.get(Calendar.MONTH) == to.get(Calendar.MONTH))
-        "Semana del ${day.format(from.time)} al ${dayMonth.format(to.time)}"
-    else "Semana del ${dayMonth.format(from.time)} al ${dayMonth.format(to.time)}"
+/** Sunday closing the week that starts on [start] ("yyyy-MM-dd"), as "yyyy-MM-dd". */
+fun weekEnd(start: String): String {
+    val cal = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(start)!! }
+    cal.add(Calendar.DAY_OF_YEAR, 6)
+    return iso("yyyy-MM-dd").format(cal.time)
 }
 
 /** Paid collections grouped by Monday-first week (newest first), then summed per collector. */
@@ -74,25 +61,28 @@ fun groupPaidByWeek(rows: List<PaidRow>): List<PaidWeek> =
         .map { (start, inWeek) ->
             PaidWeek(
                 start,
-                weekLabel(start),
+                weekEnd(start),
                 inWeek.groupBy { it.collectorId }.map { (id, own) ->
                     PaidItem(id, own.first().name, own.sumOf { it.kg }, own.sumOf { it.total })
                 }.sortedByDescending { it.total }
             )
         }
 
-/** "Hoy" / "Ayer" / weekday name for a collection date, as in V13. */
-fun dayLabel(date: String, today: Calendar): String {
+/** How a collection date relates to today; the UI turns it into text. */
+sealed interface DayKind {
+    data object Today : DayKind
+    data object Yesterday : DayKind
+    data class Weekday(val date: String) : DayKind
+}
+
+/** Today / yesterday / any other day ("yyyy-MM-dd..."), as in V13. */
+fun dayKind(date: String, today: Calendar): DayKind {
     val day = Calendar.getInstance().apply { time = iso("yyyy-MM-dd").parse(date.take(10))!! }
     val diff = ((today.timeInMillis - day.timeInMillis) / 86_400_000L).toInt()
     val sameDay = iso("yyyy-MM-dd").format(today.time) == date.take(10)
     return when {
-        sameDay -> "Hoy"
-        diff in 0..1 -> "Ayer"
-        else -> SimpleDateFormat("EEEE", spanish).format(day.time).replaceFirstChar { it.titlecase(spanish) }
+        sameDay -> DayKind.Today
+        diff in 0..1 -> DayKind.Yesterday
+        else -> DayKind.Weekday(date.take(10))
     }
 }
-
-/** "4:15 p. m." for a collection date "yyyy-MM-dd HH:mm:ss". */
-fun timeLabel(date: String): String =
-    SimpleDateFormat("h:mm a", spanish).format(iso("yyyy-MM-dd HH:mm:ss").parse(date)!!)

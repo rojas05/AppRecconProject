@@ -5,6 +5,10 @@
     <string name="common_greeting_morning">Buenos días</string>
     <string name="common_greeting_afternoon">Buenas tardes</string>
     <string name="common_greeting_night">Buenas noches</string>
+    <string name="common_today">Hoy</string>
+    <string name="common_yesterday">Ayer</string>
+    <string name="common_week_range">Semana del %1$s al %2$s</string>
+    <string name="common_day_month_pattern" translatable="false">d \'de\' MMMM</string>
     <string name="common_date_pattern" translatable="false">EEEE d \'de\' MMMM</string>
     <string name="common_kg_value">%1$s kg</string>
     <string name="common_kg_suffix">" kg"</string>

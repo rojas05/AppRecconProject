@@ -4,12 +4,12 @@ import com.rojasdev.apprecconproject.domain.model.PaidRow
 import com.rojasdev.apprecconproject.domain.model.applyKey
 import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
 import com.rojasdev.apprecconproject.domain.model.collectionTotal
-import com.rojasdev.apprecconproject.domain.model.compactMoney
-import com.rojasdev.apprecconproject.domain.model.dayLabel
+import com.rojasdev.apprecconproject.domain.model.DayKind
+import com.rojasdev.apprecconproject.domain.model.dayKind
 import com.rojasdev.apprecconproject.domain.model.groupPaidByWeek
 import com.rojasdev.apprecconproject.domain.model.kgByDay
 import com.rojasdev.apprecconproject.domain.model.parseKg
-import com.rojasdev.apprecconproject.domain.model.weekLabel
+import com.rojasdev.apprecconproject.domain.model.weekEnd
 import com.rojasdev.apprecconproject.domain.model.weekStart
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,11 +59,11 @@ class RecollectionRulesTest {
     }
 
     @Test
-    fun weekStartsOnMondayAndLabelsWeek() {
+    fun weekStartsOnMondayAndEndsOnSunday() {
         assertEquals("2026-11-23", weekStart("2026-11-29 18:00:00")) // Sunday
         assertEquals("2026-11-23", weekStart("2026-11-23 06:00:00")) // Monday
-        assertEquals("Semana del 23 al 29 de noviembre", weekLabel("2026-11-23"))
-        assertEquals("Semana del 28 de septiembre al 4 de octubre", weekLabel("2026-09-28"))
+        assertEquals("2026-11-29", weekEnd("2026-11-23"))
+        assertEquals("2026-10-04", weekEnd("2026-09-28"))
     }
 
     @Test
@@ -81,16 +81,10 @@ class RecollectionRulesTest {
     }
 
     @Test
-    fun compactMoneyUsesMillionsOnlyAboveAMillion() {
-        assertEquals("$ 873.600", compactMoney(873_600.0))
-        assertEquals("$ 1,55 M", compactMoney(1_550_000.0))
-    }
-
-    @Test
-    fun dayLabelSaysHoyAyerOrWeekday() {
+    fun dayKindIsTodayYesterdayOrWeekday() {
         val today = Calendar.getInstance().apply { clear(); set(2026, Calendar.NOVEMBER, 26, 12, 0) }
-        assertEquals("Hoy", dayLabel("2026-11-26 10:42:00", today))
-        assertEquals("Ayer", dayLabel("2026-11-25 10:42:00", today))
-        assertEquals("Lunes", dayLabel("2026-11-23 15:50:00", today))
+        assertEquals(DayKind.Today, dayKind("2026-11-26 10:42:00", today))
+        assertEquals(DayKind.Yesterday, dayKind("2026-11-25 10:42:00", today))
+        assertEquals(DayKind.Weekday("2026-11-23"), dayKind("2026-11-23 15:50:00", today))
     }
 }

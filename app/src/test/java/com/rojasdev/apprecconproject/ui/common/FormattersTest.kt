@@ -29,4 +29,22 @@ class FormattersTest {
     fun dateLabelIsSpanishAndCapitalized() {
         assertEquals("Martes 24 de noviembre", dateLabel(day(2026, 11, 24), "EEEE d 'de' MMMM"))
     }
+
+    @Test
+    fun compactMoneyUsesMillionsOnlyAboveAMillion() {
+        assertEquals("$ 873.600", compactMoney(873_600.0))
+        assertEquals("$ 1,55 M", compactMoney(1_550_000.0))
+    }
+
+    @Test
+    fun weekdayNameIsSpanishAndCapitalized() {
+        assertEquals("Lunes", weekdayName("2026-11-23"))
+    }
+
+    @Test
+    fun weekRangeSkipsTheMonthWhenItDoesNotChange() {
+        val pattern = "d 'de' MMMM"
+        assertEquals("23" to "29 de noviembre", weekRange("2026-11-23", "2026-11-29", pattern))
+        assertEquals("28 de septiembre" to "4 de octubre", weekRange("2026-09-28", "2026-10-04", pattern))
+    }
 }
