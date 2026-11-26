@@ -18,13 +18,13 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T1 (S3, S6) Theme: colours, Sora/Outfit bundled fonts, shapes, dark scheme — inline — commit: 875eafd
 - [x] T2 (S4) App icon: adaptive layers, monochrome, notification v2 — inline — commit: 875eafd
 - [x] T3 (S2, S3, S5) V1 Inicio: header with logo, greeting, "Recolectado hoy" hero with 7-day bars, price card, module tiles — inline — commit: bd3ed45 (ad slot deferred, see L6)
-- [ ] T4 (S5) V2/V3/V4/V11/V13–V15 Recolección screens — delegated writer (Writer trigger a: parallel to T8–T10, disjoint surfaces) — pending
+- [x] T4 (S5) V2/V3/V4/V11/V13–V15 Recolección screens — delegated writer (Writer trigger a: parallel to T8–T10, disjoint surfaces) — commit: 662d8ab
 - [ ] T5 (S5) V5/V6 Jornales — pending
 - [ ] T6 (S5) V7/V8/V9 Informes, calendar, comprobante — pending
 - [ ] T7 (S5) V10/V16–V18 Configuración and precios — pending
-- [ ] T8 (S7, S8) Single Activity, Splash v5 (core-splashscreen), permissions, alarm, UMP consent + AdMob banner on Inicio — inline — pending
-- [ ] T9 (S8) Welcome screen (first run) — inline — pending
-- [ ] T10 (S9) Three app icons + picker in Configuración — inline — pending
+- [x] T8 (S7, S8) Single Activity, Splash v5 (core-splashscreen), permissions, alarm, UMP consent + AdMob banner on Inicio — inline — commit: 7282b94
+- [x] T9 (S8) Welcome screen (first run) — inline — commit: 7282b94
+- [x] T10 (S9) Three app icons + picker in Configuración — inline — commit: 7282b94
 
 ## Log
 
@@ -37,3 +37,6 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L7 RDD: assess over 26ea2ff..bd3ed45 (untracked excluded) → risk medium, review_due false (under_budget); boundary stays pending at 26ea2ff. Risk: none (UI and resources only; no stored data, contracts or concurrency touched).
 - L8 (2026-11-26) User: "Migra y pasa los permisos, continua con el siguinete paso y haz tambien el splas como se maqueto en el tablero, y deja los 3 iconos y que se puedan cambiar en ajustes"
 - L9 (2026-11-26) T8–T10 written inline: AppActivity (renamed from MainActivity) is the single Compose activity with core-splashscreen 1.2.0 (Theme.Reccon.Starting, splash_mark light/night generated with the Fredoka wordmark; rendered check fits the 192 dp circle); splash held until the first-run check ends. Permissions: POST_NOTIFICATIONS with a Compose dialog on denial; Saturday 8:00 report reminder now inexact (setAndAllowWhileIdle, fixed request code, SCHEDULE_EXACT_ALARM removed; fixes duplicate alarms per start and the legacy Sunday→13 days jump); reminder opens the Compose reports calendar. UMP: requestConsentInfoUpdate + loadAndShowConsentFormIfRequired, MobileAds.initialize only when canRequestAds (moved out of recconApp); AdMob banner (legacy home unit) on Inicio after consent. Welcome "hojas sobre las curvas" on first run (no "yes" price, same check as legacy) → Empezar → Inicio + Configuración; Configuración can now register the first prices (it only edited existing ones). Icons: ".MainActivity" kept as the yellow activity-alias so existing home-screen shortcuts survive; ".IconRed"/".IconInk" aliases; picker in Configuración (AppIcon.kt). ReminderScheduleTest 4 cases.
+- L10 (2026-11-26) T4 by writer: V2+V4 one screen with bottom tabs, V3/V14/pay/update as bottom sheets, V13 detail route `recoleccion/recolector/{id}`, V15 dialog; legacy pay (collector + collections archived), all-paid prompt, delete only without pending, register needs feeding and an active price. Deviations: "Pagar" opens a list of collectors to pay one by one; V4 grouped by collection week (no payment date stored); "Ver comprobante" waits for V9; legacy SharedPreferences flag register/collection not written. RecollectionRulesTest 9/9. Parent check: DAO diff adds queries only.
+- L11 Evidence (parent): `./gradlew assembleDebug testDebugUnitTest` exit 0; suites ExampleUnitTest 1, ReminderScheduleTest 4, HomeSummaryTest 5, RecollectionRulesTest 9, all passing. Commits 662d8ab (T4) and 7282b94 (T8–T10; build.gradle/libs.versions.toml carry only the splashscreen lines, the user's uncommitted edits stay unstaged). Not run on a device.
+- L12 RDD: assess 26ea2ff..HEAD (untracked excluded, escalated item 3: launcher activity-aliases) → high, review_due; START returned the consent envelope (lineage review-dd6d14b81b5387b3); waiting for the user's choice. Risk: item 3 (launcher component moved to aliases; .MainActivity name kept).
