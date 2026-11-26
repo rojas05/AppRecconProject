@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,10 +28,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -128,7 +125,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                     title = stringResource(R.string.home_labor_title),
                     figure = "${uiState.laborToday}",
                     caption = stringResource(R.string.home_labor_caption, formatNumber(uiState.laborTodayMoney)),
-                    icon = Icons.Outlined.Schedule,
+                    icon = R.drawable.ic_clock,
                     colors = RecconTheme.colors.labor,
                     onClick = { onNavigate("labor") },
                     modifier = Modifier.weight(1f)
@@ -137,7 +134,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                     title = stringResource(R.string.home_reports_title),
                     figure = stringResource(R.string.common_kg_value, formatNumber(uiState.kgThisWeek)),
                     caption = stringResource(R.string.home_reports_caption),
-                    icon = Icons.Outlined.CalendarMonth,
+                    icon = R.drawable.ic_calendar,
                     colors = RecconTheme.colors.accounting,
                     onClick = { onNavigate("analytics") },
                     modifier = Modifier.weight(1f)
@@ -267,6 +264,8 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
             .padding(horizontal = 18.dp, vertical = 16.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(bottom = 10.dp)) {
+            Icon(painterResource(R.drawable.ic_tag_price), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.home_price_per_kilo), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -277,7 +276,7 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
                     .heightIn(min = 48.dp)
                     .padding(horizontal = 4.dp)
             ) {
-                Icon(Icons.Outlined.Edit, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.ic_pencil), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                 Text(stringResource(R.string.home_update), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
             }
         }
@@ -307,26 +306,13 @@ private fun PricePerKilo(label: String, price: Int, modifier: Modifier) {
     }
 }
 
-/** Coffee cherry: the Recolección module icon of the board. */
-private val CoffeeCherry: ImageVector = ImageVector.Builder("CoffeeCherry", 24.dp, 24.dp, 24f, 24f).apply {
-    listOf("M6 15a6 6 0 1 0 12 0a6 6 0 1 0 -12 0", "M12 9c0-3 2-5 5-6").forEach {
-        addPath(
-            PathParser().parsePathString(it).toNodes(),
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = 2f,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round
-        )
-    }
-}.build()
-
 @Composable
-private fun ModuleIcon(icon: ImageVector, colors: RecconModuleColors, box: Dp, iconSize: Dp) {
+private fun ModuleIcon(@DrawableRes icon: Int, colors: RecconModuleColors, box: Dp, iconSize: Dp) {
     Box(
         modifier = Modifier.size(box).background(colors.accent, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(icon, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(iconSize))
+        Icon(painterResource(icon), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(iconSize))
     }
 }
 
@@ -348,7 +334,7 @@ private fun RecollectionTile(uiState: MainUiState, onClick: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     ModuleCard(colors, onClick, Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            ModuleIcon(CoffeeCherry, colors, box = 52.dp, iconSize = 26.dp)
+            ModuleIcon(R.drawable.ic_coffee_cherry, colors, box = 52.dp, iconSize = 26.dp)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.home_recollection_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
                 Text(
@@ -359,7 +345,7 @@ private fun RecollectionTile(uiState: MainUiState, onClick: () -> Unit) {
             }
             CollectorAvatars(uiState.collectorInitials, uiState.activeCollectors, colors)
             Icon(
-                Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                painterResource(R.drawable.ic_chevron_forward),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp)
@@ -405,7 +391,7 @@ private fun SmallModuleTile(
     title: String,
     figure: String,
     caption: String,
-    icon: ImageVector,
+    @DrawableRes icon: Int,
     colors: RecconModuleColors,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
@@ -415,7 +401,7 @@ private fun SmallModuleTile(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 ModuleIcon(icon, colors, box = 44.dp, iconSize = 22.dp)
                 Icon(
-                    Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                    painterResource(R.drawable.ic_chevron_forward),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)

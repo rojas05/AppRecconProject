@@ -20,12 +20,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -64,6 +59,8 @@ import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 /** V2 / V4 / V11: collectors and paid collections, with the V3, V14, V15 sheets on top. */
 @Composable
@@ -96,7 +93,7 @@ fun RecollectionScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf(R.string.recollection_tab_collectors to Icons.Outlined.Groups, R.string.recollection_tab_paid to Icons.Outlined.Receipt)
+                listOf(R.string.recollection_tab_collectors to rememberVectorPainter(Icons.Outlined.Groups), R.string.recollection_tab_paid to painterResource(R.drawable.ic_receipt))
                     .forEachIndexed { index, (label, icon) ->
                         NavigationBarItem(
                             selected = tab == index,
@@ -118,7 +115,7 @@ fun RecollectionScreen(
                     onClick = { showNew = true },
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    icon = { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) },
                     text = { Text(stringResource(R.string.recollection_fab_collector), fontWeight = FontWeight.Bold) }
                 )
             }
@@ -195,7 +192,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
     ModuleHeader {
         Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp).size(48.dp)) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.recollection_back_home_cd))
+                Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.recollection_back_home_cd))
             }
             Text(stringResource(R.string.recollection_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
             Spacer(Modifier.weight(1f))
@@ -207,7 +204,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
                     contentPadding = PaddingValues(horizontal = 14.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
-                    Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.recollection_pay), fontWeight = FontWeight.Bold)
                 }
@@ -215,6 +212,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
         }
         Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tab == 0) {
+                Icon(painterResource(R.drawable.ic_coffee_bag), contentDescription = null, tint = colors.onSoft, modifier = Modifier.size(28.dp).padding(bottom = 4.dp))
                 Text(
                     stringResource(R.string.common_kg_value, formatNumber(state.kgToday)),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
@@ -304,7 +302,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                     contentPadding = PaddingValues(0.dp),
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.recollection_delete_cd, row.name))
+                    Icon(painterResource(R.drawable.ic_trash), contentDescription = stringResource(R.string.recollection_delete_cd, row.name))
                 }
             }
             Button(
@@ -314,7 +312,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(48.dp)
             ) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.recollection_register_cd, row.name))
+                Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.recollection_register_cd, row.name))
             }
         }
     }
@@ -354,7 +352,7 @@ private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) ->
                         Box(
                             Modifier.size(46.dp).background(colors.soft, RoundedCornerShape(16.dp)),
                             contentAlignment = Alignment.Center
-                        ) { Icon(Icons.Default.Payments, contentDescription = null, tint = colors.onSoft) }
+                        ) { Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, tint = colors.onSoft) }
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(

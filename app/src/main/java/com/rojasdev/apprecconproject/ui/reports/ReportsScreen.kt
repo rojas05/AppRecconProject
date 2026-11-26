@@ -21,8 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PictureAsPdf
-import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.TableChart
 import androidx.compose.material3.Button
@@ -79,6 +77,8 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 private val spanish: Locale = Locale.forLanguageTag("es-CO")
 
@@ -143,7 +143,7 @@ fun ReportsScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = RecconGreen, contentColor = Color.White),
                         modifier = Modifier.weight(1f).height(48.dp)
                     ) {
-                        Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.ic_pdf_file), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.reports_generate_pdf), fontWeight = FontWeight.Bold)
                     }
@@ -159,11 +159,14 @@ fun ReportsScreen(
                 }
             }
             item {
-                Text(
-                    stringResource(R.string.reports_generated),
-                    fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(painterResource(R.drawable.ic_list), contentDescription = null, tint = MaterialTheme.colorScheme.onBackground, modifier = Modifier.size(20.dp))
+                    Text(
+                        stringResource(R.string.reports_generated),
+                        fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp,
+                        color = MaterialTheme.colorScheme.onBackground
+                    )
+                }
             }
             if (state.generated.isEmpty()) {
                 item {
@@ -240,10 +243,13 @@ private fun PreviewCard(state: ReportsUiState) {
                 Text(periodText(report.period), fontFamily = Outfit, fontSize = 13.sp, color = Paper.copy(alpha = 0.8f))
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                stringResource(R.string.reports_kg_unit, formatNumber(state.totals.kg)),
-                fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = RecconYellow
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(R.drawable.ic_coffee_bag), contentDescription = null, tint = RecconYellow, modifier = Modifier.size(28.dp))
+                Text(
+                    stringResource(R.string.reports_kg_unit, formatNumber(state.totals.kg)),
+                    fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 30.sp, color = RecconYellow
+                )
+            }
             Text(
                 stringResource(
                     when (state.kind) {
@@ -303,7 +309,7 @@ private fun GeneratedRow(file: StoredReport, softColor: Color, onShare: () -> Un
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(softColor), contentAlignment = Alignment.Center) {
                 Icon(
-                    if (file.name.endsWith(".xlsx")) Icons.Outlined.TableChart else Icons.Outlined.PictureAsPdf,
+                    if (file.name.endsWith(".xlsx")) rememberVectorPainter(Icons.Outlined.TableChart) else painterResource(R.drawable.ic_pdf_file),
                     contentDescription = null, tint = RecconGreen
                 )
             }
@@ -312,7 +318,7 @@ private fun GeneratedRow(file: StoredReport, softColor: Color, onShare: () -> Un
                 Text(meta, fontFamily = Outfit, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             IconButton(onClick = onSave) {
-                Icon(Icons.Outlined.SaveAlt, contentDescription = stringResource(R.string.reports_save_cd), tint = RecconGreen)
+                Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.reports_save_cd), tint = RecconGreen)
             }
             IconButton(onClick = onShare) {
                 Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.reports_share_cd), tint = RecconGreen)

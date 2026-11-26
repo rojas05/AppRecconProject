@@ -20,8 +20,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.background
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.PersonAdd
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -48,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import androidx.compose.ui.res.painterResource
 
 /**
  * V14: add several collectors in a row. Each save shows "Trabajador X guardado" (legacy snackbar text)
@@ -82,13 +81,13 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 Box(
                     Modifier.size(40.dp).background(colors.accent, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Default.PersonAdd, contentDescription = null, tint = colors.onAccent) }
+                ) { Icon(painterResource(R.drawable.ic_collector), contentDescription = null, tint = colors.onAccent) }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.new_collector_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
                     Text(stringResource(R.string.new_collector_hint), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = stringResource(R.string.common_close))
+                    Icon(painterResource(R.drawable.ic_cross), contentDescription = stringResource(R.string.common_close))
                 }
             }
             added.lastOrNull()?.let { last ->

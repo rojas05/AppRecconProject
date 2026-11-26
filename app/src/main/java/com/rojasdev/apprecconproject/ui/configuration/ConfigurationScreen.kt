@@ -11,6 +11,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -88,7 +93,7 @@ fun ConfigurationScreen(
         ) {
             SettingsHeader(stringResource(R.string.settings_title), onBack)
 
-            SettingsCard(stringResource(R.string.settings_price_per_kilo), action = stringResource(R.string.settings_see_prices), onAction = onOpenPrices) {
+            SettingsCard(stringResource(R.string.settings_price_per_kilo), action = stringResource(R.string.settings_see_prices), onAction = onOpenPrices, icon = R.drawable.ic_tag_price) {
                 // First run: no price yet, the row registers it (id = null, see SettingsRepository.updatePrice).
                 (prices.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { yes ->
                     PriceRow(stringResource(R.string.common_with_feeding), kiloValue(yes), icon = R.drawable.ic_meal) { edit = PriceEdit.Update(yes) }
@@ -113,6 +118,8 @@ fun ConfigurationScreen(
 
             SettingsCard(stringResource(R.string.settings_data)) {
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Icon(painterResource(R.drawable.ic_backup), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(R.string.settings_backup), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
                         Text(lastBackupLabel(state.lastBackupDate), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -17,9 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -49,6 +46,7 @@ import com.rojasdev.apprecconproject.domain.model.WORK_PRICE_LIMIT
 import com.rojasdev.apprecconproject.domain.model.kind
 import com.rojasdev.apprecconproject.ui.common.shortDay
 import com.rojasdev.apprecconproject.ui.theme.Sora
+import androidx.compose.ui.res.painterResource
 
 private const val PREVIOUS_IN_STRIP = 6
 
@@ -86,7 +84,7 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
                 state.workPrices.forEach { work -> PriceRow(work.name, money(work.cost), caption = stringResource(R.string.prices_since, shortDay(work.date))) { edit = PriceEdit.Update(work) } }
                 if (state.canAddWorkPrice) {
                     OutlinedButton(onClick = { edit = PriceEdit.NewWork }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp)) {
-                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.prices_add_activity, state.remainingWorkPrices, WORK_PRICE_LIMIT))
                     }
@@ -95,7 +93,7 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
                 }
             }
 
-            SettingsCard(stringResource(R.string.prices_previous), action = stringResource(R.string.prices_see_all), onAction = onOpenHistory) {
+            SettingsCard(stringResource(R.string.prices_previous), action = stringResource(R.string.prices_see_all), onAction = onOpenHistory, icon = R.drawable.ic_history) {
                 if (state.previous.isEmpty()) {
                     Text(stringResource(R.string.prices_previous_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 } else {
@@ -130,7 +128,7 @@ private fun KiloPrice(price: PriceSetting, onUpdate: () -> Unit) {
             }
         }
         OutlinedButton(onClick = onUpdate, modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+            Icon(painterResource(R.drawable.ic_pencil), contentDescription = null, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
             Text(stringResource(R.string.home_update))
         }

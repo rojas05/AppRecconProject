@@ -23,9 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -85,7 +83,7 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
             ModuleHeader {
                 Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.collector_detail_back_cd))
+                        Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.collector_detail_back_cd))
                     }
                     InitialAvatar(state.name, size = 40.dp, filled = true)
                     Text(state.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -246,7 +244,7 @@ private fun PendingRow(item: PendingItem, onUpdate: () -> Unit) {
                 }
             }
             IconButton(onClick = onUpdate, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.collector_detail_update_cd, day, time))
+                Icon(painterResource(R.drawable.ic_pencil), contentDescription = stringResource(R.string.collector_detail_update_cd, day, time))
             }
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -62,6 +63,7 @@ fun EmptyState(
     title: String,
     modifier: Modifier = Modifier,
     message: String? = null,
+    @DrawableRes badge: Int? = null,
     action: (@Composable () -> Unit)? = null
 ) {
     Column(
@@ -70,6 +72,7 @@ fun EmptyState(
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Image(painterResource(illustration), contentDescription = null, modifier = Modifier.size(width = 180.dp, height = 162.dp))
+        if (badge != null) Icon(painterResource(badge), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
         StateText(title, MaterialTheme.colorScheme.onBackground, bold = true)
         if (message != null) StateText(message, MaterialTheme.colorScheme.onSurfaceVariant, bold = false)
         if (action != null) action()
@@ -83,6 +86,7 @@ fun ErrorState(message: String, modifier: Modifier = Modifier, onRetry: (() -> U
         illustration = R.drawable.ill_robot,
         title = message,
         modifier = modifier,
+        badge = R.drawable.ic_alert,
         action = onRetry?.let { retry ->
             { OutlinedButton(onClick = retry) { Text(stringResource(R.string.state_retry)) } }
         }

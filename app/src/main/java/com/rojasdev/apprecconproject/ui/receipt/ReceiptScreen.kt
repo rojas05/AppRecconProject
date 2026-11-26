@@ -19,7 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -67,6 +66,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.Sora
 import java.io.File
+import androidx.compose.ui.res.painterResource
 
 /** V9 Comprobante de pago: the signed receipt of one weekly payment, to share or save as PDF. */
 @Composable
@@ -125,7 +125,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                     onClick = { savePdf.launch(receiptFileName(receipt)) },
                     modifier = Modifier.weight(1f).height(48.dp)
                 ) {
-                    Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.ic_pdf_file), contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(R.string.receipt_pdf), fontWeight = FontWeight.Bold)
                 }

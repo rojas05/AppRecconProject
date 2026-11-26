@@ -21,12 +21,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Payments
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.outlined.Receipt
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -115,7 +109,7 @@ fun LaborScreen(
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf(R.string.labor_tab_labor to Icons.Default.Schedule, R.string.labor_tab_paid to Icons.Outlined.Receipt)
+                listOf(R.string.labor_tab_labor to painterResource(R.drawable.ic_clock), R.string.labor_tab_paid to painterResource(R.drawable.ic_receipt))
                     .forEachIndexed { index, (label, icon) ->
                         NavigationBarItem(
                             selected = tab == index,
@@ -137,7 +131,7 @@ fun LaborScreen(
                     onClick = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true },
                     containerColor = colors.accent,
                     contentColor = colors.onAccent,
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
+                    icon = { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) },
                     text = { Text(stringResource(R.string.labor_fab), fontWeight = FontWeight.Bold) }
                 )
             }
@@ -207,10 +201,10 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
         ) {
             Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.labor_back_home_cd))
+                    Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.labor_back_home_cd))
                 }
                 Box(Modifier.size(36.dp).background(colors.accent, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
+                    Icon(painterResource(R.drawable.ic_clock), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(10.dp))
                 Text(stringResource(R.string.labor_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
@@ -223,7 +217,7 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
                         contentPadding = PaddingValues(horizontal = 14.dp),
                         modifier = Modifier.height(48.dp)
                     ) {
-                        Icon(Icons.Default.Payments, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
                         Text(stringResource(R.string.labor_pay), fontWeight = FontWeight.Bold)
                     }
@@ -252,7 +246,7 @@ private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay
 private fun JornalIcon() {
     val colors = RecconTheme.colors.labor
     Box(Modifier.size(46.dp).background(colors.soft, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-        Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.onSoft)
+        Icon(painterResource(R.drawable.ic_clock), contentDescription = null, tint = colors.onSoft)
     }
 }
 

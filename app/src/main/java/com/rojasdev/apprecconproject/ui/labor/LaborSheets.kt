@@ -24,12 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.ExpandLess
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material.icons.filled.Schedule
-import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -65,6 +60,8 @@ import com.rojasdev.apprecconproject.domain.model.laborAmount
 import com.rojasdev.apprecconproject.domain.model.stepDays
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 
 /**
  * V6 "Agregar jornal" (also the legacy alertUpdateWork when [editing] is set: the worker stays fixed).
@@ -114,7 +111,7 @@ fun AddJornalSheet(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(40.dp).background(colors.accent, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.onAccent)
+                    Icon(painterResource(R.drawable.ic_hoe), contentDescription = null, tint = colors.onAccent)
                 }
                 Column {
                     Text(
@@ -163,7 +160,7 @@ fun AddJornalSheet(
                     }
                     if (editing == null) {
                         Icon(
-                            if (picking) Icons.Default.ExpandLess else Icons.Default.ChevronRight,
+                            if (picking) rememberVectorPainter(Icons.Default.ExpandLess) else painterResource(R.drawable.ic_chevron_forward),
                             contentDescription = stringResource(if (picking) R.string.labor_close_workers_cd else R.string.labor_pick_worker_cd),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -191,7 +188,7 @@ fun AddJornalSheet(
                             }
                             if (!w.hasPending) {
                                 IconButton(onClick = { deleteFor = w }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.labor_delete_cd, w.name))
+                                    Icon(painterResource(R.drawable.ic_trash), contentDescription = stringResource(R.string.labor_delete_cd, w.name))
                                 }
                             }
                         }
@@ -227,7 +224,7 @@ fun AddJornalSheet(
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.size(56.dp)
-                    ) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.labor_add_worker_cd)) }
+                    ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.labor_add_worker_cd)) }
                 }
             }
 
@@ -243,7 +240,7 @@ fun AddJornalSheet(
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.size(48.dp)
-                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Remove, contentDescription = stringResource(R.string.labor_less_cd)) } }
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_minus), contentDescription = stringResource(R.string.labor_less_cd)) } }
                     Text(
                         "$days",
                         style = MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp),
@@ -255,7 +252,7 @@ fun AddJornalSheet(
                         color = colors.accent,
                         contentColor = colors.onAccent,
                         modifier = Modifier.size(48.dp)
-                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, contentDescription = stringResource(R.string.labor_more_cd)) } }
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.labor_more_cd)) } }
                 }
             }
 

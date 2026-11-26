@@ -24,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Backspace
-import androidx.compose.material.icons.filled.Scale
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -94,7 +93,7 @@ fun RegisterSheet(
                 Box(
                     Modifier.size(40.dp).background(colors.accent, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
-                ) { Icon(Icons.Default.Scale, contentDescription = null, tint = colors.onAccent) }
+                ) { Icon(painterResource(R.drawable.ic_weight), contentDescription = null, tint = colors.onAccent) }
                 Column {
                     Text(title, style = MaterialTheme.typography.titleMedium)
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
