@@ -1,13 +1,15 @@
 [versions]
 androidApplicationVersion = "9.2.1"
 androidLibraryVersion = "9.2.1"
-kotlin = "2.4.0"
+kotlin = "2.4.21"
 kspVersion = "2.3.9"
 googleServices = "4.5.0"
 hilt = "2.60.1"
 firebaseCrashlyticsPlugin = "3.0.7"
 
 coreKtxVersion = "1.19.0"
+hiltNavigationCompose = "1.2.0"
+desugarJdkLibs = "2.1.5"
 coreSplashscreenVersion = "1.2.0"
 appcompatVersion = "1.7.1"
 constraintlayoutVersion = "2.2.1"
@@ -15,7 +17,7 @@ activityKtxVersion = "1.13.0"
 
 
 materialVersion = "1.14.0"
-composeBom = "2026.06.00"
+composeBom = "2026.09.00"
 lifecycleVersion = "2.11.0"
 navigationVersion = "2.9.8"
 
@@ -78,7 +80,8 @@ firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
 # Hilt
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
-hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version = "1.2.0" }
+hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 
 # PDF Generation
 itextg = { module = "com.itextpdf:itextg", version.ref = "itextgVersion" }
@@ -94,8 +97,6 @@ androidx-espresso-core = { module = "androidx.test.espresso:espresso-core", vers
 [plugins]
 android-application = { id = "com.android.application", version.ref = "androidApplicationVersion" }
 android-library = { id = "com.android.library", version.ref = "androidLibraryVersion" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kspVersion" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }

@@ -32,6 +32,8 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+        // java.time on minSdk 23 (plan §3).
+        coreLibraryDesugaringEnabled true
     }
 
 
@@ -51,6 +53,7 @@ dependencies {
     // AndroidX & UI
     implementation libs.androidx.core.ktx
     implementation libs.androidx.core.splashscreen
+    coreLibraryDesugaring libs.desugar.jdk.libs
     implementation libs.androidx.appcompat
     implementation libs.material
     implementation libs.androidx.constraintlayout
