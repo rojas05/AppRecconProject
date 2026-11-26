@@ -114,13 +114,19 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
                 if (!adsReady) {
                     Text(stringResource(R.string.help_support_unavailable), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                TextButton(onClick = {
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(FACEBOOK_URL)))
-                    } catch (e: ActivityNotFoundException) {
-                        scope.launch { snackbar.showSnackbar(context.getString(R.string.help_no_facebook)) }
-                    }
-                }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.help_facebook_button)) }
+            }
+
+            // Our social networks and website.
+            HelpCard(null, R.string.help_social_title, R.string.help_social_body) {
+                listOf(FACEBOOK_URL to R.string.help_facebook_button, WEBSITE_URL to R.string.help_website_button).forEach { (url, label) ->
+                    TextButton(onClick = {
+                        try {
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                        } catch (e: ActivityNotFoundException) {
+                            scope.launch { snackbar.showSnackbar(context.getString(R.string.help_no_facebook)) }
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(label)) }
+                }
             }
 
             Text(
