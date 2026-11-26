@@ -1,0 +1,354 @@
+package com.rojasdev.apprecconproject.ui.labor
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.domain.model.LaborPayRow
+import com.rojasdev.apprecconproject.domain.model.LaborRow
+import com.rojasdev.apprecconproject.domain.model.laborAmount
+import com.rojasdev.apprecconproject.domain.model.stepDays
+import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+
+/**
+ * V6 "Agregar jornal" (also the legacy alertUpdateWork when [editing] is set: the worker stays fixed).
+ * Activity = one of the active work prices; days stepper starts at 1 (legacy) and never goes below it.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun AddJornalSheet(
+    workers: List<WorkerRow>,
+    activities: List<SettingEntity>,
+    editing: LaborRow?,
+    subtitle: String,
+    onAddWorker: (String) -> Unit,
+    onDeleteWorker: (Int) -> Unit,
+    onConfirm: (workerId: Int, days: Int, activity: SettingEntity) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = RecconTheme.colors.labor
+    var workerId by rememberSaveable { mutableStateOf(editing?.Fk_recolector) }
+    var activityId by rememberSaveable {
+        mutableStateOf(activities.firstOrNull { it.Id == editing?.Fk_Configuracion }?.Id ?: activities.firstOrNull()?.Id)
+    }
+    var days by rememberSaveable { mutableIntStateOf(editing?.cantidad ?: 1) }
+    var picking by rememberSaveable { mutableStateOf(editing == null && workers.isEmpty()) }
+    var newName by rememberSaveable { mutableStateOf("") }
+    var deleteFor by remember { mutableStateOf<WorkerRow?>(null) }
+    var known by remember { mutableStateOf(workers.map { it.id }.toSet()) }
+
+    // A worker just created from this sheet gets selected.
+    LaunchedEffect(workers) {
+        workers.firstOrNull { it.id !in known }?.let { workerId = it.id; picking = false }
+        known = workers.map { it.id }.toSet()
+    }
+
+    val activity = activities.firstOrNull { it.Id == activityId }
+    val workerName = workers.firstOrNull { it.id == workerId }?.name ?: editing?.name_recolector
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    ) {
+        Column(
+            modifier = Modifier.imePadding().navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Box(Modifier.size(40.dp).background(colors.accent, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Default.Schedule, contentDescription = null, tint = colors.onAccent)
+                }
+                Column {
+                    Text(
+                        if (editing == null) "Agregar jornal" else "Actualizar jornal",
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp)
+                    )
+                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+
+            Text("Actividad", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                activities.forEach { item ->
+                    val selected = item.Id == activityId
+                    Surface(
+                        onClick = { activityId = item.Id },
+                        shape = RoundedCornerShape(14.dp),
+                        color = if (selected) colors.accent else MaterialTheme.colorScheme.background,
+                        contentColor = if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground,
+                        border = if (selected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                            Text(item.feeding, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                        }
+                    }
+                }
+            }
+
+            // Worker: fixed while editing (legacy), otherwise a field that opens the picker.
+            Surface(
+                onClick = { picking = !picking },
+                enabled = editing == null,
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surface
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    InitialAvatar(workerName ?: "?")
+                    Column(Modifier.weight(1f)) {
+                        Text("Trabajador", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(workerName ?: "Elige o añade uno", style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                    }
+                    if (editing == null) {
+                        Icon(
+                            if (picking) Icons.Default.ExpandLess else Icons.Default.ChevronRight,
+                            contentDescription = if (picking) "Cerrar lista de trabajadores" else "Elegir trabajador",
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+            if (picking && editing == null) {
+                LazyColumn(Modifier.heightIn(max = 200.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(workers, key = { it.id }) { w ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                onClick = { workerId = w.id; picking = false },
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (w.id == workerId) colors.soft else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                            ) {
+                                Row(
+                                    Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    InitialAvatar(w.name, size = 32.dp)
+                                    Text(w.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                                }
+                            }
+                            if (!w.hasPending) {
+                                IconButton(onClick = { deleteFor = w }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Eliminar a ${w.name}")
+                                }
+                            }
+                        }
+                    }
+                }
+                val addWorker = {
+                    if (newName.isNotBlank()) {
+                        onAddWorker(newName.trim())
+                        newName = ""
+                    }
+                }
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = newName,
+                        onValueChange = { newName = it },
+                        label = { Text("Nuevo trabajador") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(18.dp),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { addWorker() }),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = colors.accent,
+                            focusedLabelColor = colors.onSoft,
+                            focusedContainerColor = MaterialTheme.colorScheme.surface,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surface
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = addWorker,
+                        enabled = newName.isNotBlank(),
+                        shape = RoundedCornerShape(16.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.size(56.dp)
+                    ) { Icon(Icons.Default.Add, contentDescription = "Añadir trabajador") }
+                }
+            }
+
+            Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 18.dp, top = 10.dp, end = 12.dp, bottom = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Número de jornales", style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp), modifier = Modifier.weight(1f))
+                    Surface(
+                        onClick = { days = stepDays(days, -1) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.size(48.dp)
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Remove, contentDescription = "Menos") } }
+                    Text(
+                        "$days",
+                        style = MaterialTheme.typography.titleLarge.copy(fontSize = 26.sp),
+                        modifier = Modifier.padding(horizontal = 14.dp)
+                    )
+                    Surface(
+                        onClick = { days = stepDays(days, 1) },
+                        shape = RoundedCornerShape(16.dp),
+                        color = colors.accent,
+                        contentColor = colors.onAccent,
+                        modifier = Modifier.size(48.dp)
+                    ) { Box(contentAlignment = Alignment.Center) { Icon(Icons.Default.Add, contentDescription = "Más") } }
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    if (activity == null) "" else "$days · ${money(activity.cost.toDouble())}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    money(if (activity == null) 0.0 else laborAmount(days, activity.cost)),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 20.sp)
+                )
+            }
+
+            Button(
+                onClick = {
+                    val w = workerId
+                    if (w != null && activity != null) onConfirm(w, days, activity)
+                },
+                enabled = workerId != null && activity != null,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                modifier = Modifier.fillMaxWidth().height(58.dp)
+            ) { Text("Listo", style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
+        }
+    }
+    deleteFor?.let { w ->
+        AlertDialog(
+            onDismissRequest = { deleteFor = null },
+            title = { Text("¿Eliminar a ${w.name}?") },
+            text = { Text("No tiene jornales por pagar. Saldrá de tu lista de trabajadores y no se puede deshacer.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (workerId == w.id) workerId = null
+                    onDeleteWorker(w.id)
+                    deleteFor = null
+                }) { Text("Eliminar", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text("Cancelar") } }
+        )
+    }
+}
+
+/** "Pagar": workers with unpaid jornales; tapping one asks for confirmation (legacy alertCancelWork). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+    val colors = RecconTheme.colors.labor
+    var confirm by remember { mutableStateOf<LaborPayRow?>(null) }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = MaterialTheme.colorScheme.background,
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+    ) {
+        Column(
+            modifier = Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Text("Pagar", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+            Text("Elige a quién vas a pagar", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(rows, key = { it.workerId }) { row ->
+                    Surface(onClick = { confirm = row }, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                        Row(
+                            Modifier.fillMaxWidth().padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            InitialAvatar(row.name)
+                            Column(Modifier.weight(1f)) {
+                                Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                                Text(
+                                    "${row.days} jornales",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(money(row.total), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp), color = colors.onSoft)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    confirm?.let { row ->
+        AlertDialog(
+            onDismissRequest = { confirm = null },
+            title = { Text("¿Pagar a ${row.name}?") },
+            text = { Text("${row.days} jornales · Total a pagar ${money(row.total)}") },
+            confirmButton = { TextButton(onClick = { onPay(row.workerId); confirm = null }) { Text("Pagar") } },
+            dismissButton = { TextButton(onClick = { confirm = null }) { Text("Cancelar") } }
+        )
+    }
+}

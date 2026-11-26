@@ -4,9 +4,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 
-/** Every Jornales route (V5, V6). Entry route: "labor". */
+/** Every Jornales route (V5, V6; V6 is a sheet over V5). Entry route: "labor". */
 fun NavGraphBuilder.laborGraph(navController: NavHostController) {
     composable("labor") {
-        LaborScreen(onBack = { navController.popBackStack() })
+        LaborScreen(
+            onBack = { navController.popBackStack() },
+            onGoReports = { navController.navigate("informes") },
+            onGoSettings = { navController.navigate("configuracion") }
+        )
     }
 }

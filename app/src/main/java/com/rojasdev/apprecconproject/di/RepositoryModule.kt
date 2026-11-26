@@ -1,6 +1,8 @@
 package com.rojasdev.apprecconproject.di
 
 import com.rojasdev.apprecconproject.data.repository.AnalyticsRepositoryImpl
+import com.rojasdev.apprecconproject.data.repository.LaborRepository
+import com.rojasdev.apprecconproject.data.repository.LaborRepositoryImpl
 import com.rojasdev.apprecconproject.data.repository.CollectorRepository
 import com.rojasdev.apprecconproject.data.repository.CollectorRepositoryImpl
 import com.rojasdev.apprecconproject.data.repository.RecollectionRepository
@@ -41,4 +43,10 @@ abstract class RepositoryModule {
     abstract fun bindAnalyticsRepository(
         analyticsRepositoryImpl: AnalyticsRepositoryImpl
     ): AnalyticsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindLaborRepository(
+        laborRepositoryImpl: LaborRepositoryImpl
+    ): LaborRepository
 }

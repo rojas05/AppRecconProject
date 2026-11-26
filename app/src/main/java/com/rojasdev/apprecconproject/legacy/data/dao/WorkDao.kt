@@ -53,4 +53,17 @@ interface WorkDao {
                 "WHERE wor.Fecha LIKE :dates "
     )
     suspend fun getTotalWorkDate(dates: String): totalCollection
+
+    @Query(
+        "SELECT wor.PK_ID_Trabajo, wor.Fk_recolector, r.name_recolector, wor.actividad, wor.cantidad, " +
+                "con.Precio AS Precio, wor.Estado, wor.Fecha, wor.Fk_Configuracion " +
+                "FROM WorkEntity wor " +
+                "INNER JOIN recolectores r ON wor.Fk_recolector = r.PK_ID_Recolector " +
+                "INNER JOIN configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
+                "WHERE wor.Estado == :state ORDER BY wor.Fecha DESC"
+    )
+    suspend fun getLaborRows(state: String): List<com.rojasdev.apprecconproject.domain.model.LaborRow>
+
+    @Query("UPDATE WorkEntity SET Cantidad = :days, Fk_Configuracion = :setting, actividad = :activity WHERE PK_ID_Trabajo = :id")
+    suspend fun updateLabor(id: Int, days: Int, setting: Int, activity: String)
 }
