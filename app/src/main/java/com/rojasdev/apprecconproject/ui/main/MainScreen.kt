@@ -1,6 +1,13 @@
 package com.rojasdev.apprecconproject.ui.main
 
 import java.time.LocalDate
+import com.rojasdev.apprecconproject.ui.Calendar
+import com.rojasdev.apprecconproject.ui.Destination
+import com.rojasdev.apprecconproject.ui.Help
+import com.rojasdev.apprecconproject.ui.Labor
+import com.rojasdev.apprecconproject.ui.Prices
+import com.rojasdev.apprecconproject.ui.Recollection
+import com.rojasdev.apprecconproject.ui.Settings
 import com.rojasdev.apprecconproject.ui.common.dateLabel
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -83,7 +90,7 @@ import com.rojasdev.apprecconproject.ui.theme.Sora
 /** V1 · Inicio (docs/producto/disenos/V1-Inicio.html, dark: V12). */
 @Composable
 fun MainScreen(
-    onNavigate: (String) -> Unit,
+    onNavigate: (Destination) -> Unit,
     adsReady: Boolean,
     viewModel: MainViewModel = hiltViewModel()
 ) {
@@ -92,7 +99,7 @@ fun MainScreen(
 }
 
 @Composable
-fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Boolean = false) {
+fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsReady: Boolean = false) {
     val datePattern = stringResource(R.string.common_date_pattern)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -111,15 +118,15 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                 .padding(bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            HomeTopBar(onHelp = { onNavigate("ayuda") }, onSettings = { onNavigate("configuracion") })
+            HomeTopBar(onHelp = { onNavigate(Help) }, onSettings = { onNavigate(Settings) })
             Column {
                 Text(remember(uiState.day) { dateLabel(uiState.day, datePattern) }, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(stringResource(uiState.greeting), style = MaterialTheme.typography.headlineSmall)
             }
             TodayHeroCard(uiState)
-            PriceCard(uiState, onUpdate = { onNavigate("precios") })
+            PriceCard(uiState, onUpdate = { onNavigate(Prices) })
             Text(stringResource(R.string.home_modules), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
-            RecollectionTile(uiState, onClick = { onNavigate("recoleccion") })
+            RecollectionTile(uiState, onClick = { onNavigate(Recollection) })
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmallModuleTile(
                     title = stringResource(R.string.home_labor_title),
@@ -127,7 +134,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                     caption = stringResource(R.string.home_labor_caption, formatNumber(uiState.laborTodayMoney)),
                     icon = R.drawable.ic_clock,
                     colors = RecconTheme.colors.labor,
-                    onClick = { onNavigate("labor") },
+                    onClick = { onNavigate(Labor) },
                     modifier = Modifier.weight(1f)
                 )
                 SmallModuleTile(
@@ -136,7 +143,7 @@ fun MainContent(onNavigate: (String) -> Unit, uiState: MainUiState, adsReady: Bo
                     caption = stringResource(R.string.home_reports_caption),
                     icon = R.drawable.ic_calendar,
                     colors = RecconTheme.colors.accounting,
-                    onClick = { onNavigate("analytics") },
+                    onClick = { onNavigate(Calendar) },
                     modifier = Modifier.weight(1f)
                 )
             }

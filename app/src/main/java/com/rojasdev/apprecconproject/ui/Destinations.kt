@@ -1,0 +1,32 @@
+package com.rojasdev.apprecconproject.ui
+
+import kotlinx.serialization.Serializable
+
+/** Type-safe navigation destinations (Navigation 2.8+). Marker so screens can pass "where to go" without a NavController. */
+sealed interface Destination
+
+@Serializable data object Welcome : Destination
+@Serializable data object Home : Destination
+@Serializable data object Recollection : Destination
+@Serializable data class CollectorDetail(val id: Int) : Destination
+@Serializable data object Labor : Destination
+@Serializable data object Calendar : Destination
+@Serializable data object Reports : Destination
+@Serializable data object Settings : Destination
+@Serializable data object Prices : Destination
+@Serializable data object PriceHistory : Destination
+@Serializable data object Help : Destination
+
+/** V9: [kind] is `ReceiptViewModel.KIND_COLLECTION` or `KIND_LABOR`. */
+@Serializable data class ReceiptRoute(val kind: String, val id: Int, val weekStart: String) : Destination
+
+/** String contract the legacy `AlarmNotifications` writes in `AppActivity.EXTRA_ROUTE`. */
+object Routes {
+    const val REPORTS_CALENDAR = "analytics"
+}
+
+/** Maps the notification extra to a destination; unknown values are ignored. */
+fun destinationForExtra(route: String?): Destination? = when (route) {
+    Routes.REPORTS_CALENDAR -> Calendar
+    else -> null
+}

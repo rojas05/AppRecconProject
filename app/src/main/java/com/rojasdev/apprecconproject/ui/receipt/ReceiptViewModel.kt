@@ -2,6 +2,8 @@ package com.rojasdev.apprecconproject.ui.receipt
 
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.toRoute
+import com.rojasdev.apprecconproject.ui.ReceiptRoute
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.R
@@ -47,9 +49,7 @@ class ReceiptViewModel @Inject constructor(
     val uiState: StateFlow<ReceiptUiState> = _state.asStateFlow()
 
     init {
-        val kind: String = savedState["kind"] ?: ""
-        val id: Int = savedState["id"] ?: -1
-        val weekStart: String = savedState["weekStart"] ?: ""
+        val (kind, id, weekStart) = savedState.toRoute<ReceiptRoute>()
         viewModelScope.launch {
             val now = nowString()
             val receipt = if (kind == KIND_LABOR) laborReceipt(labor.getRows(paid = true), id, weekStart, now)

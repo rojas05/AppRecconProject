@@ -4,6 +4,8 @@ import com.rojasdev.apprecconproject.domain.model.parseDay
 import com.rojasdev.apprecconproject.R
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
+import androidx.navigation.toRoute
+import com.rojasdev.apprecconproject.ui.CollectorDetail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.kgByDay
@@ -63,7 +65,7 @@ class CollectorDetailViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    private val collectorId: Int = checkNotNull(savedStateHandle["id"])
+    private val collectorId: Int = savedStateHandle.toRoute<CollectorDetail>().id
 
     private val feedback = MutableStateFlow<Int?>(null)
 

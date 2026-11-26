@@ -36,7 +36,10 @@ import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import com.rojasdev.apprecconproject.legacy.notification.AlarmNotifications
 import com.rojasdev.apprecconproject.ui.AppNavigation
-import com.rojasdev.apprecconproject.ui.Routes
+import com.rojasdev.apprecconproject.ui.Destination
+import com.rojasdev.apprecconproject.ui.Home
+import com.rojasdev.apprecconproject.ui.Welcome
+import com.rojasdev.apprecconproject.ui.destinationForExtra
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -55,7 +58,7 @@ class AppActivity : ComponentActivity() {
     @Inject lateinit var settingsRepository: SettingsRepository
     @Inject lateinit var appPreferences: AppPreferencesRepository
 
-    private var startDestination by mutableStateOf<String?>(null)
+    private var startDestination by mutableStateOf<Destination?>(null)
     private var adsReady by mutableStateOf(false)
     private var notificationsDenied by mutableStateOf(false)
 
@@ -76,7 +79,7 @@ class AppActivity : ComponentActivity() {
 
         lifecycleScope.launch {
             // First run (no price registered yet, same check as the legacy app): welcome screen.
-            startDestination = if (settingsRepository.getActivePrice("yes") == null) Routes.WELCOME else Routes.MAIN
+            startDestination = if (settingsRepository.getActivePrice("yes") == null) Welcome else Home
         }
         askNotificationPermission()
         scheduleReportReminder()
@@ -95,7 +98,7 @@ class AppActivity : ComponentActivity() {
                 startDestination?.let { start ->
                     AppNavigation(
                         startDestination = start,
-                        openRoute = intent.getStringExtra(EXTRA_ROUTE),
+                        openRoute = destinationForExtra(intent.getStringExtra(EXTRA_ROUTE)),
                         adsReady = adsReady
                     )
                 }

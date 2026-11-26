@@ -15,46 +15,39 @@ import com.rojasdev.apprecconproject.ui.recollection.recollectionGraph
 import com.rojasdev.apprecconproject.ui.reports.ReportsScreen
 import com.rojasdev.apprecconproject.ui.welcome.WelcomeScreen
 
-object Routes {
-    const val WELCOME = "bienvenida"
-    const val MAIN = "main"
-    const val SETTINGS = "configuracion"
-    const val REPORTS_CALENDAR = "analytics"
-}
-
 /**
- * @param openRoute route asked by a notification (the report reminder opens [Routes.REPORTS_CALENDAR]).
+ * @param openRoute route asked by a notification (the report reminder opens [Calendar]).
  * @param adsReady true once the AdMob consent allows requesting ads.
  */
 @Composable
-fun AppNavigation(startDestination: String, openRoute: String?, adsReady: Boolean) {
+fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsReady: Boolean) {
     val navController = rememberNavController()
 
     LaunchedEffect(openRoute) {
-        if (openRoute != null && startDestination == Routes.MAIN) navController.navigate(openRoute)
+        if (openRoute != null && startDestination == Home) navController.navigate(openRoute)
     }
 
     NavHost(navController = navController, startDestination = startDestination) {
-        composable(Routes.WELCOME) {
+        composable<Welcome> {
             WelcomeScreen(onStart = {
                 // Same as the legacy first run: register the prices before using the modules.
-                navController.navigate(Routes.MAIN) { popUpTo(Routes.WELCOME) { inclusive = true } }
-                navController.navigate(Routes.SETTINGS)
+                navController.navigate(Home) { popUpTo<Welcome> { inclusive = true } }
+                navController.navigate(Settings)
             })
         }
-        composable(Routes.MAIN) {
+        composable<Home> {
             MainScreen(onNavigate = { navController.navigate(it) }, adsReady = adsReady)
         }
         recollectionGraph(navController)
         laborGraph(navController)
         receiptGraph(navController)
-        composable(Routes.REPORTS_CALENDAR) {
+        composable<Calendar> {
             AnalyticsScreen(
                 onBack = { navController.popBackStack() },
-                onOpenReports = { navController.navigate("informes") }
+                onOpenReports = { navController.navigate(Reports) }
             )
         }
-        composable("informes") {
+        composable<Reports> {
             ReportsScreen(onBack = { navController.popBackStack() })
         }
         settingsGraph(navController)
