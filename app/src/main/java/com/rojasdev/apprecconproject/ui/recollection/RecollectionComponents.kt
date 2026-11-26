@@ -26,7 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.ui.main.formatNumber
+import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 internal fun money(value: Double) = "$ ${formatNumber(value)}"

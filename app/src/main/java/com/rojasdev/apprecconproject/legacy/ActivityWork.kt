@@ -135,7 +135,7 @@ class ActivityWork : androidx.appcompat.app.AppCompatActivity() {
             true,
             {
                 val newMen =
-                    com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity(
+                    com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity(
                         null,
                         it.name,
                         "work-active"
@@ -148,9 +148,9 @@ class ActivityWork : androidx.appcompat.app.AppCompatActivity() {
         ).show(supportFragmentManager, "dialog")
     }
 
-    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityWork).RecolectoresDao().add(recolector)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityWork).RecolectoresDao().add(recolector)
         }
     }
 

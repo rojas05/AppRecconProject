@@ -12,7 +12,7 @@ class viewHolderItemDate(var view: View): RecyclerView.ViewHolder(view) {
     private val binding = ItemDatesBinding.bind(view)
 
     @SuppressLint("SetTextI18n")
-    fun render ( itemDetail: com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector) {
+    fun render ( itemDetail: com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector) {
 
         //binding.cvCollectionDetail.animation = AnimationUtils.loadAnimation(view.context, R.anim.recycler_transition)
 

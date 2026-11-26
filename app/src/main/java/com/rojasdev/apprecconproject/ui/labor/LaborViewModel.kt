@@ -2,7 +2,6 @@ package com.rojasdev.apprecconproject.ui.labor
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rojasdev.apprecconproject.data.repository.LaborRepository
 import com.rojasdev.apprecconproject.domain.model.LaborPaidWeek
 import com.rojasdev.apprecconproject.domain.model.LaborPayRow
 import com.rojasdev.apprecconproject.domain.model.LaborRow
@@ -11,7 +10,10 @@ import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
 import com.rojasdev.apprecconproject.domain.model.laborPaidWeeks
 import com.rojasdev.apprecconproject.domain.model.laborTotals
 import com.rojasdev.apprecconproject.domain.model.payRows
-import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
+import com.rojasdev.apprecconproject.domain.model.NewLabor
+import com.rojasdev.apprecconproject.domain.model.PriceSetting
+import com.rojasdev.apprecconproject.domain.model.nowString
+import com.rojasdev.apprecconproject.domain.repository.LaborRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +30,7 @@ data class WorkerRow(val id: Int, val name: String, val hasPending: Boolean)
 data class LaborUiState(
     val isLoading: Boolean = true,
     val workers: List<WorkerRow> = emptyList(),
-    val activities: List<SettingEntity> = emptyList(),
+    val activities: List<PriceSetting> = emptyList(),
     val pending: List<LaborRow> = emptyList(),
     val today: LaborTotals = LaborTotals(0, 0.0),
     val toPay: List<LaborPayRow> = emptyList(),
@@ -43,8 +45,8 @@ class LaborViewModel @Inject constructor(
     private val repository: LaborRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(LaborUiState())
-    val uiState: StateFlow<LaborUiState> = _uiState
+    val uiState: StateFlow<LaborUiState>
+        field = MutableStateFlow(LaborUiState())
 
     init {
         load()
@@ -56,15 +58,15 @@ class LaborViewModel @Inject constructor(
             val pendingRows = repository.getRows(paid = false)
             val paidRows = repository.getRows(paid = true)
             val pendingIds = repository.getPendingWorkerIds()
-            _uiState.update {
+            uiState.update {
                 it.copy(
                     isLoading = false,
                     workers = repository.getWorkers().map { w ->
-                        WorkerRow(w.id!!, w.name, !canDeleteCollector(w.id!!, pendingIds))
+                        WorkerRow(w.id, w.name, !canDeleteCollector(w.id, pendingIds))
                     },
                     activities = repository.getActivities(),
                     pending = pendingRows,
-                    today = laborTotals((pendingRows + paidRows).filter { r -> r.Fecha.startsWith(today) }),
+                    today = laborTotals((pendingRows + paidRows).filter { r -> r.date.startsWith(today) }),
                     toPay = payRows(pendingRows),
                     paidWeeks = laborPaidWeeks(paidRows)
                 )
@@ -84,24 +86,24 @@ class LaborViewModel @Inject constructor(
             // Re-check against the database: only workers without pending jornales may go.
             if (canDeleteCollector(id, repository.getPendingWorkerIds())) {
                 repository.deleteWorker(id)
-                _uiState.update { it.copy(message = "Trabajador eliminado") }
+                uiState.update { it.copy(message = "Trabajador eliminado") }
             }
             load()
         }
     }
 
-    fun addJornal(workerId: Int, days: Int, activity: SettingEntity) {
+    fun addJornal(workerId: Int, days: Int, activity: PriceSetting) {
         viewModelScope.launch {
-            repository.addJornal(workerId, days, activity, nowString())
-            _uiState.update { it.copy(message = "¡Jornal agregado!") }
+            repository.addJornal(NewLabor(workerId, days, activity.name, nowString(), activity.id!!))
+            uiState.update { it.copy(message = "¡Jornal agregado!") }
             load()
         }
     }
 
-    fun updateJornal(id: Int, days: Int, activity: SettingEntity) {
+    fun updateJornal(id: Int, days: Int, activity: PriceSetting) {
         viewModelScope.launch {
             repository.updateJornal(id, days, activity)
-            _uiState.update { it.copy(message = "Jornal actualizado") }
+            uiState.update { it.copy(message = "Jornal actualizado") }
             load()
         }
     }
@@ -110,15 +112,12 @@ class LaborViewModel @Inject constructor(
         viewModelScope.launch {
             repository.payWorker(workerId)
             val none = repository.getPendingWorkerIds().isEmpty()
-            _uiState.update { it.copy(message = "Jornales pagados", allPaid = none) }
+            uiState.update { it.copy(message = "Jornales pagados", allPaid = none) }
             load()
         }
     }
 
-    fun messageShown() = _uiState.update { it.copy(message = null) }
+    fun messageShown() = uiState.update { it.copy(message = null) }
 
-    fun allPaidHandled() = _uiState.update { it.copy(allPaid = false) }
+    fun allPaidHandled() = uiState.update { it.copy(allPaid = false) }
 }
-
-/** Same format the legacy screens store: "yyyy-MM-dd HH:mm:ss". */
-private fun nowString(): String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())

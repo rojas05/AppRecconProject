@@ -50,11 +50,11 @@ class FragmentCollection(
 
     private fun totalCollectionCollector(){
         CoroutineScope(Dispatchers.IO).launch{
-            val idCollectors = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getIDCollectors()
+            val idCollectors = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getIDCollectors()
             launch(Dispatchers.Main) {
-                val collector = mutableListOf<com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector>()
+                val collector = mutableListOf<com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector>()
                 for(item in idCollectors){
-                    val collectionTotal = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getCollectorAndCollectionTotal(item.toInt())
+                    val collectionTotal = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getCollectorAndCollectionTotal(item.toInt())
                     if(collectionTotal[0].name_recolector != null){
                         collector.add(collectionTotal[0])
                     }
@@ -64,7 +64,7 @@ class FragmentCollection(
         }
     }
 
-    private fun dates(total:List<com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector>) {
+    private fun dates(total:List<com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector>) {
     adapter =
         com.rojasdev.apprecconproject.legacy.adapters.adapterRvCollectionTotal(
             total,
@@ -76,9 +76,9 @@ class FragmentCollection(
         binding.rvCollectors.layoutManager = LinearLayoutManager(requireContext())
     }
 
-    private fun initCancelCollection(collectionTotal: com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector) {
+    private fun initCancelCollection(collectionTotal: com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector) {
         CoroutineScope(Dispatchers.IO).launch{
-            val collection = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getCollectorAndCollection("active",collectionTotal.PK_ID_Recolector)
+            val collection = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecolectoresDao().getCollectorAndCollection("active",collectionTotal.PK_ID_Recolector)
 
             launch(Dispatchers.Main) {
                 com.rojasdev.apprecconproject.legacy.alert.collection.alertCancelCollection(
@@ -93,7 +93,7 @@ class FragmentCollection(
 
     private fun updateCollection(idUpdate: Int) {
         CoroutineScope(Dispatchers.IO).launch{
-            val dataBase = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext())
+            val dataBase = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext())
 
             dataBase.RecolectoresDao().updateCollectorState(idUpdate)
             dataBase.RecollectionDao().updateCollectionState(idUpdate)
@@ -109,7 +109,7 @@ class FragmentCollection(
 
     private fun preferencesUpdate(){
         CoroutineScope(Dispatchers.IO).launch{
-            val idCollectors = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
+            val idCollectors = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
             launch(Dispatchers.Main) {
                 if(idCollectors.isEmpty()){
                     com.rojasdev.apprecconproject.legacy.alert.messagin.alertMessage(
@@ -140,7 +140,7 @@ class FragmentCollection(
     @SuppressLint("SetTextI18n")
     private fun getTotalCollection(){
         CoroutineScope(Dispatchers.IO).launch{
-            val collectionTotal = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).SettingDao().getTotalCollectionActive()
+            val collectionTotal = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).SettingDao().getTotalCollectionActive()
             launch(Dispatchers.Main) {
                 if(collectionTotal.isNotEmpty()){
                     binding.lyTotal.visibility = View.VISIBLE

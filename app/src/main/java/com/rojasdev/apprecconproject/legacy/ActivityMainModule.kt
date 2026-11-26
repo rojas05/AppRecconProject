@@ -121,18 +121,18 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
 
     private fun deleteDB() {
         CoroutineScope(Dispatchers.IO).launch{
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecollectionDao().getFkIdCollectors()
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecollectionDao().getFkIdCollectors()
             launch(Dispatchers.Main) {
                 if (query.isEmpty()){
                     com.rojasdev.apprecconproject.legacy.alert.messagin.alertCountDown {
                         CoroutineScope(Dispatchers.IO).launch {
-                            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                                 this@ActivityMainModule
                             ).RecollectionDao().delete()
-                            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                                 this@ActivityMainModule
                             ).RecolectoresDao().delete()
-                            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                                 this@ActivityMainModule
                             ).SettingDao().delete()
                             launch(Dispatchers.Main) {
@@ -198,10 +198,10 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
     }
 
 
-    private fun insertSettings(settings: com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity){
+    private fun insertSettings(settings: com.rojasdev.apprecconproject.data.local.entity.SettingEntity){
         preferences()
         CoroutineScope(Dispatchers.IO).launch{
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().insertConfig(settings)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().insertConfig(settings)
             launch {
                 checkRegister()
             }
@@ -226,7 +226,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
 
     private fun checkRegister(){
         CoroutineScope(Dispatchers.IO).launch{
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
             launch(Dispatchers.Main) {
                 if(query.isNotEmpty()){
                     val preferences = getSharedPreferences( "register", Context.MODE_PRIVATE)
@@ -235,7 +235,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
                         alerts()
                     }else{
                         CoroutineScope(Dispatchers.IO).launch{
-                            val query1 = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
+                            val query1 = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
                             launch(Dispatchers.Main) {
                                 if(query1.isNotEmpty()){
                                     getYesAliment()
@@ -261,7 +261,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
 
     private fun getNoAliment(){
         CoroutineScope(Dispatchers.IO).launch{
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("no")
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("no")
             launch(Dispatchers.Main) {
                 com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(query[0].cost){
                     binding.tvNoAliment.text = it
@@ -272,7 +272,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
 
     private fun getYesAliment(){
         CoroutineScope(Dispatchers.IO).launch{
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).SettingDao().getAliment("yes")
             launch(Dispatchers.Main) {
                 if(query.isNotEmpty()){
                     com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(query[0].cost){
@@ -308,7 +308,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
         val collection = preferences.getString("collection","")
         if(collection != "true"){
                 CoroutineScope(Dispatchers.IO).launch{
-                    val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecollectionDao().getFkIdCollectors()
+                    val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecollectionDao().getFkIdCollectors()
                     launch(Dispatchers.Main) {
                         if(query.isEmpty()){
                             com.rojasdev.apprecconproject.legacy.alert.messagin.alertMessage(
@@ -360,7 +360,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
             true,
             {
                 val newMen =
-                    com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity(
+                    com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity(
                         id = null,
                         name = it.name,
                         state = "work-active"
@@ -394,9 +394,9 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
         ).show(supportFragmentManager, "dialog")
     }
 
-    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecolectoresDao().add(recolector)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityMainModule).RecolectoresDao().add(recolector)
         }
         preferencesCollecion()
     }

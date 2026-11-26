@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
-import com.rojasdev.apprecconproject.ui.main.formatNumber
+import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /** V2 / V4 / V11: collectors and paid collections, with the V3, V14, V15 sheets on top. */

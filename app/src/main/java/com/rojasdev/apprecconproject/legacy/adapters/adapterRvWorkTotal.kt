@@ -6,9 +6,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rojasdev.apprecconproject.R
 
 class adapterRvWorkTotal(
-    private var items:List<com.rojasdev.apprecconproject.legacy.data.dataModel.workTotalCollector>,
+    private var items:List<com.rojasdev.apprecconproject.data.local.model.workTotalCollector>,
     private var color: Int?,
-    private val onClickListener: (com.rojasdev.apprecconproject.legacy.data.dataModel.workTotalCollector) -> Unit
+    private val onClickListener: (com.rojasdev.apprecconproject.data.local.model.workTotalCollector) -> Unit
 ) : RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCvWorkTotal>(){
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCvWorkTotal {

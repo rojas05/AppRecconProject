@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import com.rojasdev.apprecconproject.domain.model.LaborTotals
 import com.rojasdev.apprecconproject.domain.model.DailyAnalyticsData
 
 interface AnalyticsRepository {
@@ -17,4 +18,3 @@ interface AnalyticsRepository {
     suspend fun getPendingPayment(): Double
 }
 
-data class LaborTotals(val days: Int, val money: Double)

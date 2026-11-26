@@ -51,8 +51,8 @@ class FragmentCollectors(
 
     private suspend fun dates(){
         CoroutineScope(Dispatchers.IO).launch{
-            val idCollectors = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
-            val collectors = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllRecolector()
+            val idCollectors = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
+            val collectors = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllRecolector()
 
             launch(Dispatchers.Main) {
                 if (collectors.isNotEmpty()){
@@ -64,7 +64,7 @@ class FragmentCollectors(
         }
     }
 
-    private fun initRv(idCollectors: List<Long>, collectors: List<com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity>) {
+    private fun initRv(idCollectors: List<Long>, collectors: List<com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity>) {
         adapter =
             com.rojasdev.apprecconproject.legacy.adapters.adapterRvCollectors(
                 collectors,
@@ -84,13 +84,13 @@ class FragmentCollectors(
         binding.rvCollectors.layoutManager = LinearLayoutManager(requireContext())
     }
 
-    private fun initDetailCollector(item: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun initDetailCollector(item: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         startActivity(Intent(
             requireContext(), com.rojasdev.apprecconproject.legacy.ActivityRecolectionDetail::class.java
         ).putExtra("userId", item.id).putExtra("userName", item.name))
     }
 
-    private fun initAlertDelete(it: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun initAlertDelete(it: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         com.rojasdev.apprecconproject.legacy.alert.collection.alertDeleteCollector(
             it.name,
             false
@@ -101,7 +101,7 @@ class FragmentCollectors(
             )
 
             CoroutineScope(Dispatchers.IO).launch {
-                com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                     requireContext()
                 ).RecolectoresDao().deleteCollectorId(it.id!!)
                 launch { dates() }
@@ -110,24 +110,24 @@ class FragmentCollectors(
         }.show(parentFragmentManager,"dialog")
     }
 
-    private fun initAlertAddCollection(it: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun initAlertAddCollection(it: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         com.rojasdev.apprecconproject.legacy.alert.collection.alertCollection(it) {
             insertCollection(it)
         }.show(parentFragmentManager,"dialog")
     }
 
-    private fun insertCollection(recollection: com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity) {
+    private fun insertCollection(recollection: com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity) {
         com.rojasdev.apprecconproject.legacy.controller.customSnackBar.showCustomSnackBar(binding.fragmentCollectors,getString(R.string.addCollectionFinish))
 
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().addRecollection(recollection)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().addRecollection(recollection)
             launch { dates() }
         }
     }
 
     private fun preferencesUpdate(){
         CoroutineScope(Dispatchers.IO).launch{
-            val idCollectors = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
+            val idCollectors = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance((requireContext())).RecollectionDao().getFkIdCollectors()
             launch(Dispatchers.Main) {
                 if(idCollectors.isEmpty()){
                     com.rojasdev.apprecconproject.legacy.alert.messagin.alertMessage(

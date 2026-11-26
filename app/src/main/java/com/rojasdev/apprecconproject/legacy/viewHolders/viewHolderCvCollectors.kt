@@ -15,11 +15,11 @@ class viewHolderCvCollectors( var view: View): RecyclerView.ViewHolder(view) {
 
     @SuppressLint("ResourceAsColor", "SetTextI18n")
     fun render(
-        item: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity,
+        item: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity,
         list: List<Long>,
-        onClickListenerNext: (com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) -> Unit,
-        onClickListenerDelete: (com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) -> Unit,
-        onClickListenerKg: (com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) -> Unit
+        onClickListenerNext: (com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) -> Unit,
+        onClickListenerDelete: (com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) -> Unit,
+        onClickListenerKg: (com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) -> Unit
     ){
         binding.cvCollector.animation = AnimationUtils.loadAnimation(view.context, R.anim.recycler_transition)
         binding.tvNameCollector.text = item.name

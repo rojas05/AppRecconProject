@@ -8,7 +8,7 @@ import android.view.ViewGroup
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.databinding.ItemSpinerBinding
 
-class adapterSwiper(val context: Context, val list: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>) : android.widget.BaseAdapter() {
+class adapterSwiper(val context: Context, val list: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>) : android.widget.BaseAdapter() {
 
     private var selectedItemId: Int? = null
 

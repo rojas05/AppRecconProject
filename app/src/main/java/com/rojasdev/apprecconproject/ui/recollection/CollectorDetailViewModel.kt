@@ -3,13 +3,14 @@ package com.rojasdev.apprecconproject.ui.recollection
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rojasdev.apprecconproject.data.repository.CollectorRepository
-import com.rojasdev.apprecconproject.data.repository.RecollectionRepository
-import com.rojasdev.apprecconproject.data.repository.SettingsRepository
 import com.rojasdev.apprecconproject.domain.model.dayLabel
 import com.rojasdev.apprecconproject.domain.model.kgByDay
+import com.rojasdev.apprecconproject.domain.model.lastDays
+import com.rojasdev.apprecconproject.domain.model.nowString
 import com.rojasdev.apprecconproject.domain.model.timeLabel
-import com.rojasdev.apprecconproject.ui.main.lastDays
+import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
+import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
+import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -56,8 +57,8 @@ class CollectorDetailViewModel @Inject constructor(
 
     private val collectorId: Int = checkNotNull(savedStateHandle["id"])
 
-    private val _uiState = MutableStateFlow(DetailUiState())
-    val uiState: StateFlow<DetailUiState> = _uiState
+    val uiState: StateFlow<DetailUiState>
+        field = MutableStateFlow(DetailUiState())
 
     init {
         load()
@@ -69,21 +70,21 @@ class CollectorDetailViewModel @Inject constructor(
             val pending = collectorRepository.getPendingCollections(collectorId)
             val today = Calendar.getInstance()
             val days = lastDays(today)
-            val perDay = kgByDay(pending.map { it.Fecha to it.Cantidad }, days)
+            val perDay = kgByDay(pending.map { it.date to it.kg }, days)
             val withData = perDay.filter { it > 0 }
             val iso = SimpleDateFormat("yyyy-MM-dd", Locale.US)
             val weekday = SimpleDateFormat("EEEE", Locale.forLanguageTag("es-CO"))
             val best = perDay.indices.maxByOrNull { perDay[it] }?.takeIf { perDay[it] > 0 }
-            _uiState.update {
+            uiState.update {
                 it.copy(
                     isLoading = false,
                     name = collector?.name.orEmpty(),
-                    kg = pending.sumOf { c -> c.Cantidad },
-                    total = pending.sumOf { c -> c.result },
+                    kg = pending.sumOf { c -> c.kg },
+                    total = pending.sumOf { c -> c.total },
                     items = pending.map { c ->
                         PendingItem(
-                            c.PK_ID_Recoleccion, dayLabel(c.Fecha, today), timeLabel(c.Fecha),
-                            c.Cantidad, c.result, c.Precio, c.Alimentacion == "yes"
+                            c.id, dayLabel(c.date, today), timeLabel(c.date),
+                            c.kg, c.total, c.price, c.feeding == "yes"
                         )
                     },
                     chartKg = perDay,
@@ -101,12 +102,12 @@ class CollectorDetailViewModel @Inject constructor(
     fun update(collectionId: Int, kg: Double, withFeeding: Boolean) {
         viewModelScope.launch {
             val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
-            if (config?.Id == null) {
-                _uiState.update { it.copy(message = "Configura primero el precio del kilo") }
+            if (config?.id == null) {
+                uiState.update { it.copy(message = "Configura primero el precio del kilo") }
                 return@launch
             }
-            recollectionRepository.updateCollection(collectionId, nowString(), collectorId, kg, config.Id)
-            _uiState.update { it.copy(message = "¡Recolección actualizada con éxito!") }
+            recollectionRepository.updateCollection(collectionId, nowString(), collectorId, kg, config.id)
+            uiState.update { it.copy(message = "¡Recolección actualizada con éxito!") }
             load()
         }
     }
@@ -116,10 +117,10 @@ class CollectorDetailViewModel @Inject constructor(
         if (clean.isEmpty()) return
         viewModelScope.launch {
             collectorRepository.renameCollector(collectorId, clean)
-            _uiState.update { it.copy(message = "Nombre actualizado") }
+            uiState.update { it.copy(message = "Nombre actualizado") }
             load()
         }
     }
 
-    fun messageShown() = _uiState.update { it.copy(message = null) }
+    fun messageShown() = uiState.update { it.copy(message = null) }
 }

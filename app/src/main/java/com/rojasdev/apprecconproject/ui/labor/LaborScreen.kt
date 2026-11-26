@@ -69,7 +69,7 @@ import com.rojasdev.apprecconproject.domain.model.dayLabel
 import com.rojasdev.apprecconproject.domain.model.groupByDay
 import com.rojasdev.apprecconproject.domain.model.laborAmount
 import com.rojasdev.apprecconproject.ui.components.EmptyState
-import com.rojasdev.apprecconproject.ui.main.formatNumber
+import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -149,12 +149,12 @@ fun LaborScreen(
             workers = state.workers,
             activities = state.activities,
             editing = row,
-            subtitle = if (row == null) subtitle else "${row.name_recolector} · ${row.Fecha.take(10)}",
+            subtitle = if (row == null) subtitle else "${row.workerName} · ${row.date.take(10)}",
             onAddWorker = viewModel::addWorker,
             onDeleteWorker = viewModel::deleteWorker,
             onConfirm = { workerId, days, activity ->
                 if (row == null) viewModel.addJornal(workerId, days, activity)
-                else viewModel.updateJornal(row.PK_ID_Trabajo, days, activity)
+                else viewModel.updateJornal(row.id, days, activity)
                 showAdd = false
                 editing = null
             },
@@ -266,11 +266,11 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
             item(key = "d$day") {
                 Text(dayLabel(day, today), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
-            items(rows, key = { it.PK_ID_Trabajo }) { row ->
+            items(rows, key = { it.id }) { row ->
                 Surface(
                     shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.clickable(onClickLabel = "Actualizar jornal de ${row.name_recolector}") { onEdit(row) }
+                    modifier = Modifier.clickable(onClickLabel = "Actualizar jornal de ${row.workerName}") { onEdit(row) }
                 ) {
                     Row(
                         Modifier.fillMaxWidth().padding(14.dp),
@@ -279,14 +279,14 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
                     ) {
                         JornalIcon()
                         Column(Modifier.weight(1f)) {
-                            Text(row.actividad, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                            Text(row.activity, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
-                                "${row.name_recolector} · ${row.cantidad} · ${money(row.Precio.toDouble())}",
+                                "${row.workerName} · ${row.days} · ${money(row.price.toDouble())}",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Text(money(laborAmount(row.cantidad, row.Precio)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                        Text(money(laborAmount(row.days, row.price)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     }
                 }
             }

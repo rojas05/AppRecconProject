@@ -1,11 +1,11 @@
 package com.rojasdev.apprecconproject.di
 
 import android.content.Context
-import com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase
-import com.rojasdev.apprecconproject.legacy.data.dao.RecolectoresDao
-import com.rojasdev.apprecconproject.legacy.data.dao.RecollectionDao
-import com.rojasdev.apprecconproject.legacy.data.dao.SettingDao
-import com.rojasdev.apprecconproject.legacy.data.dao.WorkDao
+import com.rojasdev.apprecconproject.data.local.AppDataBase
+import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
+import com.rojasdev.apprecconproject.data.local.dao.RecollectionDao
+import com.rojasdev.apprecconproject.data.local.dao.SettingDao
+import com.rojasdev.apprecconproject.data.local.dao.WorkDao
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

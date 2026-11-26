@@ -50,7 +50,7 @@ class FragmentReport : androidx.fragment.app.Fragment() {
 
     private fun initCalendar(it:Triple<Int,Int,String>) {
         CoroutineScope(Dispatchers.IO).launch {
-            val list = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getDateCollection()
+            val list = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getDateCollection()
             launch(Dispatchers.Main) {
                 val listModification = list.map { it.dropLast(9) }
                 val month = getDaysMonth(it.first,it.second)
@@ -73,12 +73,12 @@ class FragmentReport : androidx.fragment.app.Fragment() {
     @SuppressLint("SetTextI18n")
     private fun showAllRecollection(selectedDate: String) {
         CoroutineScope(Dispatchers.IO).launch{
-            val getAllID = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAll()
-            val getTotalKg = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getTotalKgDate("${selectedDate}%")
+            val getAllID = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAll()
+            val getTotalKg = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getTotalKgDate("${selectedDate}%")
             launch(Dispatchers.Main) {
-                val showAll = mutableListOf<com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector>()
+                val showAll = mutableListOf<com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector>()
                 for (item in getAllID){
-                    val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndCollectionId("${selectedDate}%",item.toInt())
+                    val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndCollectionId("${selectedDate}%",item.toInt())
                     if(query[0].name_recolector != null){
                         if(query.isNotEmpty()) showAll.add(query[0])
                     }

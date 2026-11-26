@@ -10,8 +10,8 @@ import android.view.LayoutInflater
 import com.rojasdev.apprecconproject.databinding.AlertCollectionBinding
 
 class alertCollection (
-    private var collector: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity,
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity) -> Unit
+    private var collector: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity,
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity) -> Unit
 ): androidx.fragment.app.DialogFragment() {
     private var settingsId: Int? = null
     private lateinit var binding: AlertCollectionBinding
@@ -94,7 +94,7 @@ class alertCollection (
         val kg = binding.etKg.text.toString()
 
         val collection =
-            com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity(
+            com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity(
                 null,
                 kg.toDouble(),
                 com.rojasdev.apprecconproject.legacy.controller.dateFormat.main(),

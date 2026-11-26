@@ -26,8 +26,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allWorkAndCollector
+import com.rojasdev.apprecconproject.domain.model.DailyCollection
+import com.rojasdev.apprecconproject.domain.model.DailyLabor
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.components.SectionTitle
@@ -39,7 +40,7 @@ fun AnalyticsScreen(
     onBack: () -> Unit,
     viewModel: AnalyticsViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     AnalyticsContent(
         uiState = uiState,
         onBack = onBack,
@@ -349,11 +350,11 @@ fun DaySummaryHeader(uiState: AnalyticsUiState) {
 }
 
 @Composable
-fun CollectionRecordItem(record: allCollecionAndCollector) {
+fun CollectionRecordItem(record: DailyCollection) {
     ListItem(
-        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
-        supportingContent = { Text("${record.Cantidad} Kg recolectados", fontFamily = Sora) },
-        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
+        headlineContent = { Text(record.collectorName ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text("${record.kg} Kg recolectados", fontFamily = Sora) },
+        trailingContent = { Text("$${record.total.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = ThunderbirdLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,
@@ -376,11 +377,11 @@ fun CollectionRecordItem(record: allCollecionAndCollector) {
 }
 
 @Composable
-fun WorkRecordItem(record: allWorkAndCollector) {
+fun WorkRecordItem(record: DailyLabor) {
     ListItem(
-        headlineContent = { Text(record.name_recolector ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
-        supportingContent = { Text(record.actividad ?: "Trabajo", fontFamily = Sora) },
-        trailingContent = { Text("$${record.result.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy) },
+        headlineContent = { Text(record.collectorName ?: "N/A", fontFamily = Sora, fontWeight = FontWeight.Black) },
+        supportingContent = { Text(record.activity ?: "Trabajo", fontFamily = Sora) },
+        trailingContent = { Text("$${record.total.toInt()}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy) },
         leadingContent = {
             Surface(
                 shape = CircleShape,
@@ -421,10 +422,10 @@ fun AnalyticsScreenPreview() {
                     )
                 },
                 dailyCollectionRecords = listOf(
-                    allCollecionAndCollector(1, "Juan Perez", 1, 150.0, 75000.0, 500.0, "active", "yes", "2026-07-30", 1)
+                    DailyCollection("Juan Perez", 150.0, 75000.0)
                 ),
                 dailyWorkRecords = listOf(
-                    allWorkAndCollector(2, "Maria Garcia", 1, 1.0, 45000.0, 45000.0, "2026-07-30", 1, "Deshierbe")
+                    DailyLabor("Maria Garcia", "Deshierbe", 45000.0)
                 ),
                 totalKg = 150.0,
                 totalCollectionMoney = 75000.0,

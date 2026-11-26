@@ -3,8 +3,8 @@ package com.rojasdev.apprecconproject.ui.analytics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.usecase.GetAnalyticsDataUseCase
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allWorkAndCollector
+import com.rojasdev.apprecconproject.domain.model.DailyCollection
+import com.rojasdev.apprecconproject.domain.model.DailyLabor
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,8 +28,8 @@ data class AnalyticsUiState(
     val currentYear: Int = 0,
     val monthName: String = "",
     val calendarDays: List<CalendarDay> = emptyList(),
-    val dailyCollectionRecords: List<allCollecionAndCollector> = emptyList(),
-    val dailyWorkRecords: List<allWorkAndCollector> = emptyList(),
+    val dailyCollectionRecords: List<DailyCollection> = emptyList(),
+    val dailyWorkRecords: List<DailyLabor> = emptyList(),
     val totalKg: Double = 0.0,
     val totalCollectionMoney: Double = 0.0,
     val totalWorkDays: Double = 0.0,
@@ -42,14 +42,14 @@ class AnalyticsViewModel @Inject constructor(
     private val getAnalyticsDataUseCase: GetAnalyticsDataUseCase
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AnalyticsUiState())
-    val uiState: StateFlow<AnalyticsUiState> = _uiState
+    val uiState: StateFlow<AnalyticsUiState>
+        field = MutableStateFlow(AnalyticsUiState())
 
     private val calendar = Calendar.getInstance()
 
     init {
         val today = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date())
-        _uiState.value = _uiState.value.copy(
+        uiState.value = uiState.value.copy(
             selectedDate = today,
             currentMonth = calendar.get(Calendar.MONTH) + 1,
             currentYear = calendar.get(Calendar.YEAR)
@@ -59,7 +59,7 @@ class AnalyticsViewModel @Inject constructor(
     }
 
     fun onDateSelected(date: String) {
-        _uiState.value = _uiState.value.copy(selectedDate = date)
+        uiState.value = uiState.value.copy(selectedDate = date)
         updateCalendar()
         loadDayData(date)
     }
@@ -75,7 +75,7 @@ class AnalyticsViewModel @Inject constructor(
     }
 
     private fun updateCalendarState() {
-        _uiState.value = _uiState.value.copy(
+        uiState.value = uiState.value.copy(
             currentMonth = calendar.get(Calendar.MONTH) + 1,
             currentYear = calendar.get(Calendar.YEAR)
         )
@@ -84,8 +84,8 @@ class AnalyticsViewModel @Inject constructor(
 
     private fun updateCalendar() {
         viewModelScope.launch {
-            val month = _uiState.value.currentMonth
-            val year = _uiState.value.currentYear
+            val month = uiState.value.currentMonth
+            val year = uiState.value.currentYear
             
             val sdf = SimpleDateFormat("MMMM", Locale("es", "ES"))
             val cal = Calendar.getInstance()
@@ -112,13 +112,13 @@ class AnalyticsViewModel @Inject constructor(
                 days.add(CalendarDay(
                     date = dateStr,
                     dayOfMonth = i.toString(),
-                    isSelected = dateStr == _uiState.value.selectedDate,
+                    isSelected = dateStr == uiState.value.selectedDate,
                     hasCollection = collectionDates.any { it == dateStr },
                     hasWork = workDates.any { it == dateStr }
                 ))
             }
             
-            _uiState.value = _uiState.value.copy(
+            uiState.value = uiState.value.copy(
                 monthName = monthName,
                 calendarDays = days
             )
@@ -127,11 +127,11 @@ class AnalyticsViewModel @Inject constructor(
 
     private fun loadDayData(date: String) {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            uiState.value = uiState.value.copy(isLoading = true)
             
             val data = getAnalyticsDataUseCase.executeDailyData(date)
 
-            _uiState.value = _uiState.value.copy(
+            uiState.value = uiState.value.copy(
                 dailyCollectionRecords = data.collectionRecords,
                 dailyWorkRecords = data.workRecords,
                 totalKg = data.totalKg,

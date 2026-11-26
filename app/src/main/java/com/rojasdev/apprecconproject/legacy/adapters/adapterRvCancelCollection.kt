@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rojasdev.apprecconproject.R
 
 class adapterRvCancelCollection(
-        private var items:List<com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection>
+        private var items:List<com.rojasdev.apprecconproject.data.local.model.collectorCollection>
     ) : RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCancelCollection>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCancelCollection {

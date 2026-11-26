@@ -61,7 +61,7 @@ import com.rojasdev.apprecconproject.domain.model.LaborPayRow
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.laborAmount
 import com.rojasdev.apprecconproject.domain.model.stepDays
-import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
+import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /**
@@ -72,20 +72,20 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 @Composable
 fun AddJornalSheet(
     workers: List<WorkerRow>,
-    activities: List<SettingEntity>,
+    activities: List<PriceSetting>,
     editing: LaborRow?,
     subtitle: String,
     onAddWorker: (String) -> Unit,
     onDeleteWorker: (Int) -> Unit,
-    onConfirm: (workerId: Int, days: Int, activity: SettingEntity) -> Unit,
+    onConfirm: (workerId: Int, days: Int, activity: PriceSetting) -> Unit,
     onDismiss: () -> Unit
 ) {
     val colors = RecconTheme.colors.labor
-    var workerId by rememberSaveable { mutableStateOf(editing?.Fk_recolector) }
+    var workerId by rememberSaveable { mutableStateOf(editing?.workerId) }
     var activityId by rememberSaveable {
-        mutableStateOf(activities.firstOrNull { it.Id == editing?.Fk_Configuracion }?.Id ?: activities.firstOrNull()?.Id)
+        mutableStateOf(activities.firstOrNull { it.id == editing?.priceId }?.id ?: activities.firstOrNull()?.id)
     }
-    var days by rememberSaveable { mutableIntStateOf(editing?.cantidad ?: 1) }
+    var days by rememberSaveable { mutableIntStateOf(editing?.days ?: 1) }
     var picking by rememberSaveable { mutableStateOf(editing == null && workers.isEmpty()) }
     var newName by rememberSaveable { mutableStateOf("") }
     var deleteFor by remember { mutableStateOf<WorkerRow?>(null) }
@@ -97,8 +97,8 @@ fun AddJornalSheet(
         known = workers.map { it.id }.toSet()
     }
 
-    val activity = activities.firstOrNull { it.Id == activityId }
-    val workerName = workers.firstOrNull { it.id == workerId }?.name ?: editing?.name_recolector
+    val activity = activities.firstOrNull { it.id == activityId }
+    val workerName = workers.firstOrNull { it.id == workerId }?.name ?: editing?.workerName
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -126,9 +126,9 @@ fun AddJornalSheet(
             Text("Actividad", style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 activities.forEach { item ->
-                    val selected = item.Id == activityId
+                    val selected = item.id == activityId
                     Surface(
-                        onClick = { activityId = item.Id },
+                        onClick = { activityId = item.id },
                         shape = RoundedCornerShape(14.dp),
                         color = if (selected) colors.accent else MaterialTheme.colorScheme.background,
                         contentColor = if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground,
@@ -136,7 +136,7 @@ fun AddJornalSheet(
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                            Text(item.feeding, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                            Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
                         }
                     }
                 }

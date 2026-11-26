@@ -10,7 +10,7 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.databinding.AlertSettinsBinding
 
 class alertSettings(
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) -> Unit
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.SettingEntity) -> Unit
 ): androidx.fragment.app.DialogFragment() {
     private lateinit var binding: AlertSettinsBinding
 
@@ -52,7 +52,7 @@ class alertSettings(
         val nowAliment = binding.nowAliment.text.toString()
 
         val configAlimentYes =
-            com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity(
+            com.rojasdev.apprecconproject.data.local.entity.SettingEntity(
                 null,
                 "yes",
                 yesAliment.toInt(),
@@ -60,7 +60,7 @@ class alertSettings(
                 com.rojasdev.apprecconproject.legacy.controller.dateFormat.main()
             )
         val configAlimentNow =
-            com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity(
+            com.rojasdev.apprecconproject.data.local.entity.SettingEntity(
                 null,
                 "no",
                 nowAliment.toInt(),

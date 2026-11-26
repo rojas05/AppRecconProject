@@ -9,9 +9,9 @@ import android.view.LayoutInflater
 import com.rojasdev.apprecconproject.databinding.AlertAddWorkBinding
 
 class alerAddWork (
-    private var collector: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity,
-    var prices: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity) -> Unit
+    private var collector: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity,
+    var prices: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.WorkEntity) -> Unit
 ): androidx.fragment.app.DialogFragment()  {
 
     private lateinit var adapterSpiner : com.rojasdev.apprecconproject.legacy.adapters.adapterSwiper
@@ -75,7 +75,7 @@ class alerAddWork (
         val price = binding.sPrice.selectedItemId
 
         val workRegister =
-            com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity(
+            com.rojasdev.apprecconproject.data.local.entity.WorkEntity(
                 null,
                 workDay,
                 work,

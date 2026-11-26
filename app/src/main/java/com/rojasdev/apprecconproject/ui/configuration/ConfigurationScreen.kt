@@ -27,7 +27,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
+import com.rojasdev.apprecconproject.domain.model.PriceSetting
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.components.SectionTitle
@@ -38,8 +39,8 @@ fun ConfigurationScreen(
     onBack: () -> Unit,
     viewModel: ConfigurationViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    var showUpdateDialog by remember { mutableStateOf<SettingEntity?>(null) }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var showUpdateDialog by remember { mutableStateOf<PriceSetting?>(null) }
     var showAddWorkDialog by remember { mutableStateOf(false) }
 
     if (showUpdateDialog != null) {
@@ -76,7 +77,7 @@ fun ConfigurationScreen(
 fun ConfigurationContent(
     uiState: ConfigurationUiState,
     onBack: () -> Unit,
-    onUpdatePrice: (SettingEntity) -> Unit,
+    onUpdatePrice: (PriceSetting) -> Unit,
     onAddWork: () -> Unit
 ) {
     Scaffold(
@@ -103,10 +104,10 @@ fun ConfigurationContent(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // First run: no price yet, the card registers it (Id = null, see ConfigurationViewModel.updatePrice).
-                (uiState.priceYesAliment ?: SettingEntity(null, "yes", 0, "active", "")).let {
+                (uiState.priceYesAliment ?: PriceSetting(null, "yes", 0, "active", "")).let {
                     ActivePriceCard(it, "Con Alim.", painterResource(id = R.drawable.ic_kilogramo), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
-                (uiState.priceNoAliment ?: SettingEntity(null, "no", 0, "active", "")).let {
+                (uiState.priceNoAliment ?: PriceSetting(null, "no", 0, "active", "")).let {
                     ActivePriceCard(it, "Sin Alim.", painterResource(id = R.drawable.ic_bolsa_de_cafe), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
                 }
             }
@@ -168,7 +169,7 @@ fun ConfigurationContent(
 
 @Composable
 fun ActivePriceCard(
-    setting: SettingEntity,
+    setting: PriceSetting,
     label: String,
     icon: androidx.compose.ui.graphics.painter.Painter,
     accent: Color,
@@ -203,7 +204,7 @@ fun ActivePriceCard(
 }
 
 @Composable
-fun WorkPriceItem(price: SettingEntity, onUpdate: () -> Unit) {
+fun WorkPriceItem(price: PriceSetting, onUpdate: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().clickable { onUpdate() },
         shape = RoundedCornerShape(12.dp),
@@ -214,7 +215,7 @@ fun WorkPriceItem(price: SettingEntity, onUpdate: () -> Unit) {
             Icon(painterResource(id = R.drawable.ic_recolector), null, tint = OrangeLegacy, modifier = Modifier.size(24.dp))
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
-                Text(price.feeding, fontFamily = Sora, fontWeight = FontWeight.Black)
+                Text(price.name, fontFamily = Sora, fontWeight = FontWeight.Black)
                 Text("Vigente desde: ${price.date}", style = MaterialTheme.typography.labelSmall, fontFamily = Sora, color = Color.Gray)
             }
             Text("$${price.cost}", fontFamily = Sora, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
@@ -223,7 +224,7 @@ fun WorkPriceItem(price: SettingEntity, onUpdate: () -> Unit) {
 }
 
 @Composable
-fun HistoryPriceCard(price: SettingEntity) {
+fun HistoryPriceCard(price: PriceSetting) {
     Card(
         modifier = Modifier.width(150.dp),
         shape = RoundedCornerShape(8.dp),
@@ -231,7 +232,7 @@ fun HistoryPriceCard(price: SettingEntity) {
     ) {
         Column(Modifier.padding(12.dp)) {
             Text(
-                if (price.feeding == "yes") "Con Alim." else if (price.feeding == "no") "Sin Alim." else price.feeding,
+                if (price.name == "yes") "Con Alim." else if (price.name == "no") "Sin Alim." else price.name,
                 style = MaterialTheme.typography.labelSmall,
                 fontFamily = Sora,
                 fontWeight = FontWeight.Black,
@@ -244,7 +245,7 @@ fun HistoryPriceCard(price: SettingEntity) {
 }
 
 @Composable
-fun UpdatePriceDialog(setting: SettingEntity, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
+fun UpdatePriceDialog(setting: PriceSetting, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
     var price by remember { mutableStateOf(setting.cost.toString()) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -294,10 +295,10 @@ fun ConfigurationScreenPreview() {
     RecconTheme {
         ConfigurationContent(
             uiState = ConfigurationUiState(
-                priceYesAliment = SettingEntity(1, "yes", 500, "active", "2026-01-01"),
-                priceNoAliment = SettingEntity(2, "no", 600, "active", "2026-01-01"),
-                workPrices = listOf(SettingEntity(3, "Jornal Diario", 45000, "active", "2026-01-01")),
-                archivedPrices = listOf(SettingEntity(4, "yes", 450, "archived", "2025-12-01")),
+                priceYesAliment = PriceSetting(1, "yes", 500, "active", "2026-01-01"),
+                priceNoAliment = PriceSetting(2, "no", 600, "active", "2026-01-01"),
+                workPrices = listOf(PriceSetting(3, "Jornal Diario", 45000, "active", "2026-01-01")),
+                archivedPrices = listOf(PriceSetting(4, "yes", 450, "archived", "2025-12-01")),
                 canAddWorkPrice = true
             ),
             onBack = {},

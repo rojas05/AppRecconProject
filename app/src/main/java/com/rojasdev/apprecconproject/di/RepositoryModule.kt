@@ -1,15 +1,15 @@
 package com.rojasdev.apprecconproject.di
 
 import com.rojasdev.apprecconproject.data.repository.AnalyticsRepositoryImpl
-import com.rojasdev.apprecconproject.data.repository.LaborRepository
 import com.rojasdev.apprecconproject.data.repository.LaborRepositoryImpl
-import com.rojasdev.apprecconproject.data.repository.CollectorRepository
 import com.rojasdev.apprecconproject.data.repository.CollectorRepositoryImpl
-import com.rojasdev.apprecconproject.data.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.data.repository.RecollectionRepositoryImpl
-import com.rojasdev.apprecconproject.data.repository.SettingsRepository
 import com.rojasdev.apprecconproject.data.repository.SettingsRepositoryImpl
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
+import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
+import com.rojasdev.apprecconproject.domain.repository.LaborRepository
+import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
+import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

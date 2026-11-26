@@ -1,14 +1,15 @@
 package com.rojasdev.apprecconproject.data.repository
 
+import com.rojasdev.apprecconproject.data.local.mapper.toDomain
 import com.rojasdev.apprecconproject.domain.model.DailyAnalyticsData
+import com.rojasdev.apprecconproject.domain.model.DailyCollection
+import com.rojasdev.apprecconproject.domain.model.DailyLabor
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
-import com.rojasdev.apprecconproject.domain.repository.LaborTotals
-import com.rojasdev.apprecconproject.legacy.data.dao.RecolectoresDao
-import com.rojasdev.apprecconproject.legacy.data.dao.RecollectionDao
-import com.rojasdev.apprecconproject.legacy.data.dao.SettingDao
-import com.rojasdev.apprecconproject.legacy.data.dao.WorkDao
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector
-import com.rojasdev.apprecconproject.legacy.data.dataModel.allWorkAndCollector
+import com.rojasdev.apprecconproject.domain.model.LaborTotals
+import com.rojasdev.apprecconproject.data.local.dao.RecolectoresDao
+import com.rojasdev.apprecconproject.data.local.dao.RecollectionDao
+import com.rojasdev.apprecconproject.data.local.dao.SettingDao
+import com.rojasdev.apprecconproject.data.local.dao.WorkDao
 import javax.inject.Inject
 
 class AnalyticsRepositoryImpl @Inject constructor(
@@ -19,19 +20,19 @@ class AnalyticsRepositoryImpl @Inject constructor(
 ) : AnalyticsRepository {
 
     override suspend fun getDailyData(date: String): DailyAnalyticsData {
-        val collectionRecords = mutableListOf<allCollecionAndCollector>()
-        val workRecords = mutableListOf<allWorkAndCollector>()
+        val collectionRecords = mutableListOf<DailyCollection>()
+        val workRecords = mutableListOf<DailyLabor>()
         
         val allIds = recolectoresDao.getAll()
         for (id in allIds) {
             val coll = recolectoresDao.getAllCollectorAndCollectionId("$date%", id.toInt())
             if (coll.isNotEmpty() && coll[0].name_recolector != null) {
-                collectionRecords.add(coll[0])
+                collectionRecords.add(coll[0].toDomain())
             }
             
             val work = recolectoresDao.getAllCollectorAndWorkId("$date%", id.toInt())
             if (work.isNotEmpty() && work[0].name_recolector != null) {
-                workRecords.add(work[0])
+                workRecords.add(work[0].toDomain())
             }
         }
 

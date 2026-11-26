@@ -31,7 +31,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
         getPricesWork()
 
         CoroutineScope(Dispatchers.IO).launch {
-            val count = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getPriceWorkCount()
+            val count = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getPriceWorkCount()
             launch(Dispatchers.Main) {
                 if (count > 6) {
                     binding.btnAddWork.visibility = View.GONE
@@ -108,9 +108,9 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
         editor.apply()
     }
 
-    private fun insertSettings(settings: com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity){
+    private fun insertSettings(settings: com.rojasdev.apprecconproject.data.local.entity.SettingEntity){
         CoroutineScope(Dispatchers.IO).launch{
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().insertConfig(settings)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().insertConfig(settings)
             launch {
                 setupRecyclerView()
                 getPricesWork()
@@ -120,7 +120,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
 
     private fun getPricesWork() {
         CoroutineScope(Dispatchers.IO).launch {
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getPriceWork()
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getPriceWork()
             launch(Dispatchers.Main) {
                 if (query.isNotEmpty()) {
                     Toast.makeText(this@ActivitySettings, query[0].feeding, Toast.LENGTH_SHORT).show()
@@ -151,7 +151,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
     private fun getNoAliment() {
         com.rojasdev.apprecconproject.legacy.controller.animatedAlert.animatedCv(binding.cvNoAliment)
         CoroutineScope(Dispatchers.IO).launch {
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAliment("no")
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAliment("no")
             launch(Dispatchers.Main) {
                 idNoAliment = query[0].Id
                 com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(query[0].cost) {
@@ -166,7 +166,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
         com.rojasdev.apprecconproject.legacy.controller.animatedAlert.animatedCv(binding.cvYesAliment)
         CoroutineScope(Dispatchers.IO).launch {
             val query =
-                com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAliment("yes")
+                com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAliment("yes")
             launch(Dispatchers.Main) {
                 idYesAliment = query[0].Id
                 com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(query[0].cost) {
@@ -178,9 +178,9 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
     }
 
 
-    private fun insertNewSetting(setting: com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity, ready: () -> Unit) {
+    private fun insertNewSetting(setting: com.rojasdev.apprecconproject.data.local.entity.SettingEntity, ready: () -> Unit) {
         val newSetting =
-            com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity(
+            com.rojasdev.apprecconproject.data.local.entity.SettingEntity(
                 null,
                 setting.feeding,
                 setting.cost,
@@ -188,8 +188,8 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
                 com.rojasdev.apprecconproject.legacy.controller.dateFormat.main()
             )
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().insertConfig(newSetting)
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao()
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().insertConfig(newSetting)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao()
                 .updateConfig(setting.Id, "archived")
             launch(Dispatchers.Main) {
                 ready()
@@ -204,7 +204,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
     private fun setupRecyclerView() {
         binding.rvSetTingHistory.setPadding(0, 0, 0, 0)
         CoroutineScope(Dispatchers.IO).launch {
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAlimentArchived()
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAlimentArchived()
             launch(Dispatchers.Main) {
                 binding.rvSetTingHistory.apply {
                     if (query.isEmpty()) {
@@ -242,7 +242,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
         val setPadding = height.div(3.9)
         binding.rvSetTingHistory.setPadding(0, 0, 0, setPadding.toInt())
         CoroutineScope(Dispatchers.IO).launch {
-            val query = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAlimentArchived()
+            val query = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivitySettings).SettingDao().getAlimentArchived()
             launch(Dispatchers.Main) {
                 binding.rvSetTingHistory.apply {
                     title = getString(com.rojasdev.apprecconproject.R.string.todo)
@@ -260,7 +260,7 @@ class ActivitySettings : androidx.appcompat.app.AppCompatActivity() {
         }
     }
 
-    private fun message(it: com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) {
+    private fun message(it: com.rojasdev.apprecconproject.data.local.entity.SettingEntity) {
         val message: String = if (it.feeding == "yes")
             getString(com.rojasdev.apprecconproject.R.string.yesFeeding)
         else

@@ -8,7 +8,7 @@ import java.util.Locale
 
 private val spanish: Locale = Locale.forLanguageTag("es-CO")
 
-/** Kilos of one collector over a set of collections (Room maps the query columns by name). */
+/** Kilos of one collector over a set of collections. */
 data class CollectorKg(val collectorId: Int, val kg: Double)
 
 /** One paid (archived) collection, flattened for the "Pagados" tab. */

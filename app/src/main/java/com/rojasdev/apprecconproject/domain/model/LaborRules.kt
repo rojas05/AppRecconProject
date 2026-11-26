@@ -1,16 +1,16 @@
 package com.rojasdev.apprecconproject.domain.model
 
-/** One jornal joined with its worker and activity price (Room maps the query columns by name). */
+/** One jornal joined with its worker and activity price. */
 data class LaborRow(
-    val PK_ID_Trabajo: Int,
-    val Fk_recolector: Int,
-    val name_recolector: String,
-    val actividad: String,
-    val cantidad: Int,
-    val Precio: Int,
-    val Estado: String,
-    val Fecha: String,
-    val Fk_Configuracion: Int
+    val id: Int,
+    val workerId: Int,
+    val workerName: String,
+    val activity: String,
+    val days: Int,
+    val price: Int,
+    val status: String,
+    val date: String,
+    val priceId: Int
 )
 
 data class LaborTotals(val days: Int, val amount: Double)
@@ -25,17 +25,17 @@ fun laborAmount(days: Int, price: Int): Double = days.toDouble() * price
 fun stepDays(current: Int, delta: Int): Int = (current + delta).coerceIn(1, 99)
 
 fun laborTotals(rows: List<LaborRow>) =
-    LaborTotals(rows.sumOf { it.cantidad }, rows.sumOf { laborAmount(it.cantidad, it.Precio) })
+    LaborTotals(rows.sumOf { it.days }, rows.sumOf { laborAmount(it.days, it.price) })
 
 /** Jornales grouped by day ("yyyy-MM-dd"), newest day first. */
 fun groupByDay(rows: List<LaborRow>): List<Pair<String, List<LaborRow>>> =
-    rows.groupBy { it.Fecha.take(10) }.toSortedMap(reverseOrder()).map { it.key to it.value }
+    rows.groupBy { it.date.take(10) }.toSortedMap(reverseOrder()).map { it.key to it.value }
 
 /** Unpaid jornales summed per worker (legacy getManAndWorkTotal), sorted by name. */
 fun payRows(pending: List<LaborRow>): List<LaborPayRow> =
-    pending.groupBy { it.Fk_recolector }.map { (id, own) ->
+    pending.groupBy { it.workerId }.map { (id, own) ->
         val t = laborTotals(own)
-        LaborPayRow(id, own.first().name_recolector, t.days, t.amount)
+        LaborPayRow(id, own.first().workerName, t.days, t.amount)
     }.sortedBy { it.name }
 
 data class LaborPaidItem(val workerId: Int, val name: String, val days: Int, val total: Double)
@@ -44,13 +44,13 @@ data class LaborPaidWeek(val start: String, val label: String, val items: List<L
 
 /** Paid jornales grouped by Monday-first week (newest first), then summed per worker. */
 fun laborPaidWeeks(rows: List<LaborRow>): List<LaborPaidWeek> =
-    rows.groupBy { weekStart(it.Fecha) }.toSortedMap(reverseOrder()).map { (start, inWeek) ->
+    rows.groupBy { weekStart(it.date) }.toSortedMap(reverseOrder()).map { (start, inWeek) ->
         LaborPaidWeek(
             start,
             weekLabel(start),
-            inWeek.groupBy { it.Fk_recolector }.map { (id, own) ->
+            inWeek.groupBy { it.workerId }.map { (id, own) ->
                 val t = laborTotals(own)
-                LaborPaidItem(id, own.first().name_recolector, t.days, t.amount)
+                LaborPaidItem(id, own.first().workerName, t.days, t.amount)
             }.sortedByDescending { it.total }
         )
     }

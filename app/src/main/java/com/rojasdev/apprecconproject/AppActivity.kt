@@ -25,7 +25,7 @@ import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.ads.MobileAds
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import com.rojasdev.apprecconproject.data.repository.SettingsRepository
+import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
 import com.rojasdev.apprecconproject.legacy.notification.AlarmNotifications
 import com.rojasdev.apprecconproject.ui.AppNavigation
 import com.rojasdev.apprecconproject.ui.Routes

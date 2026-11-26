@@ -10,9 +10,9 @@ import com.rojasdev.apprecconproject.databinding.AlertAddWorkBinding
 
 class alertUpdateWork(
     private var collector: String,
-    private var work: com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity,
-    var prices: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity) -> Unit
+    private var work: com.rojasdev.apprecconproject.data.local.entity.WorkEntity,
+    var prices: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.WorkEntity) -> Unit
 ): androidx.fragment.app.DialogFragment()  {
 
     private lateinit var adapterSpiner : com.rojasdev.apprecconproject.legacy.adapters.adapterSwiper
@@ -79,7 +79,7 @@ class alertUpdateWork(
         val price = binding.sPrice.selectedItemId
 
         val workRegister =
-            com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity(
+            com.rojasdev.apprecconproject.data.local.entity.WorkEntity(
                 null,
                 workDay,
                 work,

@@ -69,6 +69,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.components.AD_UNIT_HOME
 import com.rojasdev.apprecconproject.ui.components.AdBanner
+import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Ink
 import com.rojasdev.apprecconproject.ui.theme.Paper

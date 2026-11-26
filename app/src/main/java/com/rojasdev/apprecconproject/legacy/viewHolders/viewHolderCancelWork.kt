@@ -11,7 +11,7 @@ class viewHolderCancelWork( var view: View): RecyclerView.ViewHolder(view) {
 
     @SuppressLint("SetTextI18n")
     fun render(
-        item: com.rojasdev.apprecconproject.legacy.data.dataModel.workMen
+        item: com.rojasdev.apprecconproject.data.local.model.workMen
     ){
 
 
