@@ -15,6 +15,7 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S11. "sobre el icono de compartir puedes usar lo que ya brinda android studio": share actions use the Material icon `Icons.Outlined.Share` (material-icons-extended), not the custom compartir_chat drawing.
 - S12. "SI continua con el punto 1 y luego con el t6": plan §4 data items: DAOs read with `Flow` so screens update by themselves after inserts/edits, exposed with `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), initial)` (plan §5); `exportSchema = true` and a Room migration test (v1 → v2, no data loss). Then T6.
 - S13. Excel export decision (user, 2026-11-26): "La que mires como mejor opcion que se pueda escalar pero en telefonos viejos tambien funcione, como la la version basica y pro" → lightweight XLSX writer without dependencies (keeps minSdk 23), behind a domain interface (report exporter) with the implementation in data/, so Reccon Pro can extend or swap it without touching UI. PDF uses the native `android.graphics.pdf.PdfDocument` (plan §3).
+- S14. "Y mejorar tambien los imagenes de estados de vacio se me ocurres un coco recolector para la section de recoleccion y en contabilidad un cuadreno o representando algo el cuaderno ce contabilidad, y tengo un recuerso que me gustaria mejorrlo para el estdo de carga de la app "C:\Users\Usuario\Downloads\gemini_generated_video_ca75052b.mp4" lo puedes mejoresr si lo hacemos un gif o lo rediseñas y mejoras para usaro en la app": design first (board "Estados vacíos y carga"), then implement in the app; loading = redesigned animation (cherries falling into the coco) drawn in Compose, GIF/MP4 only as previews.
 - S6. Plan constraints: 100% Compose, minSdk 23, DB schema unchanged unless migrated, no new dependency without need.
 
 ## Tasks
@@ -27,13 +28,15 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T13 (S12) DAOs with Flow + stateIn, exportSchema, migration test — delegated writer (long-session backstop) — commit: 476e59c (verified)
 - [x] T6a (S5, S11, S13) V8 Informes: weekly/monthly/annual PDF (PdfDocument) + Excel (lightweight XLSX) behind a domain exporter, save (SAF) and share (FileProvider) — delegated writer — commit: 2cccdc4
 - [x] T6b (S5, S11) V7 calendar + V9 comprobante with "Ver comprobante" entry points — delegated writer after T6a — commit: 7522de4
-- [ ] T7 (S5, S9, S10) V10/V16–V18 Configuración (theme, backup export) and precios (validity date, history, update) — delegated writer — in progress
+- [x] T7 (S5, S9, S10) V10/V16–V18 Configuración (theme, backup export) and precios (validity date, history, update) — delegated writer — commit: 6aa898e
 - [x] T8 (S7, S8) Single Activity, Splash v5 (core-splashscreen), permissions, alarm, UMP consent + AdMob banner on Inicio — inline — commit: 7282b94
 - [x] T9 (S8) Welcome screen (first run) — inline — commit: 7282b94
 - [x] T10 (S9) Three app icons + picker in Configuración — inline — commit: 7282b94
 
 - [x] T11 (S10, S6) Architecture cleanup (layers, domain models + mappers, ViewModels without DAOs, data/local, Hilt, plan §4/§5 on touched code) — delegated writer (long-session backstop) — commit: bdfac72
 - [x] T12 (S10) UI strings to strings.xml — delegated writer after T11 — commits: 08eaa3d, 7f6f6cd
+
+- [ ] T14 (S14) Empty states (coco recolector, cuaderno de contabilidad) + loading animation in the app (Compose Canvas, no library) — after design + T7 — pending
 
 ## Log
 
@@ -69,3 +72,5 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L28 (2026-11-26) User: "Puedes rediseñarlos para que se alinean al nuevo diseño y se mira mas moderlo y minimalista". Sent to the design subagent: keep the metaphors, geometric minimal shapes, 2–3 brand colours, stroke-2 line icons at 24 dp, flat shapes on soft tinted circles at large sizes, farmers as hat+shoulders avatars, robot as rounded blocks with a coffee-leaf antenna; replace in place, keep old→new.
 - L29 (2026-11-26) Design subagent: new board "Assets · ilustraciones" (AssetsIlustraciones.dc.html, x=9720 y=14000) in artifact version 1795720274-d1f8; old→new for drumstick (con/sin), robot empty state, recolector/recolectora/jornalero avatars; SVGs in docs/producto/assets/app-illustrations/ (6) and new 24 dp drumstick icons. Parent rendered the six SVGs and the two icons: flat minimal, legible. Notes: yellow drumstick (brand palette) vs roasted brown is an open owner choice; drumstick SVGs use rotate groups and avatars clipPath (flatten when converting to VectorDrawable). Waiting for the owner before T7.
 - L30 (2026-11-26) User: "Ajusta esos detalles". Board version 1795720592-bdab: roasted-brown drumstick (rotate flattened), braids over the shoulders, clear hoe, pointer text fixed. Parent render check OK; 24 dp drumstick line icon is thin at 24 px (bolder if needed in the app). Proceeding with T7 (assets were the "antes").
+- L31 (2026-11-26) Video inspected (copied to scratch): 1280×720, 24 fps, 10 s, audio; grey bucket with dark coffee beans falling in bursts; checkerboard baked into pixels (no alpha) → not usable as-is. Decision (parent, proportional): redesign as a brand-style Compose Canvas animation (no GIF decoder/Lottie dependency, crisp, dark-mode aware); GIF/MP4 only for the board. Design subagent launched for empty states + animation spec; implementation = T14 after T7.
+- L32 (2026-11-26) T7 by writer (6aa898e): V10 (prices, theme persisted in SharedPreferences "reccon_settings" with system default, icon picker, backup export via PRAGMA wal_checkpoint(TRUNCATE) + file copy to SAF), V16 prices, V17 history (derived end dates and rises), V18 keypad sheet; routes configuracion, precios, precios/historial; Inicio "Actualizar" → precios. Legacy kept: archive + new active price, work price limit 5 (legacy AlertAddPriceWork), first-run registration. Deviations: keypad "000" instead of ","; no grouped multi-price row; restore not implemented (out of scope, item 1). PriceRulesTest 11 (RED observed). Parent: checked the checkpoint cursor is stepped (moveToFirst); build + 71 tests green; hash unchanged; no DAO/entity changes.
