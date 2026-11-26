@@ -2,6 +2,7 @@
 androidApplicationVersion = "9.2.1"
 androidLibraryVersion = "9.2.1"
 kotlin = "2.4.21"
+kotlinxSerialization = "1.13.0"
 kspVersion = "2.3.9"
 googleServices = "4.5.0"
 hilt = "2.60.1"
@@ -59,6 +60,7 @@ androidx-material-icons-extended = { group = "androidx.compose.material", name =
 androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activityKtxVersion" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycleVersion" }
 androidx-navigation-compose = { group = "androidx.navigation", name = "navigation-compose", version.ref = "navigationVersion" }
+kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "kotlinxSerialization" }
 
 # Database
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "roomKtxVersion" }
@@ -102,3 +104,4 @@ google-services = { id = "com.google.gms.google-services", version.ref = "google
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
