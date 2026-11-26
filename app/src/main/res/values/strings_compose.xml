@@ -396,9 +396,10 @@
     <string name="help_support_unavailable">Disponible cuando acepte el uso de anuncios.</string>
     <string name="help_support_error">No se pudo cargar el anuncio. Intente más tarde.</string>
     <string name="help_facebook_button">Únase a nuestra comunidad en Facebook</string>
-    <string name="help_no_facebook">No tiene instalado un navegador o Facebook</string>
+    <string name="help_no_facebook">No tiene instalado un navegador o la aplicación</string>
     <string name="help_version">Reccon versión %1$s</string>
     <string name="help_social_title">Nuestras redes y página web</string>
     <string name="help_social_body">Novedades, guías y contacto de Reccon.</string>
+    <string name="help_tiktok_button">Síganos en TikTok: @reccon242</string>
     <string name="help_website_button">Página web: reccon-web.vercel.app</string>
 </resources>

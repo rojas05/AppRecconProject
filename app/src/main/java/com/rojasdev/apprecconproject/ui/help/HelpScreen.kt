@@ -118,7 +118,7 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
 
             // Our social networks and website.
             HelpCard(null, R.string.help_social_title, R.string.help_social_body) {
-                listOf(FACEBOOK_URL to R.string.help_facebook_button, WEBSITE_URL to R.string.help_website_button).forEach { (url, label) ->
+                listOf(FACEBOOK_URL to R.string.help_facebook_button, TIKTOK_URL to R.string.help_tiktok_button, WEBSITE_URL to R.string.help_website_button).forEach { (url, label) ->
                     TextButton(onClick = {
                         try {
                             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
