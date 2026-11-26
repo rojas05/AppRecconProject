@@ -5,6 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.rojasdev.apprecconproject.ui.receipt.openCollectionReceipt
 
 /** Every Recolección route (V2, V3, V4, V11, V13–V15). Entry route: "recoleccion". */
 fun NavGraphBuilder.recollectionGraph(navController: NavHostController) {
@@ -12,7 +13,8 @@ fun NavGraphBuilder.recollectionGraph(navController: NavHostController) {
         RecollectionScreen(
             onBack = { navController.popBackStack() },
             onOpenCollector = { navController.navigate("recoleccion/recolector/$it") },
-            onGoReports = { navController.navigate("informes") }
+            onGoReports = { navController.navigate("informes") },
+            onOpenReceipt = { id, week -> navController.openCollectionReceipt(id, week) }
         )
     }
     composable(

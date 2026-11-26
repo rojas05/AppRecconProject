@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.data.export
 
 import android.content.Context
+import com.rojasdev.apprecconproject.domain.model.Receipt
 import com.rojasdev.apprecconproject.domain.model.Report
 import com.rojasdev.apprecconproject.domain.repository.ReportExporter
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -17,4 +18,7 @@ class ReportExporterImpl @Inject constructor(
 
     override suspend fun exportXlsx(report: Report, out: OutputStream) =
         withContext(Dispatchers.IO) { XlsxWriter.write(reportSheets(context, report), out) }
+
+    override suspend fun exportReceiptPdf(receipt: Receipt, out: OutputStream) =
+        withContext(Dispatchers.IO) { ReceiptPdfWriter(context).write(receipt, out) }
 }

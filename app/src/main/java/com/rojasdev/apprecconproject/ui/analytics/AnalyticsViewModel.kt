@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.usecase.GetAnalyticsDataUseCase
 import com.rojasdev.apprecconproject.domain.model.DailyCollection
 import com.rojasdev.apprecconproject.domain.model.DailyLabor
+import com.rojasdev.apprecconproject.domain.model.MarkedDay
+import com.rojasdev.apprecconproject.domain.model.leadingBlanks
+import com.rojasdev.apprecconproject.domain.model.markedDays
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,21 +21,13 @@ import java.text.SimpleDateFormat
 import java.util.*
 import javax.inject.Inject
 
-data class CalendarDay(
-    val date: String,
-    val dayOfMonth: String,
-    val isSelected: Boolean = false,
-    val hasCollection: Boolean = false,
-    val hasWork: Boolean = false,
-    val isCurrentMonth: Boolean = true
-)
-
 data class AnalyticsUiState(
     val selectedDate: String = "",
     val currentMonth: Int = 0, // 1-12
     val currentYear: Int = 0,
-    val monthName: String = "",
-    val calendarDays: List<CalendarDay> = emptyList(),
+    /** Empty cells before the 1st (Monday-first grid). */
+    val leadingBlanks: Int = 0,
+    val calendarDays: List<MarkedDay> = emptyList(),
     val dailyCollectionRecords: List<DailyCollection> = emptyList(),
     val dailyWorkRecords: List<DailyLabor> = emptyList(),
     val totalKg: Double = 0.0,
@@ -47,7 +42,7 @@ class AnalyticsViewModel @Inject constructor(
     getAnalyticsDataUseCase: GetAnalyticsDataUseCase
 ) : ViewModel() {
 
-    private val selectedDate = MutableStateFlow(SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(Date()))
+    private val selectedDate = MutableStateFlow(SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()))
 
     /** Visible month as (year, month 1-12). */
     private val month = MutableStateFlow(Calendar.getInstance().let { it.get(Calendar.YEAR) to it.get(Calendar.MONTH) + 1 })
@@ -59,23 +54,12 @@ class AnalyticsViewModel @Inject constructor(
         getAnalyticsDataUseCase.observeDatesWithActivity(),
         selectedDate.flatMapLatest { getAnalyticsDataUseCase.observeDailyData(it) }
     ) { date, (year, monthOfYear), (collectionDates, workDates), data ->
-        val first = Calendar.getInstance().apply { set(year, monthOfYear - 1, 1) }
-        val days = (1..first.getActualMaximum(Calendar.DAY_OF_MONTH)).map { i ->
-            val dateStr = String.format("%04d-%02d-%02d", year, monthOfYear, i)
-            CalendarDay(
-                date = dateStr,
-                dayOfMonth = i.toString(),
-                isSelected = dateStr == date,
-                hasCollection = dateStr in collectionDates,
-                hasWork = dateStr in workDates
-            )
-        }
         AnalyticsUiState(
             selectedDate = date,
             currentMonth = monthOfYear,
             currentYear = year,
-            monthName = SimpleDateFormat("MMMM", Locale("es", "ES")).format(first.time).uppercase(),
-            calendarDays = days,
+            leadingBlanks = leadingBlanks(year, monthOfYear),
+            calendarDays = markedDays(year, monthOfYear, collectionDates.toSet(), workDates.toSet()),
             dailyCollectionRecords = data.collectionRecords,
             dailyWorkRecords = data.workRecords,
             totalKg = data.totalKg,
@@ -89,6 +73,10 @@ class AnalyticsViewModel @Inject constructor(
     fun onDateSelected(date: String) {
         selectedDate.value = date
     }
+
+    fun selectMonth(monthOfYear: Int) = month.update { (y, _) -> y to monthOfYear }
+
+    fun selectYear(year: Int) = month.update { (_, m) -> year to m }
 
     fun nextMonth() = month.update { (y, m) -> if (m == 12) y + 1 to 1 else y to m + 1 }
 

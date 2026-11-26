@@ -86,6 +86,7 @@ fun LaborScreen(
     onBack: () -> Unit,
     onGoReports: () -> Unit,
     onGoSettings: () -> Unit,
+    onOpenReceipt: (workerId: Int, weekStart: String) -> Unit,
     viewModel: LaborViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -143,7 +144,7 @@ fun LaborScreen(
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             LaborHeader(state, tab, onBack, onPay = { showPay = true })
-            if (tab == 0) PendingList(state, onEdit = { editing = it }) else PaidList(state)
+            if (tab == 0) PendingList(state, onEdit = { editing = it }) else PaidList(state, onOpenReceipt)
         }
     }
 
@@ -299,7 +300,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
 }
 
 @Composable
-private fun PaidList(state: LaborUiState) {
+private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) {
     if (!state.isLoading && state.paidWeeks.isEmpty()) {
         EmptyState(stringResource(R.string.labor_empty_paid))
         return
@@ -314,7 +315,11 @@ private fun PaidList(state: LaborUiState) {
                 Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             items(week.items, key = { "${week.start}-${it.workerId}" }) { paid ->
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                Surface(
+                    onClick = { onOpenReceipt(paid.workerId, week.start) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
                     Row(
                         Modifier.fillMaxWidth().padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -327,6 +332,11 @@ private fun PaidList(state: LaborUiState) {
                                 stringResource(R.string.labor_days_count, paid.days),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                stringResource(R.string.receipt_view),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = RecconTheme.colors.labor.onSoft
                             )
                         }
                         Text(money(paid.total), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))

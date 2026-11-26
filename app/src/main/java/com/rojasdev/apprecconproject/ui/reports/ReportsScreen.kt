@@ -1,7 +1,6 @@
 package com.rojasdev.apprecconproject.ui.reports
 
 import android.content.Context
-import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -54,15 +53,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.FileProvider
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.ReportPeriod
 import com.rojasdev.apprecconproject.domain.repository.StoredReport
+import com.rojasdev.apprecconproject.ui.common.MIME_PDF
+import com.rojasdev.apprecconproject.ui.common.MIME_XLSX
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.theme.Ink
@@ -78,22 +79,12 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private const val FILE_AUTHORITY = "com.rojasdev.apprecconproject.fileprovider"
-private const val MIME_PDF = "application/pdf"
-private const val MIME_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 private val spanish: Locale = Locale.forLanguageTag("es-CO")
 
 private fun mimeOf(name: String) = if (name.endsWith(".xlsx")) MIME_XLSX else MIME_PDF
 
-private fun share(context: Context, report: StoredReport, chooserTitle: String) {
-    val uri = FileProvider.getUriForFile(context, FILE_AUTHORITY, File(report.path))
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = mimeOf(report.name)
-        putExtra(Intent.EXTRA_STREAM, uri)
-        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-    }
-    context.startActivity(Intent.createChooser(send, chooserTitle))
-}
+private fun share(context: Context, report: StoredReport, chooserTitle: String) =
+    shareFile(context, File(report.path), mimeOf(report.name), chooserTitle)
 
 /** V8 Informes: weekly, monthly or annual report with a preview, PDF/Excel generation, save and share. */
 @Composable

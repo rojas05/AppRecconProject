@@ -9,6 +9,7 @@ import com.rojasdev.apprecconproject.ui.analytics.AnalyticsScreen
 import com.rojasdev.apprecconproject.ui.configuration.ConfigurationScreen
 import com.rojasdev.apprecconproject.ui.labor.laborGraph
 import com.rojasdev.apprecconproject.ui.main.MainScreen
+import com.rojasdev.apprecconproject.ui.receipt.receiptGraph
 import com.rojasdev.apprecconproject.ui.recollection.recollectionGraph
 import com.rojasdev.apprecconproject.ui.reports.ReportsScreen
 import com.rojasdev.apprecconproject.ui.welcome.WelcomeScreen
@@ -45,8 +46,12 @@ fun AppNavigation(startDestination: String, openRoute: String?, adsReady: Boolea
         }
         recollectionGraph(navController)
         laborGraph(navController)
+        receiptGraph(navController)
         composable(Routes.REPORTS_CALENDAR) {
-            AnalyticsScreen(onBack = { navController.popBackStack() })
+            AnalyticsScreen(
+                onBack = { navController.popBackStack() },
+                onOpenReports = { navController.navigate("informes") }
+            )
         }
         composable("informes") {
             ReportsScreen(onBack = { navController.popBackStack() })

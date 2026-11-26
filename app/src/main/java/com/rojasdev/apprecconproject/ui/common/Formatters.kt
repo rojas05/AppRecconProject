@@ -36,6 +36,20 @@ internal fun compactMoney(value: Double): String =
 
 private fun isoDate(date: String) = SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(date.take(10))!!
 
+/** "24 de noviembre de 2026" for a "yyyy-MM-dd..." date. */
+internal fun longDate(date: String): String =
+    SimpleDateFormat("d 'de' MMMM 'de' yyyy", spanish).format(isoDate(date))
+
+/** "24 nov." for a "yyyy-MM-dd..." date. */
+internal fun shortDay(date: String): String = SimpleDateFormat("d MMM", spanish).format(isoDate(date))
+
+/** "noviembre de 2026" for a "yyyy-MM-dd..." date. */
+internal fun monthYear(date: String): String = SimpleDateFormat("MMMM 'de' yyyy", spanish).format(isoDate(date))
+
+/** The 12 month names, January first ("Enero"…). */
+internal fun monthNames(): List<String> =
+    java.text.DateFormatSymbols(spanish).months.take(12).map { it.replaceFirstChar { c -> c.titlecase(spanish) } }
+
 /** "Lunes" for a "yyyy-MM-dd..." date. */
 internal fun weekdayName(date: String): String =
     SimpleDateFormat("EEEE", spanish).format(isoDate(date)).replaceFirstChar { it.titlecase(spanish) }

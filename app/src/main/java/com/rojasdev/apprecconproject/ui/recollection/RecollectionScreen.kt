@@ -70,6 +70,7 @@ fun RecollectionScreen(
     onBack: () -> Unit,
     onOpenCollector: (Int) -> Unit,
     onGoReports: () -> Unit,
+    onOpenReceipt: (collectorId: Int, weekStart: String) -> Unit,
     viewModel: RecollectionViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -132,7 +133,7 @@ fun RecollectionScreen(
                     onDelete = { deleteFor = it }
                 )
             } else {
-                PaidList(state)
+                PaidList(state, onOpenReceipt)
             }
         }
     }
@@ -315,7 +316,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
 }
 
 @Composable
-private fun PaidList(state: RecollectionUiState) {
+private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) -> Unit) {
     if (!state.isLoading && state.paidWeeks.isEmpty()) {
         EmptyState(stringResource(R.string.recollection_empty_paid))
         return
@@ -331,7 +332,11 @@ private fun PaidList(state: RecollectionUiState) {
                 Text(weekLabel(week.start, week.end), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold))
             }
             items(week.items, key = { "${week.start}-${it.collectorId}" }) { paid ->
-                Surface(shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                Surface(
+                    onClick = { onOpenReceipt(paid.collectorId, week.start) },
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.surface
+                ) {
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(14.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -348,8 +353,12 @@ private fun PaidList(state: RecollectionUiState) {
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+                            Text(
+                                stringResource(R.string.receipt_view),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.onSoft
+                            )
                         }
-                        // "Ver comprobante" belongs to V9 (a later task): no entry point yet.
                         Text(money(paid.total), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     }
                 }

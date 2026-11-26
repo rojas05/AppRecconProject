@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import com.rojasdev.apprecconproject.domain.model.Receipt
 import com.rojasdev.apprecconproject.domain.model.Report
 import java.io.OutputStream
 
@@ -10,4 +11,7 @@ interface ReportExporter {
 
     /** Writes an .xlsx workbook to [out]; the caller closes the stream. */
     suspend fun exportXlsx(report: Report, out: OutputStream)
+
+    /** Writes the signed payment receipt (V9) as a PDF to [out]; the caller closes the stream. */
+    suspend fun exportReceiptPdf(receipt: Receipt, out: OutputStream)
 }

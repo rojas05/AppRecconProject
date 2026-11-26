@@ -200,16 +200,10 @@
 
     <!-- analytics -->
     <string name="analytics_title">CONTABILIDAD</string>
-    <string name="analytics_export_cd">Exportar</string>
     <string name="analytics_section_recollection">RECOLECCIÓN</string>
     <string name="analytics_section_labor">TRABAJOS / JORNALES</string>
     <string name="analytics_empty_day">No hay registros para este día</string>
-    <string name="analytics_total_kg">Recolección: \n %1$s Kg</string>
-    <string name="analytics_total_pay">Pago: \n $%1$d</string>
-    <string name="analytics_calendar_title">CALENDARIO DE RECOLECCIÓN</string>
-    <string name="analytics_daily_summary">RESUMEN DIARIO</string>
     <string name="analytics_not_available">N/A</string>
-    <string name="analytics_record_kg">%1$s Kg recolectados</string>
     <string name="analytics_default_activity">Trabajo</string>
     <string-array name="analytics_weekday_initials">
         <item>L</item>
@@ -303,4 +297,33 @@
     <string name="report_summary_by_month">Resumen por mes</string>
     <string name="report_labor_section">Jornales del período</string>
     <string name="report_no_data">Sin registros en este período.</string>
+
+    <!-- V7 calendar and V9 receipt -->
+    <string name="calendar_of_year">del año</string>
+    <string name="calendar_generate_report">Generar informe</string>
+    <string name="calendar_activities">Actividades realizadas</string>
+    <string name="calendar_legend_collection">Recolección</string>
+    <string name="calendar_legend_labor">Jornales</string>
+    <string name="calendar_paid_kg">%1$s kg</string>
+    <string name="calendar_labor_days">%1$d jornales</string>
+    <string name="calendar_day_collection_detail">%1$s kg · %2$s</string>
+    <string name="calendar_prev_month_cd">Mes anterior</string>
+    <string name="calendar_next_month_cd">Mes siguiente</string>
+    <string name="receipt_view">Ver comprobante</string>
+    <string name="receipt_title">Comprobante de pago</string>
+    <string name="receipt_paid">Pagado</string>
+    <string name="receipt_collector">Recolector</string>
+    <string name="receipt_worker">Trabajador</string>
+    <string name="receipt_week">Semana</string>
+    <string name="receipt_total">Total pagado</string>
+    <string name="receipt_signed">Firmado por Reccon</string>
+    <string name="receipt_line_detail">%1$s · %2$s</string>
+    <string name="receipt_share">Compartir</string>
+    <string name="receipt_pdf">PDF</string>
+    <string name="receipt_share_cd">Compartir comprobante</string>
+    <string name="receipt_share_chooser">Compartir comprobante</string>
+    <string name="receipt_saved">Comprobante guardado</string>
+    <string name="receipt_error">No se pudo generar el comprobante</string>
+    <string name="receipt_not_found">No hay pagos para esta semana</string>
+    <string name="receipt_jornal_unit">%1$s jornales</string>
 </resources>
