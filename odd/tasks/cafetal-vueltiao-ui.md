@@ -55,6 +55,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 
 - S45. Help/contact (user, 2026-11-27): "mejorar la interfaz de contacto y de como se muestran nuestra redes, que se meustre mas profesional y se alinen a estilo de la app" with design skills; Informes with the same custom header as the other sections.
 
+- S46. In-app notices (user, 2026-11-27): asked "Y sobre los avisos dentro de la app, como quedaron, solo con un toast?"; after the proposal (Reccon notice: module colour + check for success, alert tone + warning icon for errors, rounded, larger Outfit text, floating above the bottom bar, longer duration, contrasting action) answered "Si y la app esta usando material desing 3, y sobre el diseño ayudate de skills".
+
 ## Tasks
 
 - [x] T1 (S3, S6) Theme: colours, Sora/Outfit bundled fonts, shapes, dark scheme — inline — commit: 875eafd
@@ -113,6 +115,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T39 (S41, S42) Calendar grid lines, compact (week) mode, recolección/jornales icons; Informes bottom bar — delegated writer (Writer trigger a; surface ui/analytics, ui/reports/InformesScreen) — commit: 0c2a39d
 
 - [x] T40 (S45) Ayuda y contacto redesigned with the design skill, social networks presented professionally in the app style — delegated writer (Writer trigger a: parallel to T39; surface ui/help) — commit: 4a8a837
+
+- [ ] T41 (S46) RecconSnackbar (Material 3 Snackbar styled per kind and module) in every screen with notices — delegated writer (long-session backstop; one unit across ui/*) — commit:
 
 ## Log
 
@@ -201,3 +205,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L79 (2026-11-27) T37 by writer (f9d5c3f): RecconTopBar rewritten as ModuleBand (solid accent, shared ContourTexture moved from MainScreen, 32 dp bottom radius, Fredoka 28 sp title, onAccentColor), Recolección/collector detail/Jornales headers on it, Pagar inverted; Home tiles IntrinsicSize.Min + fillMaxHeight; first rounded-rect path removed from ill_robot, ill_empty_* (day and night). Parent: robot white body → #D7EBD3 (it vanished on paper). Informes header covered by RecconTopBar. T38 by writer (1e9433e): PriceKeypad/PriceDisplay shared by PriceSetup (tappable cards, no system keyboard) and the update sheet (header in the price colour, current price, keypad, "Guardar precio"). Parent restored the legacy "¡Importante!" note (one line) and the "pasa a Precios anteriores" note the writer had dropped. 163 unit tests + assembleDebug green. Not seen on a device (emulator closed at the owner's request).
 - L80 (2026-11-27) User: "Se me olvido mensionar que se ayude de skills de diseño para un mejor resultado de las que tenemos, ademas de mejorar la interfaz de contacto y de como se muestran nuestra redes, que se meustre mas profesional y se alinen a estilo de la app, ademma la interfaz de informes deberia tener el mismostilode caberzera personalizado que las otras sesciones" → S45, T40.
 - L81 (2026-11-27) T39 by writer (0c2a39d): CalendarRules.weekOf (RED observed), grid hairlines, today outlined, Ver semana/Ver mes with week arrows (shiftWeek), ic_coffee_cherry/ic_hoe under days, legend and section titles, Informes bar 80 dp with pill indicator. Parent: the month/year dropdowns moved only the grid (week view and day panel stayed on the old day) → dayInMonth (clamped day number, RED observed) used by selectMonth/selectYear/next/previous. T40 by writer (4a8a837): Ayuda redesigned (contact hero + WhatsApp button + number as text, Nuestras redes card with new ic_social_* glyphs, module-tile guide, collapsible FAQ, Apoye a Reccon, version), help strings moved to strings_help.xml; design guidance from ui-ux-pro-max pro-rules and frontend-design. Seam check: 164 unit tests + assembleDebug + assembleRelease green; no mojibake. Not seen on a device (emulator closed at the owner's request). Risk: none (UI, pure calendar rules).
+- L82 (2026-11-27) Verified: no Toast outside legacy; 8 screens use the default Material 3 Snackbar (grey, no icon, success = error). Material 3 confirmed (androidx.compose.material3 via BOM 2026.09.00, 35 ui files, 0 Material 2 imports, MaterialTheme in ui/theme/Theme.kt). T41 delegated with the ui-ux-pro-max guidance.
