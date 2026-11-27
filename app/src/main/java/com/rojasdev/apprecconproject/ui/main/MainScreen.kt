@@ -72,6 +72,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -234,7 +235,7 @@ private fun TodayHeroCard(uiState: MainUiState) {
                 }
             }
             Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                HeroChip(stringResource(R.string.home_collectors_count, uiState.activeCollectors))
+                HeroChip(pluralStringResource(R.plurals.home_collectors_count, uiState.activeCollectors, uiState.activeCollectors))
                 HeroChip(stringResource(R.string.home_pending_payment, formatNumber(uiState.pendingPayment)))
             }
         }
@@ -369,7 +370,7 @@ private fun RecollectionTile(uiState: MainUiState, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.home_recollection_title), style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
                 Text(
-                    stringResource(R.string.home_recollection_caption, uiState.activeCollectors, formatNumber(uiState.kgToday)),
+                    pluralStringResource(R.plurals.home_recollection_caption, uiState.activeCollectors, uiState.activeCollectors, formatNumber(uiState.kgToday)),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

@@ -6,7 +6,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -99,7 +99,7 @@ fun ModuleBottomBar(
                     colors = itemColors
                 )
                 tab(0)
-                Box(Modifier.weight(1f).fillMaxHeight(), contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.weight(1f).height(BAR_HEIGHT), contentAlignment = Alignment.BottomCenter) {
                     if (actionVisible) {
                         Text(
                             actionLabel,
@@ -132,3 +132,6 @@ fun ModuleBottomBar(
 
 private val ACTION_SIZE = 62.dp
 private val ACTION_RAISE = 22.dp
+
+// NavigationBar content height; the middle slot must not fill the Scaffold slot, which is the whole screen.
+private val BAR_HEIGHT = 80.dp

@@ -49,12 +49,18 @@
     <string name="home_reports_caption">esta semana · calendario y PDF</string>
     <string name="home_collected_today">Recolectado hoy</string>
     <string name="home_last_7_days">últimos 7 días</string>
-    <string name="home_collectors_count">%1$d recolectores</string>
+    <plurals name="home_collectors_count">
+        <item quantity="one">%1$d recolector</item>
+        <item quantity="other">%1$d recolectores</item>
+    </plurals>
     <string name="home_pending_payment">$ %1$s por pagar</string>
     <string name="home_price_per_kilo">Precio por kilo</string>
     <string name="home_update">Actualizar</string>
     <string name="home_recollection_title">Recolección</string>
-    <string name="home_recollection_caption">%1$d recolectores · %2$s kg hoy</string>
+    <plurals name="home_recollection_caption">
+        <item quantity="one">%1$d recolector · %2$s kg hoy</item>
+        <item quantity="other">%1$d recolectores · %2$s kg hoy</item>
+    </plurals>
 
     <!-- recollection -->
     <string name="recollection_title">Recolección</string>

@@ -328,7 +328,7 @@ private fun CollectorCard(row: CollectorRow, avatar: CollectorAvatar?, onOpen: (
                             else -> stringResource(R.string.recollection_no_record_today)
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = colors.onAccent.copy(alpha = 0.85f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }
@@ -393,13 +393,13 @@ private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) ->
                         Box(
                             Modifier.size(46.dp).background(colors.soft, RoundedCornerShape(16.dp)),
                             contentAlignment = Alignment.Center
-                        ) { Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, tint = colors.onAccent) }
+                        ) { Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, tint = colors.onSoft) }
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
                                 stringResource(R.string.common_kg_value, formatNumber(paid.kg)),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = colors.onAccent.copy(alpha = 0.85f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Text(
                                 stringResource(R.string.receipt_view),
