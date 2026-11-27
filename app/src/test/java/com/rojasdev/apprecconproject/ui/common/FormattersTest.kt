@@ -32,8 +32,8 @@ class FormattersTest {
 
     @Test
     fun compactMoneyUsesMillionsOnlyAboveAMillion() {
-        assertEquals("$ 873.600", compactMoney(873_600.0))
-        assertEquals("$ 1,55 M", compactMoney(1_550_000.0))
+        assertEquals("$ 873.600", compactMoney(873_600.0))
+        assertEquals("$ 1,55 M", compactMoney(1_550_000.0))
     }
 
     @Test

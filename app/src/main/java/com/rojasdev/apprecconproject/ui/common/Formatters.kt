@@ -37,9 +37,10 @@ internal fun formatNumber(value: Double): String =
     DecimalFormat("#,##0.#", DecimalFormatSymbols(spanish)).format(value)
 
 /** "$ 873.600" under a million, "$ 1,55 M" above. */
+/** No-break spaces keep "$" and "M" on the same line as the figure. */
 internal fun compactMoney(value: Double): String =
-    if (value >= 1_000_000) "$ ${DecimalFormat("0.##", DecimalFormatSymbols(spanish)).format(value / 1_000_000)} M"
-    else "$ ${DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(value)}"
+    if (value >= 1_000_000) "$ ${DecimalFormat("0.##", DecimalFormatSymbols(spanish)).format(value / 1_000_000)} M"
+    else "$ ${DecimalFormat("#,##0", DecimalFormatSymbols(spanish)).format(value)}"
 
 /** "24 de noviembre de 2026" for a "yyyy-MM-dd..." date. */
 internal fun longDate(date: String): String =
