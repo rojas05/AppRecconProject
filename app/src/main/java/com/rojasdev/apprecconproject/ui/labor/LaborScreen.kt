@@ -26,13 +26,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.rojasdev.apprecconproject.ui.components.BarTab
+import com.rojasdev.apprecconproject.ui.components.ModuleBottomBar
+import com.rojasdev.apprecconproject.ui.components.rememberHideOnScroll
+import com.rojasdev.apprecconproject.domain.model.LaborWorkerGroup
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
 import com.rojasdev.apprecconproject.ui.components.NoticeKind
@@ -96,6 +97,7 @@ fun LaborScreen(
     onGoReports: () -> Unit,
     onGoPrices: () -> Unit,
     onOpenReceipt: (workerId: Int, weekStart: String) -> Unit,
+    onPaid: (workerId: Int, weekStart: String) -> Unit,
     viewModel: LaborViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -103,6 +105,7 @@ fun LaborScreen(
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showPay by rememberSaveable { mutableStateOf(false) }
     var showNoPrices by rememberSaveable { mutableStateOf(false) }
+    var invoiceFor by rememberSaveable { mutableStateOf<Int?>(null) }
     var lockedWorker by rememberSaveable { mutableStateOf<Int?>(null) }
     var editing by remember { mutableStateOf<LaborRow?>(null) }
     val snackbar = remember { SnackbarHostState() }
@@ -118,49 +121,46 @@ fun LaborScreen(
             viewModel.messageShown()
         }
     }
+    LaunchedEffect(state.paidReceipt) {
+        state.paidReceipt?.let {
+            onPaid(it.workerId, it.weekStart)
+            viewModel.receiptHandled()
+        }
+    }
+    val hide = rememberHideOnScroll()
+    LaunchedEffect(tab) { hide.visible = true }
+    val groups = remember(state.pending, state.workers) { laborWorkerGroups(state.pending, state.workers.associate { it.id to it.name }) }
+    val addJornal = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true }
     LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf(R.string.labor_tab_labor to painterResource(R.drawable.ic_clock), R.string.labor_tab_paid to painterResource(R.drawable.ic_receipt))
-                    .forEachIndexed { index, (label, icon) ->
-                        NavigationBarItem(
-                            selected = tab == index,
-                            onClick = { tab = index },
-                            icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(stringResource(label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = colors.onSoft,
-                                selectedTextColor = colors.onSoft,
-                                indicatorColor = colors.soft
-                            )
-                        )
-                    }
-            }
-        },
-        floatingActionButton = {
-            AnimatedVisibility(visible = tab == 0, enter = fabEnter(), exit = fabExit()) {
-                ExtendedFloatingActionButton(
-                    onClick = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true },
-                    containerColor = colors.accent,
-                    contentColor = colors.onAccent,
-                    icon = { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) },
-                    text = { Text(stringResource(R.string.labor_fab), fontWeight = FontWeight.Bold) }
-                )
-            }
+            ModuleBottomBar(
+                tabs = listOf(
+                    BarTab(stringResource(R.string.labor_tab_labor), painterResource(R.drawable.ic_clock)),
+                    BarTab(stringResource(R.string.labor_tab_paid), painterResource(R.drawable.ic_receipt))
+                ),
+                selected = tab,
+                onSelect = { tab = it },
+                colors = colors,
+                actionLabel = stringResource(R.string.labor_fab),
+                actionVisible = !(tab == 0 && !state.isLoading && groups.isEmpty()),
+                onAction = addJornal,
+                visible = hide.visible
+            )
         }
     ) { padding ->
-        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
+        Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding()).nestedScroll(hide.connection)) {
             LaborHeader(state, tab, onBack, onPay = { showPay = true })
             FadeThroughContent(tab) { current ->
                 if (current == 0) PendingList(
                     state,
+                    groups,
                     onEdit = { editing = it },
                     onAddFor = { id -> if (state.activities.isEmpty()) showNoPrices = true else lockedWorker = id },
-                    onAdd = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true }
+                    onAdd = addJornal
                 ) else PaidList(state, onOpenReceipt, onSeeLabor = { tab = 0 })
             }
         }
@@ -186,7 +186,21 @@ fun LaborScreen(
             onDismiss = { showAdd = false; editing = null; lockedWorker = null }
         )
     }
-    if (showPay) LaborPaySheet(rows = state.toPay, pending = state.pending, onPay = viewModel::pay, onDismiss = { showPay = false })
+    if (showPay) LaborPaySheet(
+        rows = state.toPay,
+        onChoose = { showPay = false; invoiceFor = it.workerId },
+        onDismiss = { showPay = false }
+    )
+    invoiceFor?.let { id ->
+        val rows = state.pending.filter { it.workerId == id }
+        if (rows.isEmpty()) invoiceFor = null
+        else LaborInvoiceSheet(
+            workerName = rows.first().workerName,
+            pending = rows,
+            onPay = { invoiceFor = null; viewModel.pay(id) },
+            onDismiss = { invoiceFor = null }
+        )
+    }
     if (showNoPrices) {
         RecconDialog(
             onDismissRequest = { showNoPrices = false },
@@ -267,9 +281,8 @@ private fun JornalIcon() {
 }
 
 @Composable
-private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit, onAdd: () -> Unit) {
+private fun PendingList(state: LaborUiState, groups: List<LaborWorkerGroup>, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit, onAdd: () -> Unit) {
     val colors = RecconTheme.colors.labor
-    val groups = remember(state.pending, state.workers) { laborWorkerGroups(state.pending, state.workers.associate { it.id to it.name }) }
     LoadingEmptyContent(
         loading = state.isLoading,
         empty = groups.isEmpty(),
@@ -283,7 +296,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFo
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(groups, key = { it.workerId }) { group ->
@@ -359,7 +372,7 @@ private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit, 
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         state.paidWeeks.forEach { week ->

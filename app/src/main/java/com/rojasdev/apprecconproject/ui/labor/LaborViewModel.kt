@@ -13,6 +13,7 @@ import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
 import com.rojasdev.apprecconproject.domain.model.laborPaidWeeks
 import com.rojasdev.apprecconproject.domain.model.laborTotals
 import com.rojasdev.apprecconproject.domain.model.payRows
+import com.rojasdev.apprecconproject.domain.model.weekStart
 import com.rojasdev.apprecconproject.domain.model.NewLabor
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.nowString
@@ -45,7 +46,11 @@ data class LaborUiState(
     @StringRes val message: Int? = null,
     /** True right after the last pending jornal was paid (legacy "go to informes?" prompt). */
     val allPaid: Boolean = false,
+    /** One-shot: set after a worker was paid so the screen opens that week's receipt. */
+    val paidReceipt: PaidReceipt? = null,
 )
+
+data class PaidReceipt(val workerId: Int, val weekStart: String)
 
 @HiltViewModel
 class LaborViewModel @Inject constructor(
@@ -53,7 +58,7 @@ class LaborViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** One-off feedback (snackbar message, "all paid" prompt) layered over the observed data. */
-    private data class Feedback(@StringRes val message: Int? = null, val allPaid: Boolean = false)
+    private data class Feedback(@StringRes val message: Int? = null, val allPaid: Boolean = false, val receipt: PaidReceipt? = null)
 
     private val feedback = MutableStateFlow(Feedback())
 
@@ -80,7 +85,7 @@ class LaborViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<LaborUiState> = combine(data, feedback) { d, f ->
-        d.copy(message = f.message, allPaid = f.allPaid)
+        d.copy(message = f.message, allPaid = f.allPaid, paidReceipt = f.receipt)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LaborUiState())
 
     fun addWorker(name: String) {
@@ -114,14 +119,19 @@ class LaborViewModel @Inject constructor(
     }
 
     fun pay(workerId: Int) {
+        // Week of the newest jornal being paid, read before the pay clears the pending rows.
+        val newest = uiState.value.pending.filter { it.workerId == workerId }.maxOfOrNull { it.date }
         viewModelScope.launch {
             repository.payWorker(workerId)
             val none = repository.getPendingWorkerIds().isEmpty()
-            feedback.update { it.copy(message = R.string.labor_paid, allPaid = none) }
+            // The receipt carries its own "paid" notice, so no snackbar here.
+            feedback.update { it.copy(allPaid = none, receipt = newest?.let { d -> PaidReceipt(workerId, weekStart(d)) }) }
         }
     }
 
     fun messageShown() = feedback.update { it.copy(message = null) }
+
+    fun receiptHandled() = feedback.update { it.copy(receipt = null) }
 
     fun allPaidHandled() = feedback.update { it.copy(allPaid = false) }
 }

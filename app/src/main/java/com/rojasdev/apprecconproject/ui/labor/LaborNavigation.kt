@@ -19,7 +19,8 @@ fun NavGraphBuilder.laborGraph(navController: NavHostController) {
             onBack = dropUnlessResumed { navController.popBackStack() },
             onGoReports = dropUnlessResumed { navController.navigate(Reports(ReportsTab.Create)) },
             onGoPrices = dropUnlessResumed { navController.navigate(Prices) },
-            onOpenReceipt = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week) }
+            onOpenReceipt = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week) },
+            onPaid = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week, justPaid = true) }
         )
     }
 }

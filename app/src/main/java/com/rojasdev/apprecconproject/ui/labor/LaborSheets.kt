@@ -1,6 +1,12 @@
 package com.rojasdev.apprecconproject.ui.labor
 
-import com.rojasdev.apprecconproject.domain.model.LaborPayLine
+import com.rojasdev.apprecconproject.domain.model.timeOfDay
+import com.rojasdev.apprecconproject.ui.common.shortDay
+import com.rojasdev.apprecconproject.ui.common.timeLabel
+import com.rojasdev.apprecconproject.ui.common.weekdayName
+import com.rojasdev.apprecconproject.ui.components.InvoiceLine
+import com.rojasdev.apprecconproject.ui.components.InvoiceSheet
+import com.rojasdev.apprecconproject.ui.components.invoiceDay
 import com.rojasdev.apprecconproject.domain.model.laborPayDetail
 import com.rojasdev.apprecconproject.ui.recollection.payDateTime
 import com.rojasdev.apprecconproject.R
@@ -316,12 +322,11 @@ fun AddJornalSheet(
     }
 }
 
-/** "Pagar": workers with unpaid jornales; tapping one asks for confirmation (legacy alertCancelWork). */
+/** "Pagar": workers with unpaid jornales; choosing one hands over to the invoice sheet. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+fun LaborPaySheet(rows: List<LaborPayRow>, onChoose: (LaborPayRow) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.labor
-    var confirm by remember { mutableStateOf<LaborPayRow?>(null) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -337,7 +342,7 @@ fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int)
             Text(stringResource(R.string.labor_pay_choose), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.workerId }) { row ->
-                    Surface(onClick = { confirm = row }, modifier = Modifier.animateItem(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
+                    Surface(onClick = { onChoose(row) }, modifier = Modifier.animateItem(), shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
                         Row(
                             Modifier.fillMaxWidth().padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -359,48 +364,48 @@ fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int)
             }
         }
     }
-    confirm?.let { row ->
-        val detail = remember(row.workerId, pending) { laborPayDetail(pending.filter { it.workerId == row.workerId }) }
-        RecconDialog(
-            onDismissRequest = { confirm = null },
-            title = stringResource(R.string.labor_pay_confirm_title, row.name),
-            accent = colors.accent,
-            onAccent = colors.onAccent,
-            art = DialogArt.Line(R.drawable.ic_list_check),
-            confirmLabel = stringResource(R.string.labor_pay),
-            onConfirm = { onPay(row.workerId); confirm = null },
-            dismissLabel = stringResource(R.string.common_cancel)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                LazyColumn(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(detail.lines, key = { it.id }) { line -> LaborPayLineRow(line) }
-                }
-                Text(stringResource(R.string.labor_pay_total_days, detail.days), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.labor_pay_total, money(detail.total)),
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
-                )
-            }
-        }
-    }
 }
 
-/** Legacy viewHolderCancelWork: when, task, price and jornales, and what the record earned ("Ganado"). */
+/** Pay confirmation as an invoice: the worker's pending jornales by day, fixed total and Pagar. */
 @Composable
-private fun LaborPayLineRow(line: LaborPayLine) {
-    // One column: date and time on top, details below, "Ganado" on its own line at the end, so nothing is squeezed.
-    Column(Modifier.fillMaxWidth()) {
-            Text(payDateTime(line.date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
-            Text(stringResource(R.string.labor_pay_task, line.activity), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Text(
-                stringResource(R.string.labor_row_calc, pluralStringResource(R.plurals.labor_jornales, line.days, line.days), money(line.price.toDouble())),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        Text(
-            stringResource(R.string.labor_pay_ganado, money(line.amount)),
-            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
-            modifier = Modifier.align(Alignment.End)
-        )
+fun LaborInvoiceSheet(workerName: String, pending: List<LaborRow>, onPay: () -> Unit, onDismiss: () -> Unit) {
+    val detail = remember(pending) { laborPayDetail(pending) }
+    // Strings resolve here: the invoiceDay lambda below is not composable.
+    val days = detail.lines.groupBy { it.date.take(10) }.toList().map { (day, lines) ->
+        Triple(
+            stringResource(R.string.receipt_day_label, weekdayName(day), shortDay(day)),
+            money(lines.sumOf { it.amount }),
+            lines.map { line ->
+                InvoiceLine(
+                    key = line.id,
+                    time = timeOfDay(line.date)?.let(::timeLabel),
+                    title = line.activity,
+                    detail = stringResource(
+                        R.string.labor_row_calc,
+                        pluralStringResource(R.plurals.labor_jornales, line.days, line.days),
+                        money(line.price.toDouble())
+                    ),
+                    amount = money(line.amount)
+                )
+            }
+        ) to day
+    }
+    InvoiceSheet(
+        colors = RecconTheme.colors.labor,
+        icon = R.drawable.ic_list_check,
+        title = stringResource(R.string.labor_pay_confirm_title, workerName),
+        subtitle = pluralStringResource(R.plurals.labor_jornales, detail.days, detail.days),
+        summaryLabel = stringResource(R.string.labor_invoice_days),
+        summaryValue = detail.days.toString(),
+        totalLabel = stringResource(R.string.labor_invoice_total),
+        total = money(detail.total),
+        payLabel = stringResource(R.string.labor_pay),
+        cancelLabel = stringResource(R.string.common_cancel),
+        onPay = onPay,
+        onDismiss = onDismiss
+    ) {
+        days.forEachIndexed { index, (d, day) ->
+            invoiceDay(key = day, title = d.first, subtotal = d.second, lines = d.third, zebra = index % 2 == 0)
+        }
     }
 }
