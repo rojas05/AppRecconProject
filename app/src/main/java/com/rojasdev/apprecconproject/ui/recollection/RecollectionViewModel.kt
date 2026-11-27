@@ -7,7 +7,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.CollectionPayDetail
 import com.rojasdev.apprecconproject.domain.model.collectionPayDetail
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import com.rojasdev.apprecconproject.domain.model.weekStart
 import com.rojasdev.apprecconproject.domain.model.PaidRow
 import com.rojasdev.apprecconproject.domain.model.PaidWeek
 import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
@@ -54,8 +56,13 @@ data class RecollectionUiState(
     val avatars: Map<Int, CollectorAvatar> = emptyMap(),
     @StringRes val message: Int? = null,
     /** True right after the last pending collection was paid (legacy "go to informes?" prompt). */
-    val allPaid: Boolean = false
+    val allPaid: Boolean = false,
+    /** One-shot: set after a payment finished, so the screen opens that week's receipt. */
+    val paidReceipt: PaidReceipt? = null
 )
+
+/** The receipt to open right after paying: [weekStart] is the Monday of the newest paid record. */
+data class PaidReceipt(val collectorId: Int, val weekStart: String)
 
 @HiltViewModel
 class RecollectionViewModel @Inject constructor(
@@ -68,7 +75,7 @@ class RecollectionViewModel @Inject constructor(
 ) : ViewModel() {
 
     /** One-off feedback (snackbar message, "all paid" prompt) layered over the observed data. */
-    private data class Feedback(@StringRes val message: Int? = null, val allPaid: Boolean = false)
+    private data class Feedback(@StringRes val message: Int? = null, val allPaid: Boolean = false, val paidReceipt: PaidReceipt? = null)
 
     private val feedback = MutableStateFlow(Feedback())
 
@@ -112,7 +119,7 @@ class RecollectionViewModel @Inject constructor(
     }
 
     val uiState: StateFlow<RecollectionUiState> = combine(data, feedback) { d, f ->
-        d.copy(message = f.message, allPaid = f.allPaid)
+        d.copy(message = f.message, allPaid = f.allPaid, paidReceipt = f.paidReceipt)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecollectionUiState())
 
     fun addCollector(name: String, avatar: CollectorAvatar) {
@@ -143,9 +150,18 @@ class RecollectionViewModel @Inject constructor(
     /** Legacy order: collector first, then its collections. */
     fun pay(collectorId: Int) {
         viewModelScope.launch {
+            // The week comes from the pending lines, which are gone once paid.
+            val newest = payDetail(collectorId).first().lines.lastOrNull()
             recollectionRepository.payCollector(collectorId)
             val none = recollectionRepository.getPendingCollectorIds().isEmpty()
-            feedback.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
+            feedback.update {
+                it.copy(
+                    // The receipt greets with its own paid notice.
+                    message = if (newest == null) R.string.recollection_paid else null,
+                    allPaid = none,
+                    paidReceipt = newest?.let { line -> PaidReceipt(collectorId, weekStart(line.date)) }
+                )
+            }
         }
     }
 
@@ -154,6 +170,8 @@ class RecollectionViewModel @Inject constructor(
         collectorRepository.observePendingCollections(collectorId).map(::collectionPayDetail)
 
     fun messageShown() = feedback.update { it.copy(message = null) }
+
+    fun paidReceiptHandled() = feedback.update { it.copy(paidReceipt = null) }
 
     fun allPaidHandled() = feedback.update { it.copy(allPaid = false) }
 }

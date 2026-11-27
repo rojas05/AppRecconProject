@@ -21,7 +21,8 @@ fun NavGraphBuilder.recollectionGraph(navController: NavHostController) {
             onOpenCollector = { if (isResumed()) navController.navigate(CollectorDetail(it)) },
             onGoReports = dropUnlessResumed { navController.navigate(Reports(ReportsTab.Create)) },
             onGoPrices = { if (isResumed()) navController.navigate(Prices) },
-            onOpenReceipt = { id, week -> if (isResumed()) navController.openCollectionReceipt(id, week) }
+            onOpenReceipt = { id, week -> if (isResumed()) navController.openCollectionReceipt(id, week) },
+            onPaid = { id, week -> if (isResumed()) navController.openCollectionReceipt(id, week, justPaid = true) }
         )
     }
     composable<CollectorDetail> {

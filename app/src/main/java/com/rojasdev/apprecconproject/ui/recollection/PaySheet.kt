@@ -38,17 +38,24 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.common.shortDay
+import com.rojasdev.apprecconproject.ui.common.timeLabel
+import com.rojasdev.apprecconproject.ui.common.weekdayName
+import com.rojasdev.apprecconproject.domain.model.timeOfDay
+import com.rojasdev.apprecconproject.ui.components.InvoiceLine
+import com.rojasdev.apprecconproject.ui.components.InvoiceSheet
+import com.rojasdev.apprecconproject.ui.components.invoiceDay
+import androidx.compose.ui.res.pluralStringResource
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /**
  * "Pagar": the legacy "Pagos" list. Each collector with unpaid collections shows kilos and total;
- * tapping one asks for confirmation (legacy alertCancelCollection) and then pays that collector.
+ * tapping one hands it to [onChoose], which opens that collector's [PayInvoiceSheet].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, detailFor: (Int) -> Flow<CollectionPayDetail>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, onChoose: (PayRow) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.recollection
-    var confirm by remember { mutableStateOf<PayRow?>(null) }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,7 +72,7 @@ fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, detailFor: 
             LazyColumn(Modifier.heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(rows, key = { it.id }) { row ->
                     Surface(
-                        onClick = { confirm = row },
+                        onClick = { onChoose(row) },
                         modifier = Modifier.animateItem(),
                         shape = RoundedCornerShape(20.dp),
                         color = MaterialTheme.colorScheme.surface
@@ -91,29 +98,48 @@ fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, detailFor: 
             }
         }
     }
-    confirm?.let { row ->
-        val detail by remember(row.id) { detailFor(row.id) }
-            .collectAsState(initial = CollectionPayDetail(emptyList(), row.kg, row.total))
-        RecconDialog(
-            onDismissRequest = { confirm = null },
-            title = stringResource(R.string.pay_sheet_confirm_title, row.name),
-            accent = colors.accent,
-            onAccent = colors.onAccent,
-            art = DialogArt.Line(R.drawable.ic_list_check),
-            confirmLabel = stringResource(R.string.recollection_pay),
-            onConfirm = { onPay(row.id); confirm = null },
-            dismissLabel = stringResource(R.string.common_cancel)
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                LazyColumn(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    items(detail.lines, key = { it.id }) { line -> PayLineRow(line) }
-                }
-                Text(stringResource(R.string.recollection_pay_total_kg, formatNumber(detail.kg)), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    stringResource(R.string.recollection_pay_total, money(detail.total)),
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
+}
+
+/** The pending records of [row] as an invoice grouped by day; [onPay] pays them, [onDismiss] cancels. */
+@Composable
+fun PayInvoiceSheet(row: PayRow, detailFor: (Int) -> Flow<CollectionPayDetail>, onPay: () -> Unit, onDismiss: () -> Unit) {
+    val colors = RecconTheme.colors.recollection
+    val detail by remember(row.id) { detailFor(row.id) }
+        .collectAsState(initial = CollectionPayDetail(emptyList(), row.kg, row.total))
+    val feedingYes = stringResource(R.string.report_feeding_yes)
+    val feedingNo = stringResource(R.string.report_feeding_no)
+    // Composable strings are resolved here, the invoice builder below is not composable.
+    val days = detail.lines.groupBy { it.date.take(10) }.map { (day, lines) ->
+        Triple(
+            day,
+            stringResource(R.string.receipt_day_label, weekdayName(day), shortDay(day)),
+            lines.map { line ->
+                InvoiceLine(
+                    key = line.id,
+                    time = timeOfDay(line.date)?.let(::timeLabel),
+                    title = if (line.withFeeding) feedingYes else feedingNo,
+                    detail = stringResource(R.string.recollection_invoice_detail, formatNumber(line.kg), formatNumber(line.price)),
+                    amount = money(line.amount)
                 )
-            }
+            } to lines.sumOf { it.amount }
+        )
+    }
+    InvoiceSheet(
+        colors = colors,
+        icon = R.drawable.ic_list_check,
+        title = stringResource(R.string.pay_sheet_confirm_title, row.name),
+        subtitle = pluralStringResource(R.plurals.recollection_invoice_subtitle, detail.lines.size, detail.lines.size, formatNumber(detail.kg)),
+        summaryLabel = stringResource(R.string.recollection_invoice_total_kg),
+        summaryValue = stringResource(R.string.common_kg_value, formatNumber(detail.kg)),
+        totalLabel = stringResource(R.string.recollection_invoice_total),
+        total = money(detail.total),
+        payLabel = stringResource(R.string.recollection_pay),
+        cancelLabel = stringResource(R.string.common_cancel),
+        onPay = onPay,
+        onDismiss = onDismiss
+    ) {
+        days.forEachIndexed { index, (day, title, linesAndSum) ->
+            invoiceDay(day, title, money(linesAndSum.second), linesAndSum.first, zebra = index % 2 == 0)
         }
     }
 }

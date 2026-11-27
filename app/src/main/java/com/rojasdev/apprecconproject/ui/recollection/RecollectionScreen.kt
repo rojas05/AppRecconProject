@@ -28,13 +28,9 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHostState
@@ -55,17 +51,18 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.rojasdev.apprecconproject.ui.components.BarTab
+import com.rojasdev.apprecconproject.ui.components.ModuleBottomBar
+import com.rojasdev.apprecconproject.ui.components.rememberHideOnScroll
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.animation.AnimatedVisibility
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.ui.components.FadeThroughContent
 import com.rojasdev.apprecconproject.ui.components.LoadingEmptyContent
-import com.rojasdev.apprecconproject.ui.components.fabEnter
-import com.rojasdev.apprecconproject.ui.components.fabExit
 import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.domain.model.needsPriceSetup
 import com.rojasdev.apprecconproject.ui.common.compactMoney
@@ -83,6 +80,7 @@ fun RecollectionScreen(
     onGoReports: () -> Unit,
     onGoPrices: () -> Unit,
     onOpenReceipt: (collectorId: Int, weekStart: String) -> Unit,
+    onPaid: (collectorId: Int, weekStart: String) -> Unit,
     viewModel: RecollectionViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -91,7 +89,10 @@ fun RecollectionScreen(
     var deleteFor by remember { mutableStateOf<CollectorRow?>(null) }
     var showNew by rememberSaveable { mutableStateOf(false) }
     var showPay by rememberSaveable { mutableStateOf(false) }
+    var payFor by remember { mutableStateOf<PayRow?>(null) }
     val snackbar = remember { SnackbarHostState() }
+    val hide = rememberHideOnScroll()
+    LaunchedEffect(tab) { hide.visible = true }
     val colors = RecconTheme.colors.recollection
 
     val message = state.message?.let { stringResource(it) }
@@ -107,38 +108,25 @@ fun RecollectionScreen(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                listOf(R.string.recollection_tab_collectors to rememberVectorPainter(Icons.Outlined.Groups), R.string.recollection_tab_paid to painterResource(R.drawable.ic_receipt))
-                    .forEachIndexed { index, (label, icon) ->
-                        NavigationBarItem(
-                            selected = tab == index,
-                            onClick = { tab = index },
-                            icon = { Icon(icon, contentDescription = null) },
-                            label = { Text(stringResource(label)) },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = colors.onSoft,
-                                selectedTextColor = colors.onSoft,
-                                indicatorColor = colors.soft
-                            )
-                        )
-                    }
-            }
-        },
-        floatingActionButton = {
-            AnimatedVisibility(visible = tab == 0, enter = fabEnter(), exit = fabExit()) {
-                ExtendedFloatingActionButton(
-                    onClick = { showNew = true },
-                    containerColor = colors.accent,
-                    contentColor = colors.onAccent,
-                    icon = { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) },
-                    text = { Text(stringResource(R.string.recollection_fab_collector), fontWeight = FontWeight.Bold) }
-                )
-            }
+            ModuleBottomBar(
+                tabs = listOf(
+                    BarTab(stringResource(R.string.recollection_tab_collectors), rememberVectorPainter(Icons.Outlined.Groups)),
+                    BarTab(stringResource(R.string.recollection_tab_paid), painterResource(R.drawable.ic_receipt))
+                ),
+                selected = tab,
+                onSelect = { tab = it },
+                colors = colors,
+                actionLabel = stringResource(R.string.recollection_fab_collector),
+                // The collectors empty state shows its own centred add action: one at a time.
+                actionVisible = !(tab == 0 && !state.isLoading && state.rows.isEmpty()),
+                onAction = { showNew = true },
+                visible = hide.visible
+            )
         }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             RecollectionHeader(state, tab, onBack, onPay = { showPay = true })
-            FadeThroughContent(tab) { current ->
+            FadeThroughContent(tab, Modifier.nestedScroll(hide.connection)) { current ->
                 if (current == 0) {
                     CollectorList(
                         state = state,
@@ -190,7 +178,26 @@ fun RecollectionScreen(
         NewCollectorSheet(onAdd = viewModel::addCollector, onDismiss = { showNew = false })
     }
     if (showPay) {
-        PaySheet(rows = state.toPay, avatars = state.avatars, detailFor = viewModel::payDetail, onPay = viewModel::pay, onDismiss = { showPay = false })
+        PaySheet(
+            rows = state.toPay,
+            avatars = state.avatars,
+            onChoose = { payFor = it; showPay = false },
+            onDismiss = { showPay = false }
+        )
+    }
+    payFor?.let { row ->
+        PayInvoiceSheet(
+            row = row,
+            detailFor = viewModel::payDetail,
+            onPay = { viewModel.pay(row.id); payFor = null },
+            onDismiss = { payFor = null }
+        )
+    }
+    state.paidReceipt?.let { paid ->
+        LaunchedEffect(paid) {
+            onPaid(paid.collectorId, paid.weekStart)
+            viewModel.paidReceiptHandled()
+        }
     }
     LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
     if (state.allPaid) {
