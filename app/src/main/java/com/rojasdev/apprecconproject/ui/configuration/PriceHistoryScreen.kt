@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.compose.ui.res.painterResource
+import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -46,9 +48,16 @@ import java.util.Locale
 fun PriceHistoryScreen(onBack: () -> Unit, viewModel: PricesViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        Column(Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(horizontal = 20.dp)) {
-            SettingsHeader(stringResource(R.string.prices_previous), onBack)
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            RecconTopBar(
+                stringResource(R.string.prices_previous), RecconTheme.colors.recollection.accent, onBack,
+                icon = painterResource(R.drawable.ic_history)
+            )
+        }
+    ) { padding ->
+        Column(Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 16.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 10.dp)) {
                 listOf(PriceFilter.ALL to R.string.prices_filter_all, PriceFilter.COLLECTION to R.string.prices_filter_collection, PriceFilter.LABOR to R.string.prices_filter_labor).forEach { (filter, label) ->
                     FilterChip(selected = state.filter == filter, onClick = { viewModel.setFilter(filter) }, label = { Text(stringResource(label)) })

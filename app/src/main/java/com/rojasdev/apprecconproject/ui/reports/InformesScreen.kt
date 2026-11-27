@@ -43,7 +43,7 @@ fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit, onOpenReport: (St
     val module = RecconTheme.colors.accounting
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { RecconTopBar(title = stringResource(R.string.reports_title), accent = module.accent, onBack = onBack) },
+        topBar = { RecconTopBar(title = stringResource(R.string.reports_title), accent = module.accent, onBack = onBack, icon = painterResource(R.drawable.ic_calendar)) },
         bottomBar = {
             val divider = MaterialTheme.colorScheme.outlineVariant
             NavigationBar(

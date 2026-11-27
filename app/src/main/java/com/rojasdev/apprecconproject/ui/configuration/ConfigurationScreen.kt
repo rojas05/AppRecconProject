@@ -1,5 +1,9 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.Icons
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -77,7 +81,16 @@ fun ConfigurationScreen(
     }
 
     Box {
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { RecconSnackbarHost(snackbar, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary) }) { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { RecconSnackbarHost(snackbar, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary) },
+        topBar = {
+            RecconTopBar(
+                stringResource(R.string.settings_app_title), MaterialTheme.colorScheme.primary, onBack,
+                icon = rememberVectorPainter(Icons.Outlined.Settings)
+            )
+        }
+    ) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -85,11 +98,9 @@ fun ConfigurationScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(top = 18.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsHeader(stringResource(R.string.settings_app_title), onBack)
-
             SettingsCard(stringResource(R.string.settings_prices_card)) {
                 PriceRow(stringResource(R.string.prices_title), stringResource(R.string.settings_prices_hint), icon = R.drawable.ic_tag_price, onClick = onOpenPrices)
             }

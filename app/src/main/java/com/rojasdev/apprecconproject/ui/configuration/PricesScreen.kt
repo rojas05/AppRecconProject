@@ -1,5 +1,7 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,7 +75,15 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
 
     PriceEditHost(edit, viewModel) { edit = null }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            RecconTopBar(
+                stringResource(R.string.prices_title), RecconTheme.colors.recollection.accent, onBack,
+                icon = painterResource(R.drawable.ic_tag_price)
+            )
+        }
+    ) { padding ->
         Column(
             Modifier
                 .fillMaxSize()
@@ -81,11 +91,9 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp)
                 .navigationBarsPadding()
-                .padding(bottom = 24.dp),
+                .padding(top = 18.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsHeader(stringResource(R.string.prices_title), onBack)
-
             Text(stringResource(R.string.prices_collection), style = MaterialTheme.typography.titleMedium)
             // Legacy order: con alimentación, then sin alimentación. A missing price is registered by "Actualizar" (id = null).
             (state.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { KiloCard(stringResource(R.string.prices_kilo_with), it) { edit = PriceEdit.Update(it) } }

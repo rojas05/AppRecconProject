@@ -39,20 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import com.rojasdev.apprecconproject.ui.theme.Ink
 
-/** Plain screen header of V10/V16/V17: back arrow + title, no coloured bar. */
-@Composable
-internal fun SettingsHeader(title: String, onBack: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().statusBarsPadding().padding(top = 4.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        IconButton(onClick = onBack) {
-            Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.common_back_cd))
-        }
-        Text(title, style = MaterialTheme.typography.titleLarge)
-    }
-}
-
 /** White rounded card with a title and an optional trailing text action. */
 @Composable
 internal fun SettingsCard(

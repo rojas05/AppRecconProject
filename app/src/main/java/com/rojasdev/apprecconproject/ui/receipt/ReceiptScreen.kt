@@ -112,7 +112,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { RecconSnackbarHost(snackbar, module.accent, module.onAccent) },
-        topBar = { RecconTopBar(title = stringResource(R.string.receipt_title), accent = module.accent, onBack = onBack) }
+        topBar = { RecconTopBar(title = stringResource(R.string.receipt_title), accent = module.accent, onBack = onBack, icon = painterResource(R.drawable.ic_receipt)) }
     ) { padding ->
         if (receipt == null) {
             Box(Modifier.fillMaxSize().padding(padding)) {

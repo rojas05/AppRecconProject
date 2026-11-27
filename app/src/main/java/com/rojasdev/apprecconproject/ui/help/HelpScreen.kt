@@ -94,7 +94,7 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        topBar = { RecconTopBar(stringResource(R.string.help_title), MaterialTheme.colorScheme.primary, onBack) },
+        topBar = { RecconTopBar(stringResource(R.string.help_title), MaterialTheme.colorScheme.primary, onBack, icon = painterResource(R.drawable.ic_headset)) },
         snackbarHost = { RecconSnackbarHost(snackbar, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary) }
     ) { padding ->
         Column(
