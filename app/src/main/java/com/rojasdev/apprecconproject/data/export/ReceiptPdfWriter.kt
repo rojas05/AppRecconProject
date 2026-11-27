@@ -45,7 +45,8 @@ class ReceiptPdfWriter(private val context: Context) {
     private fun fill(color: Int) = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
 
     private val bottomLimit = height - cardTop - pad
-    private val footerHeight = 190f
+    private val baseFooterHeight = 190f
+    private fun footerHeight(r: Receipt) = baseFooterHeight + 30f + r.lines.size * 18f
     private val dayGap = 8f
 
     private fun dayHeight(d: ReceiptDay) = 24f + d.rows.size * 18f + 22f + dayGap
@@ -61,7 +62,7 @@ class ReceiptPdfWriter(private val context: Context) {
             pages.last() += d
             y += dayHeight(d)
         }
-        if (y + footerHeight > bottomLimit && pages.last().isNotEmpty()) pages += mutableListOf<ReceiptDay>()
+        if (y + footerHeight(r) > bottomLimit && pages.last().isNotEmpty()) pages += mutableListOf<ReceiptDay>()
         return pages
     }
 
@@ -97,6 +98,9 @@ class ReceiptPdfWriter(private val context: Context) {
         val weekday = DateTimeFormatter.ofPattern("EEEE", Locale.forLanguageTag("es-CO")).format(d).replaceFirstChar { it.titlecase() }
         return context.getString(R.string.receipt_day_label, weekday, shortDayText(date))
     }
+
+    /** "7:45 a. m.", as on screen. */
+    private fun timeText(t: java.time.LocalTime) = DateTimeFormatter.ofPattern("h:mm a", Locale.forLanguageTag("es-CO")).format(t)
 
     private fun jornales(n: Double) = context.resources.getQuantityString(R.plurals.receipt_jornales, n.toInt(), n.toInt())
 
@@ -140,7 +144,8 @@ class ReceiptPdfWriter(private val context: Context) {
                 val text = if (collection) context.getString(
                     R.string.receipt_row_collection, kgText(row.quantity), feedingText(context, row.label), moneyText(row.price.toDouble())
                 ) else context.getString(R.string.receipt_row_labor, row.label, jornales(row.quantity), moneyText(row.price.toDouble()))
-                c.drawText(text, left + 8f, y, paint(INK, 11.5f, outfit))
+                val timed = row.time?.let { context.getString(R.string.receipt_row_with_time, timeText(it), text) } ?: text
+                c.drawText(timed, left + 8f, y, paint(INK, 11.5f, outfit))
                 c.drawText(moneyText(row.total), right, y, paint(INK, 11.5f, sora, Paint.Align.RIGHT))
             }
             y += 20f
@@ -151,6 +156,17 @@ class ReceiptPdfWriter(private val context: Context) {
         }
         if (!last) return y
 
+        y += 16f
+        c.drawText(context.getString(R.string.receipt_summary), left, y, paint(RED, 13f, fredoka))
+        r.lines.forEach { line ->
+            y += 18f
+            val text = if (collection) context.getString(
+                R.string.receipt_summary_collection, feedingText(context, line.label), moneyText(line.price.toDouble()), kgText(line.quantity)
+            ) else context.getString(R.string.receipt_summary_labor, line.label, moneyText(line.price.toDouble()), jornales(line.quantity))
+            c.drawText(text, left + 8f, y, paint(INK, 11.5f, outfit))
+            c.drawText(moneyText(line.total), right, y, paint(INK, 11.5f, sora, Paint.Align.RIGHT))
+        }
+        y += 14f
         c.drawRect(left, y, right, y + 2f, fill(INK))
         y += 24f
         val totalText = if (collection) context.getString(R.string.receipt_total_kg, kgText(r.quantity))

@@ -56,6 +56,7 @@ import com.rojasdev.apprecconproject.domain.model.Receipt
 import com.rojasdev.apprecconproject.domain.model.ReceiptKind
 import com.rojasdev.apprecconproject.domain.model.receiptFileName
 import com.rojasdev.apprecconproject.ui.common.MIME_PDF
+import com.rojasdev.apprecconproject.ui.common.timeLabel
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.shareFile
@@ -170,8 +171,7 @@ private fun ReceiptSheet(r: Receipt, figure: Color) {
                     )
                     day.rows.forEach { row ->
                         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(
-                                if (r.kind == ReceiptKind.Collection)
+                            val detail = if (r.kind == ReceiptKind.Collection)
                                     stringResource(
                                         R.string.receipt_row_collection, formatNumber(row.quantity),
                                         stringResource(if (row.label == "yes") R.string.report_feeding_yes else R.string.report_feeding_no),
@@ -181,7 +181,9 @@ private fun ReceiptSheet(r: Receipt, figure: Color) {
                                     R.string.receipt_row_labor, row.label,
                                     pluralStringResource(R.plurals.receipt_jornales, row.quantity.toInt(), row.quantity.toInt()),
                                     compactMoney(row.price.toDouble())
-                                ),
+                                )
+                            Text(
+                                row.time?.let { stringResource(R.string.receipt_row_with_time, timeLabel(it), detail) } ?: detail,
                                 fontFamily = Outfit, fontSize = 14.sp, modifier = Modifier.weight(1f)
                             )
                             Text(compactMoney(row.total), fontFamily = Sora, fontSize = 14.sp, textAlign = TextAlign.End)
@@ -195,6 +197,26 @@ private fun ReceiptSheet(r: Receipt, figure: Color) {
                         )
                         Text(compactMoney(day.total), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = figure, textAlign = TextAlign.End)
                     }
+                }
+            }
+            Text(
+                stringResource(R.string.receipt_summary), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                color = figure, modifier = Modifier.padding(top = 14.dp, bottom = 2.dp)
+            )
+            r.lines.forEach { line ->
+                Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (r.kind == ReceiptKind.Collection) stringResource(
+                            R.string.receipt_summary_collection,
+                            stringResource(if (line.label == "yes") R.string.report_feeding_yes else R.string.report_feeding_no),
+                            compactMoney(line.price.toDouble()), formatNumber(line.quantity)
+                        ) else stringResource(
+                            R.string.receipt_summary_labor, line.label, compactMoney(line.price.toDouble()),
+                            pluralStringResource(R.plurals.receipt_jornales, line.quantity.toInt(), line.quantity.toInt())
+                        ),
+                        fontFamily = Outfit, fontSize = 14.sp, modifier = Modifier.weight(1f)
+                    )
+                    Text(compactMoney(line.total), fontFamily = Sora, fontSize = 14.sp, textAlign = TextAlign.End)
                 }
             }
             HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)

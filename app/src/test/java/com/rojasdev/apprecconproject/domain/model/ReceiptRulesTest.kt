@@ -59,7 +59,7 @@ class ReceiptRulesTest {
         val r = collectionReceipt(entries, 1, "2026-11-23", "p")!!
         assertEquals(listOf("2026-11-23", "2026-11-25"), r.days.map { it.date })
         val monday = r.days[0]
-        assertEquals(listOf(ReceiptRow("yes", 100.0, 700, 70000.0), ReceiptRow("no", 20.0, 900, 18000.0)), monday.rows)
+        assertEquals(listOf(ReceiptRow("yes", 100.0, 700, 70000.0), ReceiptRow("no", 20.0, 900, 18000.0)), monday.rows.map { it.copy(time = null) })
         assertEquals(120.0, monday.quantity, 0.001)
         assertEquals(88000.0, monday.total, 0.001)
         assertEquals(r.total, r.days.sumOf { it.total }, 0.001)
@@ -75,7 +75,7 @@ class ReceiptRulesTest {
         )
         val r = laborReceipt(rows, 7, "2026-11-23", "p")!!
         assertEquals(listOf("2026-11-23", "2026-11-26"), r.days.map { it.date })
-        assertEquals(listOf(ReceiptRow("Desyerbe", 3.0, 50000, 150000.0), ReceiptRow("Poda", 2.0, 60000, 120000.0)), r.days[0].rows)
+        assertEquals(listOf(ReceiptRow("Desyerbe", 3.0, 50000, 150000.0), ReceiptRow("Poda", 2.0, 60000, 120000.0)), r.days[0].rows.map { it.copy(time = null) })
         assertEquals(5.0, r.days[0].quantity, 0.001)
         assertEquals(330000.0, r.total, 0.001)
         assertEquals(r.total, r.days.sumOf { it.total }, 0.001)
@@ -98,5 +98,16 @@ class ReceiptRulesTest {
     fun fileNameCarriesNameAndWeekEnd() {
         val r = Receipt(ReceiptKind.Labor, "Jairo Gómez", "2026-11-23", "2026-11-29", emptyList(), "p")
         assertEquals("Comprobante_Jairo_Gómez(2026-11-29).pdf", receiptFileName(r))
+    }
+
+    @Test
+    fun historyRowsCarryTheTimeOfDayWhenStored() {
+        val r = collectionReceipt(
+            listOf(entry(1, 10.0, 700.0, "yes", "2026-11-24 07:45:10"), entry(1, 5.0, 900.0, "no", "2026-11-24 00:00:00")),
+            1, "2026-11-23", "2026-11-29 18:00:00"
+        )!!
+        assertEquals(listOf(null, java.time.LocalTime.of(7, 45)), r.days.single().rows.map { it.time })
+        val l = laborReceipt(listOf(job(1, "Poda", 2, 50_000, "2026-11-25 13:05:00")), 1, "2026-11-23", "2026-11-29 18:00:00")!!
+        assertEquals(java.time.LocalTime.of(13, 5), l.days.single().rows.single().time)
     }
 }
