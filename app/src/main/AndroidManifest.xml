@@ -83,14 +83,15 @@
             android:theme="@style/Theme.Reccon.Starting" />
 
         <!-- Launcher entries for the three app icons (Configuración > Ícono de la app). Exactly
-             one is enabled at a time; yellow is the default. ".MainActivity" keeps the component name of
-             the old launcher activity so home-screen shortcuts survive the update. See ui/configuration/AppIcon.kt. -->
+             one is enabled at a time. ".MainActivity" is the component name of the published app's launcher:
+             it carries the default red icon (S36) and stays enabled, so home-screen shortcuts survive the
+             update and simply turn red. See ui/configuration/AppIcon.kt. -->
         <activity-alias
             android:name=".MainActivity"
             android:enabled="true"
             android:exported="true"
-            android:icon="@mipmap/ic_reccon"
-            android:roundIcon="@mipmap/ic_reccon_round"
+            android:icon="@mipmap/ic_reccon_red"
+            android:roundIcon="@mipmap/ic_reccon_red_round"
             android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -98,11 +99,11 @@
             </intent-filter>
         </activity-alias>
         <activity-alias
-            android:name=".IconRed"
+            android:name=".IconYellow"
             android:enabled="false"
             android:exported="true"
-            android:icon="@mipmap/ic_reccon_red"
-            android:roundIcon="@mipmap/ic_reccon_red_round"
+            android:icon="@mipmap/ic_reccon"
+            android:roundIcon="@mipmap/ic_reccon_round"
             android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.KEY_BACKSPACE
 import com.rojasdev.apprecconproject.domain.model.PriceKind
@@ -96,7 +98,12 @@ private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss:
                 perKilo -> stringResource(R.string.prices_sheet_title_kilo, priceLabel(current).lowercase())
                 else -> stringResource(R.string.prices_sheet_title_work, current.name)
             }
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp))
+            val style = priceStyle(current?.kind ?: PriceKind.WORK)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PriceTile(style, size = 56.dp)
+                Spacer(Modifier.width(14.dp))
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = style.text, modifier = Modifier.weight(1f))
+            }
             if (nameEditable) {
                 OutlinedTextField(
                     value = name,

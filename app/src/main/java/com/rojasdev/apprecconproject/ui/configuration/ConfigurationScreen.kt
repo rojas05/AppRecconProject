@@ -43,6 +43,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Box
+import com.rojasdev.apprecconproject.ui.components.LoadingOverlay
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.DayKind
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
@@ -71,6 +73,7 @@ fun ConfigurationScreen(
         }
     }
 
+    Box {
     Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(
             Modifier
@@ -109,6 +112,8 @@ fun ConfigurationScreen(
                 }
             }
         }
+    }
+    LoadingOverlay(state.exporting, stringResource(R.string.settings_backup_saving))
     }
 }
 

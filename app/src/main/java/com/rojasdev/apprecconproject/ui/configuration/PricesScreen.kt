@@ -34,6 +34,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.layout.fillMaxWidth
+import com.rojasdev.apprecconproject.domain.model.PriceKind
+import com.rojasdev.apprecconproject.domain.model.kind
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.WORK_PRICE_LIMIT
@@ -48,8 +62,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.semantics.Role
 
 /**
- * V16 · Precios, laid out like the legacy ActivitySettings: the two per-kilo cards, the jornal list with its
- * "add" button and the link to the previous prices. Theme, icon and backup live in [ConfigurationScreen].
+ * V16 · Precios, laid out like the legacy ActivitySettings (con alimentación, sin alimentación, jornal list with its
+ * "add" action, link to the previous prices) with the identity of S35: every kind of price carries its art and colour
+ * ([priceStyle]). Theme, icon and backup live in [ConfigurationScreen].
  */
 @Composable
 fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: PricesViewModel = hiltViewModel()) {
@@ -77,33 +92,25 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
             (state.priceNo ?: PriceSetting(null, "no", 0, "active", "")).let { KiloCard(stringResource(R.string.prices_kilo_without), it) { edit = PriceEdit.Update(it) } }
 
             Text(stringResource(R.string.prices_work), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
-            SettingsCard(stringResource(R.string.prices_work_card)) {
-                if (state.workPrices.isEmpty()) {
-                    Text(stringResource(R.string.settings_no_work_prices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                }
-                state.workPrices.forEach { work -> WorkPriceRow(work) { edit = PriceEdit.Update(work) } }
-                if (state.canAddWorkPrice) {
-                    OutlinedButton(onClick = { edit = PriceEdit.NewWork }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp)) {
-                        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.prices_add_work))
-                    }
-                }
-                Text(
-                    if (state.canAddWorkPrice) stringResource(R.string.prices_work_note, WORK_PRICE_LIMIT, state.remainingWorkPrices)
-                    else stringResource(R.string.prices_work_limit_reached, WORK_PRICE_LIMIT),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 6.dp)
-                )
+            if (state.workPrices.isEmpty()) {
+                Text(stringResource(R.string.settings_no_work_prices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+            state.workPrices.forEach { work -> WorkPriceCard(work) { edit = PriceEdit.Update(work) } }
+            if (state.canAddWorkPrice) AddWorkCard { edit = PriceEdit.NewWork }
+            Text(
+                if (state.canAddWorkPrice) stringResource(R.string.prices_work_note, WORK_PRICE_LIMIT, state.remainingWorkPrices)
+                else stringResource(R.string.prices_work_limit_reached, WORK_PRICE_LIMIT),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onOpenHistory).heightIn(min = 56.dp),
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surface)
+                    .clickable(role = Role.Button, onClick = onOpenHistory).heightIn(min = 60.dp).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
-                Spacer(Modifier.width(10.dp))
+                Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
+                Spacer(Modifier.width(12.dp))
                 Text(stringResource(R.string.prices_see_previous), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
                 Icon(painterResource(R.drawable.ic_chevron_forward), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
@@ -111,13 +118,20 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
     }
 }
 
-/** Legacy per-kilo card: title, big value, "Actualizar". */
+/** Per-kilo card: art tile in the price's colour, title, big value, "desde el …" and a tonal "Actualizar". */
 @Composable
 private fun KiloCard(title: String, price: PriceSetting, onUpdate: () -> Unit) {
     val none = price.id == null
-    SettingsCard(title) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+    val style = priceStyle(price.kind)
+    Column(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp)).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PriceTile(style)
+            Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyMedium, color = style.text, fontWeight = FontWeight.SemiBold)
                 if (none) {
                     Text(stringResource(R.string.settings_no_price), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 22.sp), color = MaterialTheme.colorScheme.error)
                 } else {
@@ -125,7 +139,7 @@ private fun KiloCard(title: String, price: PriceSetting, onUpdate: () -> Unit) {
                     val perKg = stringResource(R.string.common_per_kg_suffix)
                     Text(
                         buildAnnotatedString {
-                            withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.sp)) { append(amount) }
+                            withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 30.sp)) { append(amount) }
                             append(perKg)
                         },
                         style = MaterialTheme.typography.bodyMedium
@@ -133,28 +147,60 @@ private fun KiloCard(title: String, price: PriceSetting, onUpdate: () -> Unit) {
                     Text(stringResource(R.string.prices_since, shortDay(price.date)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            UpdateButton(onUpdate)
         }
+        UpdateButton(style, Modifier.fillMaxWidth(), onUpdate)
     }
 }
 
-/** Legacy item_price_work: activity name, price, "Actualizar". */
+/** Jornal activity: hoe tile, name, price and a tonal "Actualizar" in the Jornales colour. */
 @Composable
-private fun WorkPriceRow(work: PriceSetting, onUpdate: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun WorkPriceCard(work: PriceSetting, onUpdate: () -> Unit) {
+    val style = priceStyle(PriceKind.WORK)
+    Row(
+        Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(20.dp)).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        PriceTile(style, size = 52.dp)
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(work.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-            Text(money(work.cost), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 18.sp))
+            Text(money(work.cost), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 20.sp))
         }
-        UpdateButton(onUpdate)
+        UpdateButton(style, Modifier, onUpdate)
+    }
+}
+
+/** Dashed outline card: "Agregar precio de jornal". */
+@Composable
+private fun AddWorkCard(onClick: () -> Unit) {
+    val style = priceStyle(PriceKind.WORK)
+    val dash = MaterialTheme.colorScheme.outline
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(20.dp)).clickable(role = Role.Button, onClick = onClick)
+            .drawBehind {
+                drawRoundRect(dash, cornerRadius = CornerRadius(20.dp.toPx()), style = Stroke(width = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 14f))))
+            }
+            .padding(horizontal = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(painterResource(R.drawable.ic_plus), contentDescription = null, tint = style.text, modifier = Modifier.size(22.dp))
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.prices_add_work), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = style.text)
     }
 }
 
 @Composable
-private fun UpdateButton(onClick: () -> Unit) {
-    OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+private fun UpdateButton(style: PriceStyle, modifier: Modifier, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(containerColor = style.soft, contentColor = style.text),
+        border = BorderStroke(1.dp, style.accent.copy(alpha = 0.45f)),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
         Icon(painterResource(R.drawable.ic_pencil), contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
-        Text(stringResource(R.string.home_update))
+        Text(stringResource(R.string.home_update), fontWeight = FontWeight.Bold)
     }
 }

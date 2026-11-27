@@ -46,23 +46,34 @@ import com.rojasdev.apprecconproject.ui.theme.motionSpec
 import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 
-/** The three launcher icons; each one is an activity-alias in AndroidManifest.xml. */
+/**
+ * The three launcher icons; each one is an activity-alias in AndroidManifest.xml. Red (the default, S36) lives on
+ * ".MainActivity", the published app's launcher component, so updating never removes a home-screen shortcut.
+ */
 enum class AppIcon(val alias: String, @StringRes val label: Int, val background: Color, @DrawableRes val foreground: Int) {
-    YELLOW(".MainActivity", R.string.settings_icon_yellow, RecconYellow, R.drawable.ic_reccon_foreground),
-    RED(".IconRed", R.string.settings_icon_red, RecconRed, R.drawable.ic_reccon_foreground_red),
+    YELLOW(".IconYellow", R.string.settings_icon_yellow, RecconYellow, R.drawable.ic_reccon_foreground),
+    RED(".MainActivity", R.string.settings_icon_red, RecconRed, R.drawable.ic_reccon_foreground_red),
     INK(".IconInk", R.string.settings_icon_ink, Ink, R.drawable.ic_reccon_foreground_ink);
 
     private fun component(context: Context) = ComponentName(context.packageName, context.packageName + alias)
 
-    private fun isEnabled(context: Context): Boolean =
-        when (context.packageManager.getComponentEnabledSetting(component(context))) {
-            PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
-            PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> this == YELLOW // manifest default
-            else -> false
-        }
-
     companion object {
-        fun current(context: Context): AppIcon = entries.firstOrNull { it.isEnabled(context) } ?: YELLOW
+        /** The alias the manifest enables by default (red, S36). */
+        val DEFAULT = RED
+
+        /**
+         * The icon in use given each alias' component state. An alias nobody has touched
+         * (COMPONENT_ENABLED_STATE_DEFAULT) follows the manifest, so only [DEFAULT] counts as enabled then.
+         */
+        fun resolve(stateOf: (AppIcon) -> Int): AppIcon = entries.firstOrNull {
+            when (stateOf(it)) {
+                PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+                PackageManager.COMPONENT_ENABLED_STATE_DEFAULT -> it == DEFAULT
+                else -> false
+            }
+        } ?: DEFAULT
+
+        fun current(context: Context): AppIcon = resolve { context.packageManager.getComponentEnabledSetting(it.component(context)) }
 
         /** Enables [icon] first and then disables the others, so the app is never left without a launcher entry. */
         fun select(context: Context, icon: AppIcon) {

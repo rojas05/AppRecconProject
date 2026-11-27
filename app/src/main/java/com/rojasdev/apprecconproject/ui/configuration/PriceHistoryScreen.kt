@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.width
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.domain.model.PriceFilter
@@ -46,32 +47,29 @@ fun PriceHistoryScreen(onBack: () -> Unit, viewModel: PricesViewModel = hiltView
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
-        LazyColumn(
-            Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            item { SettingsHeader(stringResource(R.string.prices_previous), onBack) }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf(PriceFilter.ALL to R.string.prices_filter_all, PriceFilter.COLLECTION to R.string.prices_filter_collection, PriceFilter.LABOR to R.string.prices_filter_labor).forEach { (filter, label) ->
-                        FilterChip(selected = state.filter == filter, onClick = { viewModel.setFilter(filter) }, label = { Text(stringResource(label)) })
-                    }
+        Column(Modifier.fillMaxSize().padding(padding).navigationBarsPadding().padding(horizontal = 20.dp)) {
+            SettingsHeader(stringResource(R.string.prices_previous), onBack)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 10.dp)) {
+                listOf(PriceFilter.ALL to R.string.prices_filter_all, PriceFilter.COLLECTION to R.string.prices_filter_collection, PriceFilter.LABOR to R.string.prices_filter_labor).forEach { (filter, label) ->
+                    FilterChip(selected = state.filter == filter, onClick = { viewModel.setFilter(filter) }, label = { Text(stringResource(label)) })
                 }
             }
             if (state.months.isEmpty() && !state.isLoading) {
-                item { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.prices_previous_empty)) }
-            }
-            state.months.forEach { month ->
-                item(key = "m-${month.key}") {
-                    Text(
-                        monthYear("${month.key}-01").replaceFirstChar { it.titlecase(Locale.forLanguageTag("es-CO")) },
-                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
-                        modifier = Modifier.padding(top = 8.dp)
-                    )
+                // Centred in the space under the filters (S37); prices are made in Precios, so no add action here.
+                EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.prices_previous_empty), modifier = Modifier.weight(1f).fillMaxWidth())
+            } else LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                state.months.forEach { month ->
+                    item(key = "m-${month.key}") {
+                        Text(
+                            monthYear("${month.key}-01").replaceFirstChar { it.titlecase(Locale.forLanguageTag("es-CO")) },
+                            style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp),
+                            modifier = Modifier.padding(top = 8.dp)
+                        )
+                    }
+                    items(month.entries, key = { it.price.id ?: 0 }) { HistoryCard(it, Modifier.animateItem()) }
                 }
-                items(month.entries, key = { it.price.id ?: 0 }) { HistoryCard(it, Modifier.animateItem()) }
+                item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 16.dp)) }
             }
-            item { androidx.compose.foundation.layout.Spacer(Modifier.padding(bottom = 16.dp)) }
         }
     }
 }
@@ -83,11 +81,13 @@ private fun HistoryCard(entry: PriceHistoryEntry, modifier: Modifier = Modifier)
     val kind = stringResource(if (work) R.string.prices_kind_labor else R.string.prices_kind_collection)
     val range = if (entry.isCurrent || entry.endDate == null) stringResource(R.string.prices_from, shortDay(price.date))
     else stringResource(R.string.prices_range, shortDay(price.date), shortDay(entry.endDate!!))
-    val colors = if (work) RecconTheme.colors.labor else RecconTheme.colors.recollection
+    val style = priceStyle(price.kind)
     Row(
         modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface, RoundedCornerShape(18.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        PriceTile(style, size = 48.dp)
+        androidx.compose.foundation.layout.Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(priceLabel(price), style = MaterialTheme.typography.bodyLarge)
@@ -123,8 +123,8 @@ private fun HistoryCard(entry: PriceHistoryEntry, modifier: Modifier = Modifier)
                 Text(
                     chip,
                     style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSoft,
-                    modifier = Modifier.padding(top = 4.dp).background(colors.soft, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
+                    color = style.text,
+                    modifier = Modifier.padding(top = 4.dp).background(style.soft, RoundedCornerShape(8.dp)).padding(horizontal = 8.dp, vertical = 2.dp)
                 )
             }
         }

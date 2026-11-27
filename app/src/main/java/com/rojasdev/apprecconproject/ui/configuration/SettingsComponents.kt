@@ -33,7 +33,11 @@ import com.rojasdev.apprecconproject.domain.model.PriceKind
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.kind
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.Sora
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.rojasdev.apprecconproject.ui.theme.Ink
 
 /** Plain screen header of V10/V16/V17: back arrow + title, no coloured bar. */
 @Composable
@@ -116,4 +120,46 @@ internal fun priceLabel(price: PriceSetting): String = when (price.kind) {
     PriceKind.WITH_FEEDING -> stringResource(R.string.common_with_feeding)
     PriceKind.WITHOUT_FEEDING -> stringResource(R.string.common_without_feeding)
     PriceKind.WORK -> price.name
+}
+
+/**
+ * The colour and art that stand for each kind of price, so the same price looks the same in setup, Precios,
+ * the keypad sheet and the history: con alimentación = roasted brown, sin alimentación = Recolección red
+ * (it is a recollection price), jornal = Jornales yellow.
+ */
+internal data class PriceStyle(
+    @DrawableRes val icon: Int,
+    @DrawableRes val illustration: Int?,
+    val accent: Color,
+    val onAccent: Color,
+    val soft: Color,
+    /** Text/icon colour that reads on [soft] in the current theme. */
+    val text: Color
+)
+
+@Composable
+internal fun priceStyle(kind: PriceKind): PriceStyle {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    return when (kind) {
+        PriceKind.WITH_FEEDING ->
+            if (dark) PriceStyle(R.drawable.ic_meal, R.drawable.ill_meal, Color(0xFFF0B66A), Ink, Color(0xFF3A2A14), Color(0xFFF0B66A))
+            else PriceStyle(R.drawable.ic_meal, R.drawable.ill_meal, Color(0xFF8A4B0F), Color.White, Color(0xFFFFEFD9), Color(0xFF8A4B0F))
+        PriceKind.WITHOUT_FEEDING -> RecconTheme.colors.recollection.let { PriceStyle(R.drawable.ic_meal_off, R.drawable.ill_meal_off, it.accent, it.onAccent, it.soft, it.onSoft) }
+        PriceKind.WORK -> RecconTheme.colors.labor.let { PriceStyle(R.drawable.ic_hoe, null, it.accent, it.onAccent, it.soft, it.onSoft) }
+    }
+}
+
+/** The price's illustration (per-kilo, it brings its own disc) or its line icon on a soft tile (jornal). */
+@Composable
+internal fun PriceTile(style: PriceStyle, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 72.dp) {
+    if (style.illustration != null) {
+        androidx.compose.foundation.Image(painterResource(style.illustration), contentDescription = null, modifier = modifier.size(size))
+        return
+    }
+    androidx.compose.foundation.layout.Box(
+        modifier.size(size).clip(RoundedCornerShape(20.dp)).background(style.soft),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(painterResource(style.icon), contentDescription = null, tint = style.text, modifier = Modifier.size(size * 0.45f))
+    }
 }

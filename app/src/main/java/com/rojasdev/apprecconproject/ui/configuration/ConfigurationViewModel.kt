@@ -26,7 +26,8 @@ data class ConfigurationUiState(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     /** "yyyy-MM-dd" of the last backup, null if none. */
     val lastBackupDate: String? = null,
-    @StringRes val message: Int? = null
+    @StringRes val message: Int? = null,
+    val exporting: Boolean = false
 )
 
 /** V10: theme, backup and the message of the last action (prices live in [PricesViewModel]). */
@@ -38,11 +39,12 @@ class ConfigurationViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val message = MutableStateFlow<Int?>(null)
+    private val exporting = MutableStateFlow(false)
 
     val uiState: StateFlow<ConfigurationUiState> = combine(
-        preferences.themeMode, preferences.lastBackupMillis, message
-    ) { theme, last, msg ->
-        ConfigurationUiState(theme, last?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toIso() }, msg)
+        preferences.themeMode, preferences.lastBackupMillis, message, exporting
+    ) { theme, last, msg, busy ->
+        ConfigurationUiState(theme, last?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toIso() }, msg, busy)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfigurationUiState(preferences.themeMode.value))
 
     fun setTheme(mode: ThemeMode) = preferences.setThemeMode(mode)
@@ -55,6 +57,7 @@ class ConfigurationViewModel @Inject constructor(
     fun exportBackup(destination: Uri?) {
         if (destination == null) return
         viewModelScope.launch {
+            exporting.value = true
             message.value = try {
                 val out = context.contentResolver.openOutputStream(destination, "w") ?: error("no stream")
                 out.use { backup.exportTo(it) }
@@ -62,6 +65,7 @@ class ConfigurationViewModel @Inject constructor(
             } catch (e: Exception) {
                 R.string.settings_backup_failed
             }
+            exporting.value = false
         }
     }
 }
