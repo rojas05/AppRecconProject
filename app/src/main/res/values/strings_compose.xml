@@ -339,6 +339,7 @@
     <string name="receipt_share_cd">Compartir comprobante</string>
     <string name="receipt_share_chooser">Compartir comprobante</string>
     <string name="receipt_saved">Comprobante guardado</string>
+    <string name="receipt_paid_notice">Pago registrado. Compártale el comprobante.</string>
     <string name="receipt_error">No se pudo generar el comprobante</string>
     <string name="receipt_not_found">No hay pagos para esta semana</string>
     <string name="receipt_jornal_unit">%1$s jornales</string>

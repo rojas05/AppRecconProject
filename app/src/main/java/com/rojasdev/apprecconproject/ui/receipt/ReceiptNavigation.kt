@@ -13,8 +13,9 @@ fun NavGraphBuilder.receiptGraph(navController: NavHostController) {
     }
 }
 
-fun NavHostController.openCollectionReceipt(collectorId: Int, weekStart: String) =
-    navigate(ReceiptRoute(ReceiptViewModel.KIND_COLLECTION, collectorId, weekStart))
+/** [justPaid]: opened right after paying, so the receipt greets with the "Pago registrado" notice. */
+fun NavHostController.openCollectionReceipt(collectorId: Int, weekStart: String, justPaid: Boolean = false) =
+    navigate(ReceiptRoute(ReceiptViewModel.KIND_COLLECTION, collectorId, weekStart, justPaid))
 
-fun NavHostController.openLaborReceipt(workerId: Int, weekStart: String) =
-    navigate(ReceiptRoute(ReceiptViewModel.KIND_LABOR, workerId, weekStart))
+fun NavHostController.openLaborReceipt(workerId: Int, weekStart: String, justPaid: Boolean = false) =
+    navigate(ReceiptRoute(ReceiptViewModel.KIND_LABOR, workerId, weekStart, justPaid))

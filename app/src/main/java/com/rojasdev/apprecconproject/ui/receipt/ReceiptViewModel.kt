@@ -50,12 +50,13 @@ class ReceiptViewModel @Inject constructor(
     val uiState: StateFlow<ReceiptUiState> = _state.asStateFlow()
 
     init {
-        val (kind, id, weekStart) = savedState.toRoute<ReceiptRoute>()
+        val (kind, id, weekStart, justPaid) = savedState.toRoute<ReceiptRoute>()
         viewModelScope.launch {
             val now = nowString()
             val receipt = if (kind == KIND_LABOR) laborReceipt(labor.getRows(paid = true), id, weekStart, now)
             else collectionReceipt(collectors.getPaidCollections(), id, weekStart, now)
-            _state.update { it.copy(isLoading = false, receipt = receipt) }
+            val greeting = if (justPaid && receipt != null) R.string.receipt_paid_notice else null
+            _state.update { it.copy(isLoading = false, receipt = receipt, message = greeting) }
         }
     }
 

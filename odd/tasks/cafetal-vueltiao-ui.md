@@ -57,6 +57,18 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 
 - S46. In-app notices (user, 2026-11-27): asked "Y sobre los avisos dentro de la app, como quedaron, solo con un toast?"; after the proposal (Reccon notice: module colour + check for success, alert tone + warning icon for errors, rounded, larger Outfit text, floating above the bottom bar, longer duration, contrasting action) answered "Si y la app esta usando material desing 3, y sobre el diseño ayudate de skills".
 
+- S47. Prices header (user, 2026-11-27): "la interfaz para actulizar el presio de los kilos, deberia tanmbier tener e estilo que tienen todas las demas interfases". Precios, Precios anteriores and Ajustes de la app use the module band header (RecconTopBar) like every other screen.
+
+- S48. Yellow icons (user, 2026-11-27): "se tiene que mejorar los iconos con fondo amarillo". Icon tiles of the Jornales module (yellow ground) reach at least 3:1 icon contrast against the tile and the tile against its card (design skill: Icon Contrast).
+
+- S49. Keyboard over keypad (user, 2026-11-27): "cuando se valla a colocar un jornal el tegaclo deberia estar encima del tecldo numerico de la app, esta para jornales por que es redundate". In the jornal activity sheet only one keyboard shows: while the system keyboard is open the app keypad is hidden; tapping the price brings the keypad back.
+
+- S50. Pay as invoice (user, 2026-11-27): "cundo se pague no seria mejor colocar este card al estilo de cuando se regitra un recolector o una actividad de jornal a ese estilo con escrollo para que se observe mejor los kilos recolecatos por un caficultor al estilo como la factura, y que cuando pague le muestr la factura y tenga la opcion de compartir". The pay confirmation (Recolección and Jornales) is a bottom sheet with the register-sheet header, a scrolling invoice grouped by day, fixed total and Pagar; after paying the receipt opens with a success notice and its share action.
+
+- S51. Inline titles (user, 2026-11-27): "el tietulo de informes, ayuda y soporte deberian estar alinados al lado del boton como se hace en jornales". RecconTopBar puts the title on the back-button row.
+
+- S52. Legacy bottom bar (user, 2026-11-27): "en recoleccion deberia colocar el bar como es en la version anteiorr que el boton este en la mitad y se pueda ocular con scroll paara mermar un poco la redundancia cuando cuando no esta registrado un caficultor, lo mismo para ornales". Recolección and Jornales: the add button sits in the middle of the bottom bar (legacy BottomAppBar + FAB), bar and button hide on scroll down and return on scroll up; while the empty state shows its own add action the middle button is hidden (one add action at a time).
+
 ## Tasks
 
 - [x] T1 (S3, S6) Theme: colours, Sora/Outfit bundled fonts, shapes, dark scheme — inline — commit: 875eafd
@@ -117,6 +129,13 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T40 (S45) Ayuda y contacto redesigned with the design skill, social networks presented professionally in the app style — delegated writer (Writer trigger a: parallel to T39; surface ui/help) — commit: 4a8a837
 
 - [x] T41 (S46) RecconSnackbar (Material 3 Snackbar styled per kind and module) in every screen with notices — delegated writer (long-session backstop; one unit across ui/*) — commit: see L83
+
+- [ ] T42 (S47, S51) RecconTopBar inline title; band header on Precios, Precios anteriores, Ajustes — inline
+- [ ] T43 (S48) labor icon tile tokens (deep tile, yellow icon) wherever the yellow tile sits on a light card — inline
+- [ ] T44 (S49) PriceSheet keypad hidden while the IME is visible — inline
+- [ ] T45 (S50, S52 shared) ui/components ModuleBottomBar (centre action, hide on scroll), InvoiceSheet primitives; ReceiptRoute justPaid notice — inline
+- [ ] T46 (S50, S52) Recolección: invoice pay sheet, receipt after pay, centre bar — delegated writer (Writer trigger a: parallel to T47, surface ui/recollection)
+- [ ] T47 (S50, S52) Jornales: invoice pay sheet, receipt after pay, centre bar — delegated writer (Writer trigger a: parallel to T46, surface ui/labor)
 
 ## Log
 
@@ -208,3 +227,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L82 (2026-11-27) Verified: no Toast outside legacy; 8 screens use the default Material 3 Snackbar (grey, no icon, success = error). Material 3 confirmed (androidx.compose.material3 via BOM 2026.09.00, 35 ui files, 0 Material 2 imports, MaterialTheme in ui/theme/Theme.kt). T41 delegated with the ui-ux-pro-max guidance.
 - L83 (2026-11-27) T41 by writer: ui/components/RecconSnackbar.kt (NoticeKind Success/Error/Info, showNotice, RecconSnackbarHost on material3 Snackbar, noticeKindFor + NoticeKindTest), ic_check_circle/ic_info, applied in the 8 screens with module colours. Guidance: ui-ux-pro-max UX search (visible success, 3–5 s auto-dismiss, error recovery action, not colour alone); the stack search had no Compose match. Parent: notices with an action were Indefinite with no close button (would cover the screen until tapped) → Long for all. 165 unit tests + assembleDebug green. Not seen on a device. Risk: none.
 - L84 (2026-11-27) User: "si haz las capturas en temporales para que pueda observar". Emulator restarted with the owner's go-ahead, fresh install + seeded data (DB pushed without rm: the safety check blocked an on-device rm of the WAL files, so they were emptied with cat instead); 30 light-theme captures of T35–T41 saved to the session scratchpad capturas_v3 (first run with keypad, empty states with actions, no-price dialog, Precios + update sheet + jornal price, new collector avatar, Ayuda, Inicio, Recolección, pay dialogs, register sheet, success notice, Jornales, calendar month/day/week, Crear informe, coco overlay, report notice, Excel error notice with Compartir, PDF viewer, Ajustes). Emulator and adb stopped afterwards. Noticed: Recolección header reads "hoy · $ 103.800 por pagar" while the amount is all pending money, not today's (pre-existing label, owner decision).
+- L85 (2026-11-27) User: "Mucho mejor, sugerencias primero en la interfaz para actulizar el presio de los kilos, deberia tanmbier tener e estilo que tienen todas las demas interfases, lo segundo se tiene que mejorar los iconos con fondo amarillo, lo otro cuando se valla a colocar un jornal el tegaclo deberia estar encima del tecldo numerico de la app, esta para jornales por que es redundate, lo otro es que cundo se pague no seria mejor colocar este card al estilo de cuando se regitra un recolector o una actividad de jornal a ese estilo con escrollo para que se observe mejor los kilos recolecatos por un caficultor al estilo como la factura, y que cuando pague le muestr la factura y tenga la opcion de compartir, por ultimo el tietulo de informes, ayuda y soporte deberian estar alinados al lado del boton como se hace en jornales, en recoleccion deberia colocar el bar como es en la version anteiorr que el boton este en la mitad y se pueda ocular con scroll paara mermar un poco la redundancia cuando cuando no esta registrado un caficultor, lo mismo para ornales" Mid-turn: "Ayudate de skills de diseño, maquetacion jerarquia etc..." → S47–S52, T42–T47. Design skill (ui-ux-pro-max): icon contrast ≥3:1, one icon style per level, content insets under fixed bars, safe areas; the Compose stack search had no match (fallback to the pro-rules checklist).

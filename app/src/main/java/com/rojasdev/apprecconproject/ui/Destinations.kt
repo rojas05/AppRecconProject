@@ -25,7 +25,7 @@ sealed interface Destination
 @Serializable data object Help : Destination
 
 /** V9: [kind] is `ReceiptViewModel.KIND_COLLECTION` or `KIND_LABOR`. */
-@Serializable data class ReceiptRoute(val kind: String, val id: Int, val weekStart: String) : Destination
+@Serializable data class ReceiptRoute(val kind: String, val id: Int, val weekStart: String, val justPaid: Boolean = false) : Destination
 
 /** String contract the legacy `AlarmNotifications` writes in `AppActivity.EXTRA_ROUTE`. */
 object Routes {
