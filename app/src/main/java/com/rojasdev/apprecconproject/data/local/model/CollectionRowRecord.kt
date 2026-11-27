@@ -8,5 +8,7 @@ data class CollectionRowRecord(
     val kg: Double,
     val price: Int,
     val feeding: String,
-    val date: String
+    val date: String,
+    /** Recoleccion.Estado: "active" while unpaid; null is read as unpaid. */
+    val status: String?
 )

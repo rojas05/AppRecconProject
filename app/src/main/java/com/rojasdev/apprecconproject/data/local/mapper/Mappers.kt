@@ -21,6 +21,7 @@ import com.rojasdev.apprecconproject.domain.model.timeOfDay
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.NewCollection
 import com.rojasdev.apprecconproject.domain.model.NewLabor
+import com.rojasdev.apprecconproject.domain.model.PENDING
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 
 fun RecolectoresEntity.toDomain() = Collector(id!!, name)
@@ -40,7 +41,8 @@ fun collectorCollection.toDomain() = CollectionEntry(
     total = result,
     price = Precio,
     feeding = Alimentacion,
-    date = Fecha
+    date = Fecha,
+    status = Estado
 )
 
 fun collecionTotalCollector.toDomain() =
@@ -78,5 +80,6 @@ fun CollectionRowRecord.toDomain() = CollectionEntry(
     total = kg * price,
     price = price.toDouble(),
     feeding = feeding,
-    date = date
+    date = date,
+    status = status ?: PENDING
 )

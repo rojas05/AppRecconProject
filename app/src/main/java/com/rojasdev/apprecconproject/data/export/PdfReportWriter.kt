@@ -15,7 +15,9 @@ import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.bucketKg
 import com.rojasdev.apprecconproject.domain.model.bucketLabor
 import com.rojasdev.apprecconproject.domain.model.bucketMoney
+import com.rojasdev.apprecconproject.domain.model.CollectorLine
 import com.rojasdev.apprecconproject.domain.model.collectorLines
+import com.rojasdev.apprecconproject.domain.model.feedingSubtotals
 import com.rojasdev.apprecconproject.domain.model.laborLines
 import com.rojasdev.apprecconproject.domain.model.priceUses
 import com.rojasdev.apprecconproject.domain.model.reportBuckets
@@ -179,7 +181,8 @@ class PdfReportWriter(private val context: Context) {
             totalRow: List<String>?,
             headerBg: Int,
             headerFg: Int = Color.WHITE,
-            zebra: Int = PAPER
+            zebra: Int = PAPER,
+            subtotals: List<List<String>> = emptyList()
         ) {
             val sum = columns.sumOf { it.weight.toDouble() }.toFloat()
             val xs = columns.runningFold(margin) { acc, c -> acc + inner * c.weight / sum }
@@ -201,6 +204,8 @@ class PdfReportWriter(private val context: Context) {
                 }
                 drawRow(r, if (i % 2 == 1) zebra else null, INK, { if (it.bold) outfitBold else outfit }, 8.5f)
             }
+            ensure(rowH * (subtotals.size + 1))
+            subtotals.forEach { drawRow(it, null, GREEN, { outfitBold }, 8.5f) }
             totalRow?.let {
                 ensure(rowH)
                 canvas.drawRect(margin, y, margin + inner, y + 1.5f, fill(GREEN))
@@ -238,6 +243,38 @@ class PdfReportWriter(private val context: Context) {
             return base + 14f - y
         }
 
+        private fun statusText(pending: Boolean) =
+            context.getString(if (pending) R.string.report_status_pending else R.string.report_status_paid)
+
+        /** Name with its feeding, so a collector working with and without feeding never shows two identical rows. */
+        private fun lineName(l: CollectorLine) = l.name + " · " + feedingShort(l.feeding)
+
+        private fun feedingShort(feeding: String) =
+            context.getString(if (feeding == "yes") R.string.report_feeding_short_yes else R.string.report_feeding_short_no)
+
+        private fun subtotalLabel(feeding: String) =
+            context.getString(R.string.report_subtotal_feeding, feedingShort(feeding).uppercase())
+
+        /** Jornales per worker with their Estado (all three reports). */
+        private fun laborTable(title: Int) {
+            section(context.getString(title), GOLD)
+            val laborSummary = laborLines(report.labor)
+            if (laborSummary.isEmpty()) return noData()
+            val totals = reportTotals(report)
+            table(
+                listOf(
+                    Column(context.getString(R.string.report_col_worker), 3f, false), Column(context.getString(R.string.report_col_activity), 3f, false),
+                    Column(context.getString(R.string.report_col_days), 1.5f), Column(context.getString(R.string.report_col_value), 2f),
+                    Column(context.getString(R.string.report_col_total), 2.4f, bold = true), Column(context.getString(R.string.report_col_status), 2f, false)
+                ),
+                laborSummary.map { listOf(it.workerName, it.activity, it.days.toString(), moneyText(it.price.toDouble()), moneyText(it.total), statusText(it.pending)) },
+                listOf(context.getString(R.string.report_total_general), "", totals.laborDays.toString(), "", moneyText(totals.laborTotal), ""),
+                YELLOW,
+                INK,
+                YELLOW_SOFT
+            )
+        }
+
         /** Lays the whole report out and returns the page count. */
         fun render(): Int {
             val period = report.period
@@ -247,6 +284,8 @@ class PdfReportWriter(private val context: Context) {
             val labels = bucketLabels(context, period, buckets)
             val kg = bucketKg(report)
             val lines = collectorLines(report)
+            // ponytail: subtotals only when both feedings exist; with one they would repeat TOTAL GENERAL.
+            val subtotals = feedingSubtotals(lines).takeIf { it.size > 1 }.orEmpty()
             val prices = priceUses(report.collections)
             val laborSummary = laborLines(report.labor)
             val range = { a: String, b: String -> context.getString(R.string.report_period_range, a, b) }
@@ -261,9 +300,9 @@ class PdfReportWriter(private val context: Context) {
                 Triple(R.string.report_summary_labor_days, totals.laborDays.toString(), GOLD)
             ) else listOf(
                 Triple(R.string.report_summary_kg, kgText(totals.kg) + " kg", RED),
-                Triple(R.string.report_pdf_card_collection_paid, moneyText(totals.collectionTotal), INK),
+                Triple(R.string.report_pdf_card_collection, moneyText(totals.collectionTotal), INK),
                 Triple(R.string.report_pdf_card_labor, context.getString(R.string.report_pdf_jornales_value, totals.laborDays, moneyText(totals.laborTotal)), GOLD),
-                Triple(R.string.report_pdf_card_total_paid, moneyText(totals.grandTotal), GREEN)
+                Triple(R.string.report_pdf_card_total_paid, moneyText(totals.paidTotal), GREEN)
             )
             val gap = 7.5f
             val cw = (inner - gap * 3) / 4
@@ -325,22 +364,27 @@ class PdfReportWriter(private val context: Context) {
             if (weekly) {
                 section(perCollectorTitle, GREEN)
                 if (lines.isEmpty()) noData() else {
-                    val cols = listOf(Column(context.getString(R.string.report_col_no), 1.2f, false), Column(context.getString(R.string.report_pdf_col_collector), 4.6f, false)) +
-                        labels.map { Column(it, 1.9f) } +
+                    val cols = listOf(Column(context.getString(R.string.report_col_no), 1f, false), Column(context.getString(R.string.report_pdf_col_collector), 6.4f, false)) +
+                        labels.map { Column(it, 1.6f) } +
                         listOf(
                             Column(context.getString(R.string.report_pdf_col_total_kg), 2.3f, bold = true),
                             Column(context.getString(R.string.report_pdf_col_price_kg), 2.2f),
-                            Column(context.getString(R.string.report_col_to_pay), 3.2f, bold = true)
+                            Column(context.getString(R.string.report_col_to_pay), 3f, bold = true),
+                            Column(context.getString(R.string.report_col_status), 2.4f, false)
                         )
                     table(
                         cols,
                         lines.mapIndexed { i, l ->
-                            listOf((i + 1).toString(), l.name) + l.kgByBucket.map { if (it == 0.0) "-" else kgText(it) } +
-                                listOf(kgText(l.kg), moneyText(l.price.toDouble()), moneyText(l.total))
+                            listOf((i + 1).toString(), lineName(l)) + l.kgByBucket.map { if (it == 0.0) "-" else kgText(it) } +
+                                listOf(kgText(l.kg), moneyText(l.price.toDouble()), moneyText(l.total), statusText(l.pending))
                         },
                         listOf("", context.getString(R.string.report_total_general)) + kg.map { kgText(it) } +
-                            listOf(kgText(totals.kg), "", moneyText(totals.collectionTotal)),
-                        GREEN
+                            listOf(kgText(totals.kg), "", moneyText(totals.collectionTotal), ""),
+                        GREEN,
+                        subtotals = subtotals.map { s ->
+                            listOf("", subtotalLabel(s.feeding)) + s.kgByBucket.map { if (it == 0.0) "-" else kgText(it) } +
+                                listOf(kgText(s.kg), moneyText(s.price.toDouble()), moneyText(s.total), "")
+                        }
                     )
                 }
             } else {
@@ -374,37 +418,30 @@ class PdfReportWriter(private val context: Context) {
                     table(
                         listOf(
                             Column(context.getString(R.string.report_col_no), 1f, false),
-                            Column(context.getString(R.string.report_pdf_col_collector), 6f, false),
-                            Column(context.getString(R.string.report_col_kg), 2f),
-                            Column(context.getString(R.string.report_pdf_col_paid), 2.6f, bold = true)
+                            Column(context.getString(R.string.report_pdf_col_collector), 5f, false),
+                            Column(context.getString(R.string.report_col_kg), 1.8f),
+                            Column(context.getString(R.string.report_pdf_col_price_kg), 2f),
+                            Column(context.getString(R.string.report_pdf_col_paid), 2.4f, bold = true),
+                            Column(context.getString(R.string.report_col_status), 2.2f, false)
                         ),
                         lines.mapIndexed { i, l ->
-                            val name = if ((repeated[l.collectorId] ?: 0) > 1) l.name + " (" + feedingText(context, l.feeding).lowercase() + ")" else l.name
-                            listOf((i + 1).toString(), name, kgText(l.kg), moneyText(l.total))
+                            val name = if ((repeated[l.collectorId] ?: 0) > 1) lineName(l) else l.name
+                            listOf((i + 1).toString(), name, kgText(l.kg), moneyText(l.price.toDouble()), moneyText(l.total), statusText(l.pending))
                         },
-                        null,
-                        RED
+                        listOf("", context.getString(R.string.report_total_general), kgText(totals.kg), "", moneyText(totals.collectionTotal), ""),
+                        RED,
+                        subtotals = subtotals.map { s -> listOf("", subtotalLabel(s.feeding), kgText(s.kg), moneyText(s.price.toDouble()), moneyText(s.total), "") }
                     )
                 }
             }
 
-            // Weekly jornales (monthly and annual carry them in the cards, the rates line and the summary).
-            if (weekly) {
-                section(context.getString(R.string.report_pdf_labor_week), GOLD)
-                if (laborSummary.isEmpty()) noData() else {
-                    table(
-                        listOf(
-                            Column(context.getString(R.string.report_col_activity), 3f, false), Column(context.getString(R.string.report_col_worker), 3f, false),
-                            Column(context.getString(R.string.report_col_days), 1.5f), Column(context.getString(R.string.report_col_value), 2f), Column(context.getString(R.string.report_col_total), 2.4f, bold = true)
-                        ),
-                        laborSummary.map { listOf(it.activity, it.workerName, it.days.toString(), moneyText(it.price.toDouble()), moneyText(it.total)) },
-                        null,
-                        YELLOW,
-                        INK,
-                        YELLOW_SOFT
-                    )
+            laborTable(
+                when (kind) {
+                    ReportKind.Weekly -> R.string.report_pdf_labor_week
+                    ReportKind.Monthly -> R.string.report_pdf_labor_month
+                    ReportKind.Annual -> R.string.report_pdf_labor_year
                 }
-            }
+            )
 
             // The signed footer (with the stamp) lives on the last page.
             if (y > CONTENT_BOTTOM) newPage()

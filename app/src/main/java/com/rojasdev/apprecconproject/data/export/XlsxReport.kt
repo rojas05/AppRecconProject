@@ -10,6 +10,7 @@ import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.bucketKg
 import com.rojasdev.apprecconproject.domain.model.bucketLabor
 import com.rojasdev.apprecconproject.domain.model.collectorLines
+import com.rojasdev.apprecconproject.domain.model.feedingSubtotals
 import com.rojasdev.apprecconproject.domain.model.laborBucketLines
 import com.rojasdev.apprecconproject.domain.model.laborLines
 import com.rojasdev.apprecconproject.domain.model.parseDay
@@ -128,7 +129,7 @@ internal fun buildReportSheets(t: XlsxTexts, report: Report, logoPng: ByteArray?
 
     // Sheet 1: No., Nombre, one column per bucket, Total KG, Precio por KG, Total a pagar, Alimentación.
     val lines = collectorLines(report)
-    val cols = 2 + buckets.size + 4
+    val cols = 2 + buckets.size + 5
     val labels = if (weekly) buckets.map { dayName(it.start) } else t.shortLabels
     val title = when (period.kind) {
         ReportKind.Weekly -> t.s(R.string.xlsx_title_weekly, t.periodLabel)
@@ -138,17 +139,24 @@ internal fun buildReportSheets(t: XlsxTexts, report: Report, logoPng: ByteArray?
     val rows = brandRows(t, cols, 1, 0, 2, title, null, 2).toMutableList()
     val numberHeads = 2 until cols - 1
     rows += (listOf(R.string.report_col_no, R.string.report_col_name).map { t.s(it) } + labels +
-        listOf(R.string.report_col_total_kg, R.string.report_col_price_kg, R.string.report_col_to_pay, R.string.report_col_feeding).map { t.s(it) })
+        listOf(R.string.report_col_total_kg, R.string.report_col_price_kg, R.string.report_col_to_pay, R.string.report_col_feeding, R.string.report_col_status).map { t.s(it) })
         .mapIndexed { i, h -> greenHead(h, i in numberHeads) }
+    fun status(pending: Boolean) = t.s(if (pending) R.string.report_status_pending else R.string.report_status_paid)
     lines.forEachIndexed { i, l ->
         val z = zebra(i, ZEBRA)
         rows += listOf<XCell?>(XCell(i + 1, body(z)), XCell(l.name, body(z))) + l.kgByBucket.map { XCell(it, body(z, XNum.Kg)) } +
-            listOf(XCell(l.kg, body(z, XNum.Kg)), XCell(l.price, body(z, XNum.Money)), XCell(l.total, body(z, XNum.Money)), XCell(t.feeding(l.feeding), body(z)))
+            listOf(XCell(l.kg, body(z, XNum.Kg)), XCell(l.price, body(z, XNum.Money)), XCell(l.total, body(z, XNum.Money)), XCell(t.feeding(l.feeding), body(z)), XCell(status(l.pending), body(z)))
+    }
+    // ponytail: subtotals only when both feedings exist; with one they would repeat TOTAL GENERAL.
+    feedingSubtotals(lines).takeIf { it.size > 1 }.orEmpty().forEach { s ->
+        rows += listOf<XCell?>(XCell(null, total()), XCell(t.s(R.string.report_subtotal_feeding, t.feeding(s.feeding).uppercase()), total())) +
+            s.kgByBucket.map { XCell(it, total(XNum.Kg)) } +
+            listOf(XCell(s.kg, total(XNum.Kg)), XCell(s.price, total(XNum.Money)), XCell(s.total, total(XNum.Money)), XCell(null, total()), XCell(null, total()))
     }
     val totalRow = rows.size
     rows += listOf<XCell?>(XCell(null, total()), XCell(t.s(R.string.report_total_general), total())) +
         bucketKg(report).map { XCell(it, total(XNum.Kg)) } +
-        listOf(XCell(totals.kg, total(XNum.Kg)), XCell(null, total()), XCell(totals.collectionTotal, total(XNum.Money)), XCell(null, total()))
+        listOf(XCell(totals.kg, total(XNum.Kg)), XCell(null, total()), XCell(totals.collectionTotal, total(XNum.Money)), XCell(null, total()), XCell(null, total()))
     rows += listOf(null)
     rows += listOf(processed)
     val main = XSheet(
@@ -160,14 +168,14 @@ internal fun buildReportSheets(t: XlsxTexts, report: Report, logoPng: ByteArray?
             }
         ),
         rows = rows,
-        widths = listOf(6.6, 23.0) + buckets.map { if (weekly) 11.0 else 9.0 } + listOf(13.0, 15.0, 17.0, 18.0),
+        widths = listOf(6.6, 26.0) + buckets.map { if (weekly) 11.0 else 9.0 } + listOf(13.0, 15.0, 17.0, 18.0, 12.0),
         merges = listOf("C1:${columnName(cols - 2)}1"),
         rowHeights = mapOf(0 to 46.0, 1 to 6.0, 2 to 26.0) + bodyHeights(3, totalRow),
         images = images(cols - 2, totalRow + 1)
     )
 
     // Sheet 2: jornales per bucket.
-    val laborCols = 3 + buckets.size + 3
+    val laborCols = 3 + buckets.size + 4
     val laborTitle = when (period.kind) {
         ReportKind.Weekly -> t.s(R.string.xlsx_labor_title_range, t.periodLabel)
         ReportKind.Monthly -> t.s(R.string.xlsx_labor_title_of, monthLabel)
@@ -175,24 +183,24 @@ internal fun buildReportSheets(t: XlsxTexts, report: Report, logoPng: ByteArray?
     }
     val laborRows = brandRows(t, laborCols, 1, 0, 2, laborTitle, null, 2).toMutableList()
     laborRows += (listOf(R.string.report_col_no, R.string.report_col_worker, R.string.report_col_activity).map { t.s(it) } + t.shortLabels +
-        listOf(R.string.xlsx_col_labor_days, R.string.xlsx_col_labor_value, R.string.report_col_to_pay).map { t.s(it) })
+        listOf(R.string.xlsx_col_labor_days, R.string.xlsx_col_labor_value, R.string.report_col_to_pay, R.string.report_col_status).map { t.s(it) })
         .mapIndexed { i, h -> yellowHead(h, i >= 3) }
     laborBucketLines(report).forEachIndexed { i, l ->
         val z = zebra(i, ZEBRA_YELLOW)
         laborRows += listOf<XCell?>(XCell(i + 1, body(z)), XCell(l.line.workerName, body(z)), XCell(l.line.activity, body(z))) +
             l.daysByBucket.map { XCell(it.takeIf { d -> d != 0 }, body(z)) } +
-            listOf(XCell(l.line.days, body(z)), XCell(l.line.price, body(z, XNum.Money)), XCell(l.line.total, body(z, XNum.Money)))
+            listOf(XCell(l.line.days, body(z)), XCell(l.line.price, body(z, XNum.Money)), XCell(l.line.total, body(z, XNum.Money)), XCell(status(l.line.pending), body(z)))
     }
     val laborTotalRow = laborRows.size
     laborRows += listOf<XCell?>(XCell(null, total()), XCell(t.s(R.string.report_total_general), total()), XCell(null, total())) +
         bucketLabor(report).map { XCell(it.days.takeIf { d -> d != 0 }, total()) } +
-        listOf(XCell(totals.laborDays, total()), XCell(null, total()), XCell(totals.laborTotal, total(XNum.Money)))
+        listOf(XCell(totals.laborDays, total()), XCell(null, total()), XCell(totals.laborTotal, total(XNum.Money)), XCell(null, total()))
     laborRows += listOf(null)
     laborRows += listOf(processed)
     val laborSheet = XSheet(
         name = t.s(R.string.report_sheet_labor),
         rows = laborRows,
-        widths = listOf(6.6, 21.0, 16.0) + buckets.map { 8.0 } + listOf(13.0, 15.0, 17.0),
+        widths = listOf(6.6, 21.0, 16.0) + buckets.map { 8.0 } + listOf(13.0, 15.0, 17.0, 12.0),
         merges = listOf("C1:${columnName(laborCols - 2)}1"),
         rowHeights = mapOf(0 to 46.0, 1 to 6.0, 2 to 26.0) + bodyHeights(3, laborTotalRow),
         images = images(laborCols - 1, laborTotalRow + 1)

@@ -11,4 +11,12 @@
         <item quantity="one">%1$d jornal · %2$s cada uno</item>
         <item quantity="other">%1$d jornales · %2$s cada uno</item>
     </plurals>
+    <string name="report_col_status">Estado</string>
+    <string name="report_status_paid">Pagado</string>
+    <string name="report_status_pending">Por pagar</string>
+    <string name="report_subtotal_feeding">SUBTOTAL %1$s</string>
+    <string name="report_feeding_short_yes">con alim.</string>
+    <string name="report_feeding_short_no">sin alim.</string>
+    <string name="report_pdf_labor_month">Jornales del mes</string>
+    <string name="report_pdf_labor_year">Jornales del año</string>
 </resources>

@@ -28,20 +28,37 @@ data class CollectorLine(
     val feeding: String,
     val kgByBucket: List<Double>,
     val kg: Double,
-    val total: Double
+    val total: Double,
+    /** True while any collection of the line is still unpaid. */
+    val pending: Boolean = false
 ) {
     /** Average price per kilo (the single price when it never changed). */
     val price: Int get() = if (kg > 0) Math.round(total / kg).toInt() else 0
 }
 
-data class LaborLine(val activity: String, val workerName: String, val days: Int, val price: Int, val total: Double)
+data class LaborLine(
+    val activity: String,
+    val workerName: String,
+    val days: Int,
+    val price: Int,
+    val total: Double,
+    /** True while any jornal of the line is still unpaid. */
+    val pending: Boolean = false
+)
+
+/** Kilos and money of every collector with one feeding, for the subtotal rows before TOTAL GENERAL. */
+data class FeedingSubtotal(val feeding: String, val kgByBucket: List<Double>, val kg: Double, val total: Double) {
+    val price: Int get() = if (kg > 0) Math.round(total / kg).toInt() else 0
+}
 
 data class ReportTotals(
     val collectors: Int,
     val kg: Double,
     val collectionTotal: Double,
     val laborDays: Int,
-    val laborTotal: Double
+    val laborTotal: Double,
+    /** Money already paid (collections and jornales not pending); the rest of [grandTotal] is still owed. */
+    val paidTotal: Double = 0.0
 ) {
     val grandTotal: Double get() = collectionTotal + laborTotal
 }
@@ -96,16 +113,24 @@ fun collectorLines(report: Report): List<CollectorLine> {
     return report.collections.groupBy { it.collectorId to it.feeding }.map { (_, own) ->
         val kgByBucket = DoubleArray(buckets.size)
         own.forEach { e -> bucketIndex(buckets, e.date).takeIf { it >= 0 }?.let { kgByBucket[it] += e.kg } }
-        CollectorLine(own.first().collectorId, own.first().collectorName, own.first().feeding, kgByBucket.toList(), own.sumOf { it.kg }, own.sumOf { it.total })
+        CollectorLine(own.first().collectorId, own.first().collectorName, own.first().feeding, kgByBucket.toList(), own.sumOf { it.kg }, own.sumOf { it.total }, own.any { it.status == PENDING })
     }.sortedWith(compareBy({ it.name }, { it.feeding }))
 }
+
+/** One subtotal per feeding ("yes" then "no") present in [lines]. */
+fun feedingSubtotals(lines: List<CollectorLine>): List<FeedingSubtotal> =
+    listOf("yes", "no").mapNotNull { f ->
+        lines.filter { it.feeding == f }.takeIf { it.isNotEmpty() }?.let { own ->
+            FeedingSubtotal(f, own.first().kgByBucket.indices.map { i -> own.sumOf { it.kgByBucket[i] } }, own.sumOf { it.kg }, own.sumOf { it.total })
+        }
+    }
 
 /** Jornales grouped by activity and worker (legacy work table), sorted by activity then worker. */
 fun laborLines(rows: List<LaborRow>): List<LaborLine> = laborGroups(rows).map { it.first }
 
 private fun laborGroups(rows: List<LaborRow>): List<Pair<LaborLine, List<LaborRow>>> =
     rows.groupBy { Triple(it.activity, it.workerId, it.price) }.values.map { own ->
-        LaborLine(own.first().activity, own.first().workerName, own.sumOf { it.days }, own.first().price, own.sumOf { laborAmount(it.days, it.price) }) to own
+        LaborLine(own.first().activity, own.first().workerName, own.sumOf { it.days }, own.first().price, own.sumOf { laborAmount(it.days, it.price) }, own.any { it.status == PENDING }) to own
     }.sortedWith(compareBy({ it.first.activity }, { it.first.workerName }))
 
 fun reportTotals(report: Report): ReportTotals {
@@ -115,7 +140,8 @@ fun reportTotals(report: Report): ReportTotals {
         kg = report.collections.sumOf { it.kg },
         collectionTotal = report.collections.sumOf { it.total },
         laborDays = labor.days,
-        laborTotal = labor.amount
+        laborTotal = labor.amount,
+        paidTotal = report.collections.filter { it.status != PENDING }.sumOf { it.total } + laborTotals(report.labor.filter { it.status != PENDING }).amount
     )
 }
 

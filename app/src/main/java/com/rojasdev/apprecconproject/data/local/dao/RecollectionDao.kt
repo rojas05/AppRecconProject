@@ -65,7 +65,7 @@ interface RecollectionDao {
     /** Every collection (paid or not) of the report period, with its collector and the price it was registered with. */
     @Query(
         "SELECT re.PK_ID_Recoleccion AS id, re.Fk_recolector AS collectorId, r.name_recolector AS collectorName, " +
-                "re.Cantidad AS kg, con.Precio AS price, con.Alimentacion AS feeding, re.Fecha AS date " +
+                "re.Cantidad AS kg, con.Precio AS price, con.Alimentacion AS feeding, re.Fecha AS date, re.Estado AS status " +
                 "FROM Recoleccion re " +
                 "INNER JOIN recolectores r ON r.PK_ID_Recolector = re.Fk_recolector " +
                 "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +

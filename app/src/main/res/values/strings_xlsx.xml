@@ -21,7 +21,7 @@
     <string name="xlsx_sum_days">Jornales trabajados</string>
     <string name="xlsx_sum_labor">Pago de jornales</string>
     <string name="xlsx_sum_price">Precio por kilo</string>
-    <string name="xlsx_sum_total">TOTAL PAGADO</string>
+    <string name="xlsx_sum_total">TOTAL GENERAL</string>
     <string name="xlsx_collectors_one">1 recolector</string>
     <string name="xlsx_collectors_other">%1$d recolectores</string>
     <string name="xlsx_detail_kg_weekly">%1$s, lunes a domingo</string>

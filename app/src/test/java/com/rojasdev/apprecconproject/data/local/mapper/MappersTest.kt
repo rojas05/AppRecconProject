@@ -3,6 +3,7 @@ package com.rojasdev.apprecconproject.data.local.mapper
 import com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity
 import com.rojasdev.apprecconproject.data.local.entity.SettingEntity
 import com.rojasdev.apprecconproject.data.local.model.CollectorKgRecord
+import com.rojasdev.apprecconproject.data.local.model.CollectionRowRecord
 import com.rojasdev.apprecconproject.data.local.model.LaborRowRecord
 import com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector
 import com.rojasdev.apprecconproject.data.local.model.allWorkAndCollector
@@ -49,9 +50,16 @@ class MappersTest {
     fun collectorCollectionToDomain() {
         val row = collectorCollection(2, "Ana", 9, 12.5, 18750.0, 1500.0, "archive", "yes", "2026-11-01 08:00:00", 4)
         assertEquals(
-            CollectionEntry(9, 2, "Ana", 12.5, 18750.0, 1500.0, "yes", "2026-11-01 08:00:00"),
+            CollectionEntry(9, 2, "Ana", 12.5, 18750.0, 1500.0, "yes", "2026-11-01 08:00:00", "archive"),
             row.toDomain()
         )
+    }
+
+    @Test
+    fun collectionRowRecordCarriesItsStatusAndNullMeansPending() {
+        val paid = CollectionRowRecord(1, 2, "Ana", 3.0, 1500, "yes", "2026-11-01", "archive")
+        assertEquals("archive", paid.toDomain().status)
+        assertEquals("active", CollectionRowRecord(1, 2, "Ana", 3.0, 1500, "yes", "2026-11-01", null).toDomain().status)
     }
 
     @Test

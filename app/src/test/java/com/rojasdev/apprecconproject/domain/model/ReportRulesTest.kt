@@ -170,4 +170,64 @@ class ReportRulesTest {
         )
         assertEquals(listOf("2026-11-01" to "2026-11-02", "2026-11-03" to "2026-11-03"), uses.map { it.from to it.to })
     }
+
+    private fun paidEntry(id: Int, name: String, kg: Double, price: Double, feeding: String, date: String, status: String) =
+        CollectionEntry(id, id, name, kg, kg * price, price, feeding, date, status)
+
+    @Test
+    fun feedingSubtotalsAddUpToTheTotalAndKeepTheirOwnPrice() {
+        val report = Report(
+            period, "x",
+            listOf(
+                entry(1, "Rosa", 10.0, 700.0, "yes", "2026-11-23 08:00:00"),
+                entry(1, "Rosa", 4.0, 900.0, "no", "2026-11-25 09:00:00"),
+                entry(2, "Ana", 8.0, 900.0, "no", "2026-11-25 10:00:00")
+            ),
+            emptyList()
+        )
+        val subs = feedingSubtotals(collectorLines(report))
+        assertEquals(listOf("yes", "no"), subs.map { it.feeding })
+        val yes = subs[0]
+        val no = subs[1]
+        assertEquals(10.0, yes.kg, 0.0)
+        assertEquals(7_000.0, yes.total, 0.0)
+        assertEquals(700, yes.price)
+        assertEquals(12.0, no.kg, 0.0)
+        assertEquals(10_800.0, no.total, 0.0)
+        assertEquals(900, no.price)
+        assertEquals(1.0 * 10.0, yes.kgByBucket[0], 0.0)
+        assertEquals(12.0, no.kgByBucket[2], 0.0)
+        val totals = reportTotals(report)
+        assertEquals(totals.kg, subs.sumOf { it.kg }, 0.0)
+        assertEquals(totals.collectionTotal, subs.sumOf { it.total }, 0.0)
+    }
+
+    @Test
+    fun aCollectorLineIsPendingWhenAnyOfItsRecordsIsStillOpen() {
+        val report = Report(
+            period, "x",
+            listOf(
+                paidEntry(1, "Rosa", 10.0, 700.0, "yes", "2026-11-23", "archive"),
+                paidEntry(2, "Rosa", 5.0, 700.0, "yes", "2026-11-24", "active"),
+                paidEntry(3, "Rosa", 4.0, 900.0, "no", "2026-11-24", "archive"),
+                paidEntry(4, "Ana", 8.0, 900.0, "no", "2026-11-25", "archive")
+            ),
+            emptyList()
+        )
+        val byKey = collectorLines(report).associate { (it.name to it.feeding) to it.pending }
+        assertEquals(mapOf(("Ana" to "no") to false, ("Rosa" to "no") to false, ("Rosa" to "yes") to true), byKey)
+        assertEquals(10.0 * 700 + 4.0 * 900 + 8.0 * 900, reportTotals(report).paidTotal, 0.0)
+    }
+
+    @Test
+    fun aLaborLineIsPendingWhenAnyJornalIsStillOpenAndPaidTotalSkipsIt() {
+        val rows = listOf(
+            LaborRow(1, 1, "Luis", "Poda", 2, 50_000, "archive", "2026-11-23", 1),
+            LaborRow(2, 1, "Luis", "Poda", 1, 50_000, "active", "2026-11-24", 1),
+            LaborRow(3, 2, "Ana", "Riego", 1, 40_000, "archive", "2026-11-24", 2)
+        )
+        val lines = laborLines(rows).associate { it.workerName to it.pending }
+        assertEquals(mapOf("Luis" to true, "Ana" to false), lines)
+        assertEquals(140_000.0, reportTotals(Report(period, "x", emptyList(), rows)).paidTotal, 0.0)
+    }
 }

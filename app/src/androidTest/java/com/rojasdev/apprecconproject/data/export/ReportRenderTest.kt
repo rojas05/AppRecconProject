@@ -42,7 +42,7 @@ class ReportRenderTest {
                     val newPrice = day >= LocalDate.of(2026, 11, 3)
                     val price = if (feeding == "yes") (if (newPrice) 700.0 else 650.0) else (if (newPrice) 900.0 else 850.0)
                     val kg = 35.0 + (day.dayOfMonth * 7 + i * 13) % 50 + 0.5 * (i % 2)
-                    add(CollectionEntry(id++, i + 1, name, kg, kg * price, price, feeding, "$day 09:30:00"))
+                    add(CollectionEntry(id++, i + 1, name, kg, kg * price, price, feeding, "$day 09:30:00", if (day < LocalDate.of(2026, 11, 20) || id % 3 != 0) "archive" else "active"))
                 }
             }
             day = day.plusDays(1)
@@ -55,7 +55,7 @@ class ReportRenderTest {
         var day = LocalDate.of(2026, 1, 5)
         while (day.year == 2026) {
             jobs.forEachIndexed { i, (activity, worker, price) ->
-                if ((day.dayOfYear + i) % 3 == 0) add(LaborRow(id++, i + 1, worker, activity, 1 + (day.dayOfMonth + i) % 2, price, "active", "$day 07:00:00", 1))
+                if ((day.dayOfYear + i) % 3 == 0) add(LaborRow(id++, i + 1, worker, activity, 1 + (day.dayOfMonth + i) % 2, price, if (day < LocalDate.of(2026, 11, 20) || id % 2 == 0) "archive" else "active", "$day 07:00:00", 1))
             }
             day = day.plusDays(1)
         }

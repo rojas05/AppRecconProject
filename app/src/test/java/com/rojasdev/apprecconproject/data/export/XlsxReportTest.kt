@@ -31,8 +31,8 @@ class XlsxReportTest {
         feeding = { if (it == "yes") "Con alimentación" else "Sin alimentación" }
     )
 
-    private fun collection(id: Int, name: String, kg: Double, price: Double, feeding: String, date: String) =
-        CollectionEntry(id, name.length, name, kg, kg * price, price, feeding, date)
+    private fun collection(id: Int, name: String, kg: Double, price: Double, feeding: String, date: String, status: String = "active") =
+        CollectionEntry(id, name.length, name, kg, kg * price, price, feeding, date, status)
 
     private val report = Report(
         ReportPeriod(ReportKind.Weekly, "2026-11-23", "2026-11-29"),
@@ -40,7 +40,7 @@ class XlsxReportTest {
         listOf(
             collection(1, "Rosa", 10.0, 700.0, "yes", "2026-11-23"),
             collection(2, "Rosa", 5.0, 700.0, "yes", "2026-11-24"),
-            collection(3, "Jairo", 8.0, 900.0, "no", "2026-11-23")
+            collection(3, "Jairo", 8.0, 900.0, "no", "2026-11-23", "archive")
         ),
         listOf(
             LaborRow(1, 1, "Luis", "Poda", 2, 50_000, "active", "2026-11-23", 1),
@@ -58,8 +58,8 @@ class XlsxReportTest {
         val main = sheets[0]
         assertEquals("Reporte semanal del 23 al 29 de noviembre de 2026", main.text(0, 2))
         assertEquals(XStyle.Title, main.style(0, 2))
-        assertEquals("C1:L1", main.merges.first()) // up to the cell kept for the farm name
-        assertNull(main.rows[0].getOrNull(12)) // farm name is out of scope: empty, no placeholder
+        assertEquals("C1:M1", main.merges.first()) // up to the cell kept for the farm name
+        assertNull(main.rows[0].getOrNull(13)) // farm name is out of scope: empty, no placeholder
     }
 
     @Test
@@ -71,7 +71,7 @@ class XlsxReportTest {
         val stripe = main.rows[1]
         assertEquals(listOf("A60E18", "A60E18"), stripe.take(2).map { it!!.style.fill })
         assertTrue(stripe.drop(2).all { it!!.style.fill == "065C19" })
-        assertEquals(13, stripe.size)
+        assertEquals(14, stripe.size)
         assertTrue(main.rowHeights.getValue(1) < 10.0)
     }
 
@@ -79,14 +79,14 @@ class XlsxReportTest {
     fun weeklyHeadersUseFullDayNamesAndTemplateWidths() {
         val main = sheets[0]
         assertEquals(
-            listOf("No.", "Nombre", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Total KG", "Precio por KG", "Total a pagar", "Alimentación"),
+            listOf("No.", "Nombre", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo", "Total KG", "Precio por KG", "Total a pagar", "Alimentación", "Estado"),
             main.rows[2].map { it!!.value }
         )
         assertTrue(main.rows[2].all { it!!.style.fill == "065C19" && it.style.font.color == "FFFFFF" && it.style.font.bold })
         assertEquals(XAlign.Right, main.style(2, 9).align) // number headers right-aligned
         assertEquals(6.6, main.widths[0], 0.01)
-        assertEquals(23.0, main.widths[1], 0.01)
-        assertEquals(13, main.widths.size)
+        assertEquals(26.0, main.widths[1], 0.01) // wide enough for "SUBTOTAL SIN ALIMENTACIÓN"
+        assertEquals(14, main.widths.size)
     }
 
     @Test
@@ -97,7 +97,7 @@ class XlsxReportTest {
         assertTrue(main.rows[3].all { it!!.style.fill != "F7F3EC" })
         assertTrue(main.rows[4].all { it!!.style.fill == "F7F3EC" })
         assertTrue(main.rows[3].all { it!!.style.border } && main.rows[4].all { it!!.style.border })
-        val total = main.rows[5]
+        val total = main.rows[7] // two feeding subtotals sit between the lines and the total
         assertEquals("TOTAL GENERAL", total[1]!!.value)
         assertTrue(total.all { it!!.style.fill == "FFF4C7" && it.style.font.bold })
         assertEquals(23.0, total[9]!!.value)
@@ -116,7 +116,7 @@ class XlsxReportTest {
         val labor = sheets[1]
         assertEquals("Jornales del 23 al 29 de noviembre de 2026", labor.text(0, 2))
         assertEquals(
-            listOf("No.", "Trabajador", "Actividad", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom", "Total jornales", "Valor jornal", "Total a pagar"),
+            listOf("No.", "Trabajador", "Actividad", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom", "Total jornales", "Valor jornal", "Total a pagar", "Estado"),
             labor.rows[2].map { it!!.value }
         )
         assertTrue(labor.rows[2].all { it!!.style.fill == "FACC15" && it.style.font.color == "0F1C12" })
@@ -133,6 +133,37 @@ class XlsxReportTest {
         assertEquals(3, total[10]!!.value)
         assertEquals(150_000.0, total[12]!!.value)
         assertTrue(total.all { it!!.style.fill == "FFF4C7" })
+    }
+
+    @Test
+    fun feedingSubtotalsSitBeforeTheTotalAndAddUpToIt() {
+        val main = sheets[0]
+        val yes = main.rows[5]
+        val no = main.rows[6]
+        assertEquals(listOf("SUBTOTAL CON ALIMENTACIÓN", "SUBTOTAL SIN ALIMENTACIÓN"), listOf(yes[1]!!.value, no[1]!!.value))
+        assertEquals(listOf(15.0, 8.0), listOf(yes[9]!!.value, no[9]!!.value))
+        assertEquals(listOf(700, 900), listOf(yes[10]!!.value, no[10]!!.value))
+        assertEquals(listOf(10_500.0, 7_200.0), listOf(yes[11]!!.value, no[11]!!.value))
+        assertEquals(main.rows[7][11]!!.value as Double, (yes[11]!!.value as Double) + (no[11]!!.value as Double), 0.0)
+        assertEquals(10.0 + 5.0, yes.subList(2, 9).sumOf { (it!!.value as Double) }, 0.0)
+    }
+
+    @Test
+    fun everyLineSaysPaidOrPendingAndASingleFeedingHasNoSubtotals() {
+        val main = sheets[0]
+        // Jairo is fully paid; Rosa still has open collections.
+        assertEquals(listOf("Pagado", "Por pagar"), listOf(main.text(3, 13), main.text(4, 13)))
+        assertEquals("Por pagar", sheets[1].text(3, 13)) // Luis' jornales are open
+        val single = buildReportSheets(texts, report.copy(collections = report.collections.take(2)), null, null)[0]
+        assertTrue(single.rows.none { r -> (r.getOrNull(1)?.value as? String)?.startsWith("SUBTOTAL") == true })
+    }
+
+    @Test
+    fun monthlyAndAnnualSheetsStillCarryTheSameColumns() {
+        val monthly = report.copy(period = ReportPeriod(ReportKind.Monthly, "2026-11-01", "2026-11-30"))
+        val main = buildReportSheets(texts, monthly, null, null)[0]
+        assertEquals("Estado", main.rows[2].last()!!.value)
+        assertTrue(main.rows.any { (it.getOrNull(1)?.value as? String)?.startsWith("SUBTOTAL CON") == true })
     }
 
     @Test
@@ -157,7 +188,7 @@ class XlsxReportTest {
                 listOf("Jornales trabajados", 3, "1 actividad"),
                 listOf("Pago de jornales", 150_000.0, "Según el precio de cada actividad"),
                 listOf("Precio por kilo", "$ 700 / $ 900", "Con alimentación / sin alimentación"),
-                listOf("TOTAL PAGADO", 167_700.0, null)
+                listOf("TOTAL GENERAL", 167_700.0, null)
             ),
             body
         )

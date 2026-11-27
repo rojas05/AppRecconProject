@@ -16,8 +16,13 @@ data class CollectionEntry(
     val price: Double,
     /** "yes" / "no" (price name). */
     val feeding: String,
-    val date: String
+    val date: String,
+    /** "active" = still to pay, anything else (legacy "archive") = paid. */
+    val status: String = PENDING
 )
+
+/** Status of a collection or jornal that has not been paid yet (legacy Estado "active"). */
+const val PENDING = "active"
 
 /** Kilos and money a collector is owed for unpaid collections. */
 data class CollectorTotal(val collectorId: Int, val name: String, val kg: Double, val total: Double)
