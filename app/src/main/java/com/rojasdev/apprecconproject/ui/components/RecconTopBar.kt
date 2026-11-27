@@ -1,40 +1,112 @@
 package com.rojasdev.apprecconproject.ui.components
 
-import com.rojasdev.apprecconproject.R
-import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.theme.Fredoka
+import com.rojasdev.apprecconproject.ui.theme.Ink
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** Contour-line texture of the identity, tinted for the ground it sits on. */
+@Composable
+fun ContourTexture(tint: Color, modifier: Modifier = Modifier) {
+    Image(
+        painter = painterResource(R.drawable.texture_contours),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        colorFilter = ColorFilter.tint(tint),
+        modifier = modifier
+    )
+}
+
+/** Readable colour on a solid [accent]: Ink on light grounds (yellow), white on red/green. */
+fun onAccentColor(accent: Color): Color = if (accent.luminance() > 0.5f) Ink else Color.White
+
+/**
+ * Header of every screen (the look of the price setup): solid band in the module colour with the
+ * contour texture and rounded bottom corners. [content] is drawn in [onAccent] below the status bar.
+ */
+@Composable
+fun ModuleBand(
+    accent: Color,
+    modifier: Modifier = Modifier,
+    onAccent: Color = onAccentColor(accent),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
+            .background(accent)
+    ) {
+        ContourTexture(onAccent, Modifier.matchParentSize())
+        CompositionLocalProvider(LocalContentColor provides onAccent) {
+            Column(Modifier.statusBarsPadding().padding(start = 4.dp, end = 16.dp, bottom = 20.dp), content = content)
+        }
+    }
+}
+
+/** Shared top bar: back chevron and [actions] on top, then the large title and an optional [subtitle]. */
 @Composable
 fun RecconTopBar(
     title: String,
     accent: Color,
     onBack: () -> Unit,
-    actions: @Composable RowScope.() -> Unit = {}
+    actions: @Composable RowScope.() -> Unit = {},
+    subtitle: String? = null
 ) {
-    TopAppBar(
-        title = { Text(title, fontWeight = FontWeight.Black) },
-        navigationIcon = {
+    val onAccent = onAccentColor(accent)
+    ModuleBand(accent, onAccent = onAccent) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.common_back_cd))
             }
-        },
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(
-            containerColor = accent,
-            titleContentColor = Color.White,
-            navigationIconContentColor = Color.White,
-            actionIconContentColor = Color.White
+            Spacer(Modifier.weight(1f))
+            actions()
+        }
+        Text(
+            title,
+            fontFamily = Fredoka,
+            fontWeight = FontWeight.Bold,
+            fontSize = 28.sp,
+            lineHeight = 32.sp,
+            modifier = Modifier.padding(start = 16.dp)
         )
-    )
+        if (subtitle != null) {
+            Text(
+                subtitle,
+                style = MaterialTheme.typography.bodyLarge,
+                color = onAccent.copy(alpha = 0.9f),
+                modifier = Modifier.padding(start = 16.dp, top = 6.dp)
+            )
+        }
+    }
 }

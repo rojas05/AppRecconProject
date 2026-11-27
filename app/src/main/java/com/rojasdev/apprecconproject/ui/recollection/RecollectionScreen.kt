@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.components.DialogArt
 import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
@@ -212,13 +213,13 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
             IconButton(onClick = onBack, modifier = Modifier.padding(start = 0.dp).size(48.dp)) {
                 Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.recollection_back_home_cd))
             }
-            Text(stringResource(R.string.recollection_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
+            Text(stringResource(R.string.recollection_title), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 28.sp, modifier = Modifier.padding(start = 4.dp))
             Spacer(Modifier.weight(1f))
             if (tab == 0 && state.toPay.isNotEmpty()) {
                 Button(
                     onClick = onPay,
                     shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.onAccent, contentColor = colors.accent),
                     contentPadding = PaddingValues(horizontal = 14.dp),
                     modifier = Modifier.height(48.dp)
                 ) {
@@ -228,30 +229,30 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
                 }
             }
         }
-        Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (tab == 0) {
-                Icon(painterResource(R.drawable.ic_coffee_bag), contentDescription = null, tint = colors.onSoft, modifier = Modifier.size(28.dp).padding(bottom = 4.dp))
+                Icon(painterResource(R.drawable.ic_coffee_bag), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(28.dp).padding(bottom = 4.dp))
                 Text(
                     stringResource(R.string.common_kg_value, formatNumber(state.kgToday)),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
-                    color = colors.onSoft
+                    color = colors.onAccent
                 )
                 Text(
                     stringResource(R.string.recollection_today_pending, money(state.pendingTotal)),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.onAccent.copy(alpha = 0.85f),
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             } else {
                 Text(
                     compactMoney(state.paidThisMonth),
                     style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
-                    color = colors.onSoft
+                    color = colors.onAccent
                 )
                 Text(
                     stringResource(R.string.recollection_paid_this_month),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = colors.onAccent.copy(alpha = 0.85f),
                     modifier = Modifier.padding(bottom = 4.dp)
                 )
             }
@@ -316,7 +317,7 @@ private fun CollectorCard(row: CollectorRow, avatar: CollectorAvatar?, onOpen: (
                             else -> stringResource(R.string.recollection_no_record_today)
                         },
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = colors.onAccent.copy(alpha = 0.85f)
                     )
                 }
             }
@@ -333,7 +334,7 @@ private fun CollectorCard(row: CollectorRow, avatar: CollectorAvatar?, onOpen: (
             Button(
                 onClick = onRegister,
                 shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                colors = ButtonDefaults.buttonColors(containerColor = colors.onAccent, contentColor = colors.accent),
                 contentPadding = PaddingValues(0.dp),
                 modifier = Modifier.size(48.dp)
             ) {
@@ -381,18 +382,18 @@ private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) ->
                         Box(
                             Modifier.size(46.dp).background(colors.soft, RoundedCornerShape(16.dp)),
                             contentAlignment = Alignment.Center
-                        ) { Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, tint = colors.onSoft) }
+                        ) { Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, tint = colors.onAccent) }
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
                                 stringResource(R.string.common_kg_value, formatNumber(paid.kg)),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = colors.onAccent.copy(alpha = 0.85f)
                             )
                             Text(
                                 stringResource(R.string.receipt_view),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = colors.onSoft
+                                color = colors.onAccent
                             )
                         }
                         Text(money(paid.total), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))

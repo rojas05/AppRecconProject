@@ -28,33 +28,18 @@ import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.components.ModuleBand
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
 /** "$ 50.000" with a no-break space, so the sign never wraps away from the amount. */
 internal fun money(value: Double) = "$ ${formatNumber(value)}"
 
-/** Module header of V2–V4/V13: soft module colour, contour texture, rounded bottom corners. */
+/** Module header: the shared band (solid module colour, contour texture, rounded bottom corners). */
 @Composable
 internal fun ModuleHeader(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val colors = RecconTheme.colors.recollection
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-            .background(colors.soft)
-    ) {
-        Image(
-            painter = painterResource(R.drawable.texture_contours),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = ColorFilter.tint(colors.onSoft),
-            modifier = Modifier.matchParentSize().alpha(0.18f)
-        )
-        Column(
-            modifier = Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            content = { content() }
-        )
+    ModuleBand(colors.accent, modifier, colors.onAccent) {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
     }
 }
 

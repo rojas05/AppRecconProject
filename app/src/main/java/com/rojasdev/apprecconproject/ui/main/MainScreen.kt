@@ -23,6 +23,8 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -84,6 +86,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.components.AD_UNIT_HOME
 import com.rojasdev.apprecconproject.ui.components.AdBanner
+import com.rojasdev.apprecconproject.ui.components.ContourTexture
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.theme.Ink
@@ -144,7 +147,7 @@ fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsRead
             Box(Modifier.entrance(Motion.staggerDelay(1), enabled = play)) { PriceCard(uiState, onUpdate = { onNavigate(Prices) }) }
             Text(stringResource(R.string.home_modules), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.padding(top = 4.dp))
             Box(Modifier.entrance(Motion.staggerDelay(2), enabled = play)) { RecollectionTile(uiState, onClick = { onNavigate(Recollection) }) }
-            Row(Modifier.entrance(Motion.staggerDelay(3), enabled = play), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.entrance(Motion.staggerDelay(3), enabled = play).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 SmallModuleTile(
                     title = stringResource(R.string.home_labor_title),
                     figure = "${uiState.laborToday}",
@@ -152,7 +155,7 @@ fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsRead
                     icon = R.drawable.ic_clock,
                     colors = RecconTheme.colors.labor,
                     onClick = { onNavigate(Labor) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
                 SmallModuleTile(
                     title = stringResource(R.string.home_reports_title),
@@ -161,7 +164,7 @@ fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsRead
                     icon = R.drawable.ic_calendar,
                     colors = RecconTheme.colors.accounting,
                     onClick = { onNavigate(Reports()) },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).fillMaxHeight()
                 )
             }
         }
@@ -185,18 +188,6 @@ private fun HomeTopBar(onHelp: () -> Unit, onSettings: () -> Unit) {
             Icon(Icons.Outlined.Settings, contentDescription = stringResource(R.string.home_settings_cd))
         }
     }
-}
-
-/** Contour-line texture of the identity, tinted for the ground it sits on. */
-@Composable
-private fun ContourTexture(tint: Color, modifier: Modifier = Modifier) {
-    Image(
-        painter = painterResource(R.drawable.texture_contours),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        colorFilter = ColorFilter.tint(tint),
-        modifier = modifier
-    )
 }
 
 private val heroLeaf = PathParser()

@@ -108,21 +108,21 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
                         }
                     }
                 }
-                Row(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 2.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.collector_detail_collected), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.collector_detail_collected), style = MaterialTheme.typography.bodyMedium, color = colors.onAccent.copy(alpha = 0.85f))
                         Text(
                             buildAnnotatedString {
                                 append(formatNumber(state.kg))
                                 withStyle(SpanStyle(fontSize = 16.sp)) { append(kgSuffix) }
                             },
                             style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp),
-                            color = colors.onSoft
+                            color = colors.onAccent
                         )
                     }
-                    Box(Modifier.width(1.dp).height(52.dp).background(colors.onSoft.copy(alpha = 0.18f)))
+                    Box(Modifier.width(1.dp).height(52.dp).background(colors.onAccent.copy(alpha = 0.3f)))
                     Column(Modifier.weight(1f).padding(start = 4.dp)) {
-                        Text(stringResource(R.string.collector_detail_total), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.collector_detail_total), style = MaterialTheme.typography.bodyMedium, color = colors.onAccent.copy(alpha = 0.85f))
                         Text(money(state.total), style = MaterialTheme.typography.headlineMedium.copy(fontSize = 28.sp))
                     }
                 }

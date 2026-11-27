@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.ModuleBand
+import com.rojasdev.apprecconproject.ui.theme.Fredoka
 import com.rojasdev.apprecconproject.ui.components.DialogArt
 import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.ui.recollection.payDateTime
@@ -214,59 +216,40 @@ fun LaborScreen(
 @Composable
 private fun LaborHeader(state: LaborUiState, tab: Int, onBack: () -> Unit, onPay: () -> Unit) {
     val colors = RecconTheme.colors.labor
-    Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(colors.soft)
-    ) {
-        Image(
-            painter = painterResource(R.drawable.texture_contours),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = ColorFilter.tint(colors.onSoft),
-            modifier = Modifier.matchParentSize().alpha(0.18f)
-        )
-        Column(
-            Modifier.statusBarsPadding().padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.labor_back_home_cd))
-                }
-                Box(Modifier.size(36.dp).background(colors.accent, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_clock), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(20.dp))
-                }
-                Spacer(Modifier.width(10.dp))
-                Text(stringResource(R.string.labor_title), style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp))
-                Spacer(Modifier.weight(1f))
-                AnimatedVisibility(visible = tab == 0 && state.toPay.isNotEmpty(), enter = fabEnter(), exit = fabExit()) {
-                    Button(
-                        onClick = onPay,
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
-                        contentPadding = PaddingValues(horizontal = 14.dp),
-                        modifier = Modifier.height(48.dp)
-                    ) {
-                        Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(stringResource(R.string.labor_pay), fontWeight = FontWeight.Bold)
-                    }
+    ModuleBand(colors.accent, onAccent = colors.onAccent) {
+        Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.labor_back_home_cd))
+            }
+            Spacer(Modifier.width(4.dp))
+            Icon(painterResource(R.drawable.ic_clock), contentDescription = null, modifier = Modifier.size(26.dp))
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.labor_title), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 28.sp)
+            Spacer(Modifier.weight(1f))
+            AnimatedVisibility(visible = tab == 0 && state.toPay.isNotEmpty(), enter = fabEnter(), exit = fabExit()) {
+                Button(
+                    onClick = onPay,
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.onAccent, contentColor = colors.accent),
+                    contentPadding = PaddingValues(horizontal = 14.dp),
+                    modifier = Modifier.height(48.dp)
+                ) {
+                    Icon(painterResource(R.drawable.ic_list_check), contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.labor_pay), fontWeight = FontWeight.Bold)
                 }
             }
-            val paidDays = state.paidWeeks.sumOf { w -> w.items.sumOf { it.days } }
-            val paidTotal = state.paidWeeks.sumOf { w -> w.items.sumOf { it.total } }
-            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "${if (tab == 0) state.today.days else paidDays}",
-                    style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp),
-                    color = colors.onSoft
-                )
-                Text(
-                    if (tab == 0) stringResource(R.string.labor_today_summary, money(state.today.amount)) else stringResource(R.string.labor_paid_summary, money(paidTotal)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(bottom = 4.dp)
-                )
-            }
+        }
+        val paidDays = state.paidWeeks.sumOf { w -> w.items.sumOf { it.days } }
+        val paidTotal = state.paidWeeks.sumOf { w -> w.items.sumOf { it.total } }
+        Row(Modifier.padding(start = 16.dp, top = 6.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("${if (tab == 0) state.today.days else paidDays}", style = MaterialTheme.typography.displaySmall.copy(fontSize = 32.sp))
+            Text(
+                if (tab == 0) stringResource(R.string.labor_today_summary, money(state.today.amount)) else stringResource(R.string.labor_paid_summary, money(paidTotal)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onAccent.copy(alpha = 0.85f),
+                modifier = Modifier.padding(bottom = 4.dp)
+            )
         }
     }
 }

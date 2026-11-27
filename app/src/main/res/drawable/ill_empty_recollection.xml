@@ -4,7 +4,6 @@
     android:height="180dp"
     android:viewportWidth="200"
     android:viewportHeight="180">
-    <path android:fillColor="#FBE9E7" android:pathData="M28,0h144a28,28 0 0 1 28,28v124a28,28 0 0 1 -28,28h-144a28,28 0 0 1 -28,-28v-124a28,28 0 0 1 28,-28Z"/>
     <path android:fillColor="#F2CFC9" android:pathData="M54,158a46,6 0 1,0 92,0a46,6 0 1,0 -92,0Z"/>
     <path android:fillColor="#065C19" android:pathData="M132 72C126.42 56.87 136.7 44.62 152.57 47.49C158.15 62.61 147.87 74.87 132 72Z"/>
     <path android:strokeColor="#FBE9E7" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M134.57 68.94L148.71 52.08"/>
