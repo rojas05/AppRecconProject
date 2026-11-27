@@ -79,7 +79,8 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-internal fun money(value: Double) = "$ ${formatNumber(value)}"
+/** "$ 50.000" with a no-break space, so the sign never wraps away from the amount. */
+internal fun money(value: Double) = "$ ${formatNumber(value)}"
 
 /** V5 Jornales (jornales by day) and its "Pagados" tab, with the V6 sheet on top. */
 @Composable

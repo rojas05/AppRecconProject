@@ -32,6 +32,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -122,12 +124,14 @@ fun AnalyticsContent(
         }
         item { DayPanel(uiState) }
         item {
-            OutlinedButton(
+            // Filled like the board's primary buttons: an outlined green label vanished on the dark theme.
+            Button(
                 onClick = onCreateReport,
                 shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = module.accent, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = 52.dp)
             ) {
-                Text(stringResource(R.string.reports_calendar_create_cta), fontWeight = FontWeight.Bold, color = module.accent)
+                Text(stringResource(R.string.reports_calendar_create_cta), fontWeight = FontWeight.Bold)
             }
         }
     }

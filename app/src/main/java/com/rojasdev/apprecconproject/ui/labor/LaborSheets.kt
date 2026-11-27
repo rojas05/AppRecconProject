@@ -381,8 +381,8 @@ fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int)
 /** Legacy viewHolderCancelWork: when, task, price and jornales, and what the record earned ("Ganado"). */
 @Composable
 private fun LaborPayLineRow(line: LaborPayLine) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) {
+    // One column: date and time on top, details below, "Ganado" on its own line at the end, so nothing is squeezed.
+    Column(Modifier.fillMaxWidth()) {
             Text(payDateTime(line.date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
             Text(stringResource(R.string.labor_pay_task, line.activity), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
@@ -390,7 +390,10 @@ private fun LaborPayLineRow(line: LaborPayLine) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-        Text(stringResource(R.string.labor_pay_ganado, money(line.amount)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+        Text(
+            stringResource(R.string.labor_pay_ganado, money(line.amount)),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+            modifier = Modifier.align(Alignment.End)
+        )
     }
 }

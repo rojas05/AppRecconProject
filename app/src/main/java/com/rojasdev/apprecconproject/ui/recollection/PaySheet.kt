@@ -115,8 +115,8 @@ fun PaySheet(rows: List<PayRow>, detailFor: (Int) -> Flow<CollectionPayDetail>, 
 /** Legacy viewHolderCancelCollection: feeding and price, kilos, and what the record earned ("Ganado"). */
 @Composable
 private fun PayLineRow(line: CollectionPayLine) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Column(Modifier.weight(1f)) {
+    // One column: date and time on top, details below, "Ganado" on its own line at the end, so nothing is squeezed.
+    Column(Modifier.fillMaxWidth()) {
             Text(payDateTime(line.date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
             Text(
                 stringResource(
@@ -131,7 +131,10 @@ private fun PayLineRow(line: CollectionPayLine) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-        }
-        Text(stringResource(R.string.recollection_pay_ganado, money(line.amount)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+        Text(
+            stringResource(R.string.recollection_pay_ganado, money(line.amount)),
+            style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp),
+            modifier = Modifier.align(Alignment.End)
+        )
     }
 }

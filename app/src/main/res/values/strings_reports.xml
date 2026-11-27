@@ -5,7 +5,7 @@
     <string name="reports_calendar_create_cta">Crear informe de esta semana</string>
     <string name="reports_day_collected_total">Total recolectado %1$s kg</string>
     <string name="reports_day_labor_total">Jornales trabajados %1$s</string>
-    <string name="reports_day_paid_total">Total pagado %1$s</string>
+    <string name="reports_day_paid_total">Total ganado %1$s</string>
     <string name="reports_row_kg_price">%1$s kg · %2$s por kilo</string>
     <plurals name="reports_row_jornales">
         <item quantity="one">%1$d jornal · %2$s cada uno</item>

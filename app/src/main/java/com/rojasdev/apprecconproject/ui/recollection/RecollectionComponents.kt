@@ -29,7 +29,8 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
-internal fun money(value: Double) = "$ ${formatNumber(value)}"
+/** "$ 50.000" with a no-break space, so the sign never wraps away from the amount. */
+internal fun money(value: Double) = "$ ${formatNumber(value)}"
 
 /** Module header of V2–V4/V13: soft module colour, contour texture, rounded bottom corners. */
 @Composable
