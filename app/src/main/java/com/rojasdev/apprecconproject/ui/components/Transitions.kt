@@ -10,6 +10,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
 import com.rojasdev.apprecconproject.ui.theme.Motion
 import com.rojasdev.apprecconproject.ui.theme.motionSpec
@@ -21,9 +25,9 @@ fun fadeThrough(reduced: Boolean): ContentTransform =
 
 /** Switches between tabs (or any small state) with a [fadeThrough]. */
 @Composable
-fun <T> FadeThroughContent(targetState: T, content: @Composable (T) -> Unit) {
+fun <T> FadeThroughContent(targetState: T, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
     val reduced = LocalReducedMotion.current
-    AnimatedContent(targetState, transitionSpec = { fadeThrough(reduced) }, label = "fadeThrough") { content(it) }
+    AnimatedContent(targetState, modifier = modifier, transitionSpec = { fadeThrough(reduced) }, label = "fadeThrough") { content(it) }
 }
 
 private enum class Phase { Loading, Empty, Content }
@@ -41,10 +45,11 @@ fun LoadingEmptyContent(
         empty -> Phase.Empty
         else -> Phase.Content
     }
-    FadeThroughContent(phase) {
+    // Full size so the loading coco and the empty state sit in the middle of the screen, not at its top.
+    FadeThroughContent(phase, Modifier.fillMaxSize()) {
         when (it) {
-            Phase.Loading -> LoadingState()
-            Phase.Empty -> emptyContent()
+            Phase.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
+            Phase.Empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { emptyContent() }
             Phase.Content -> content()
         }
     }

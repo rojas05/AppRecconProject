@@ -9,6 +9,20 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.material3.Surface
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,7 +72,12 @@ fun LoadingState(modifier: Modifier = Modifier, text: String? = null) {
     }
 }
 
-/** Empty list: one of the board illustrations, a title, an optional one-line message and an optional action. */
+/**
+ * Empty list: one of the board illustrations, a title, an optional one-line message and the way out.
+ * Give [actionLabel] + [onAction] whenever the user can fix the emptiness (add the first collector, register a jornal):
+ * it draws the main filled button in [accent]. Pass Modifier.fillMaxSize() (or fillParentMaxSize() inside a
+ * LazyColumn) so the state sits in the middle of the screen.
+ */
 @Composable
 fun EmptyState(
     @DrawableRes illustration: Int,
@@ -66,13 +85,18 @@ fun EmptyState(
     modifier: Modifier = Modifier,
     message: String? = null,
     @DrawableRes badge: Int? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    @DrawableRes actionIcon: Int? = R.drawable.ic_plus,
+    accent: Color = MaterialTheme.colorScheme.primary,
+    onAccent: Color = Color.White,
     action: (@Composable () -> Unit)? = null
 ) {
     Column(
         modifier = modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 24.dp)
             .entrance(scaleFrom = 0.92f, offsetY = 0.dp, durationMs = Motion.MediumLong),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterVertically)
     ) {
         val float = if (illustration == R.drawable.ill_robot) robotFloat() else 0f
         Image(
@@ -83,7 +107,43 @@ fun EmptyState(
         if (badge != null) Icon(painterResource(badge), contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(24.dp))
         StateText(title, MaterialTheme.colorScheme.onBackground, bold = true)
         if (message != null) StateText(message, MaterialTheme.colorScheme.onSurfaceVariant, bold = false)
+        if (actionLabel != null && onAction != null) {
+            Button(
+                onClick = onAction,
+                shape = RoundedCornerShape(16.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = accent, contentColor = onAccent),
+                modifier = Modifier.padding(top = 12.dp).heightIn(min = 52.dp)
+            ) {
+                if (actionIcon != null) {
+                    Icon(painterResource(actionIcon), contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                }
+                Text(actionLabel, fontFamily = Outfit, fontWeight = FontWeight.Bold)
+            }
+        }
         if (action != null) action()
+    }
+}
+
+/**
+ * The coco filling with cherries over the screen while real work runs (writing a report, a backup):
+ * reads are instant, so this is where people actually see the loading animation.
+ */
+@Composable
+fun LoadingOverlay(visible: Boolean, text: String) {
+    if (!visible) return
+    Box(
+        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
+            .pointerInput(Unit) { detectTapGestures { } },
+        contentAlignment = Alignment.Center
+    ) {
+        Surface(shape = RoundedCornerShape(28.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.entrance(scaleFrom = 0.9f, offsetY = 0.dp)) {
+            Column(Modifier.padding(horizontal = 36.dp, vertical = 28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                CocoLoading(size = 120.dp)
+                Spacer(Modifier.height(10.dp))
+                StateText(text, MaterialTheme.colorScheme.onSurface, bold = true)
+            }
+        }
     }
 }
 
