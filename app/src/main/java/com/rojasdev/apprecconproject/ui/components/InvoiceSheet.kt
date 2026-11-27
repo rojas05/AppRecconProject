@@ -25,12 +25,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -110,8 +111,11 @@ fun InvoiceSheet(
         containerColor = MaterialTheme.colorScheme.background,
         shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
     ) {
+        // The sheet stops at 65% of the screen (drag handle included) so the module stays in sight; longer
+        // invoices scroll inside the paper while the totals and the buttons stay put.
+        val maxContent = LocalConfiguration.current.screenHeightDp.dp * MAX_SHEET_FRACTION - DRAG_HANDLE_HEIGHT
         Column(
-            Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
+            Modifier.heightIn(max = maxContent).navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             SheetHeader(icon, title, subtitle, colors)
@@ -121,7 +125,7 @@ fun InvoiceSheet(
                 modifier = Modifier.fillMaxWidth().weight(1f, fill = false)
             ) {
                 LazyColumn(
-                    Modifier.heightIn(min = 120.dp),
+                    Modifier.heightIn(min = 96.dp),
                     contentPadding = PaddingValues(10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     content = content
@@ -138,15 +142,21 @@ fun InvoiceSheet(
                     Text(total, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), color = colors.onSoft)
                 }
             }
-            Button(
-                onClick = onPay,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
-                modifier = Modifier.fillMaxWidth().height(58.dp)
-            ) { Text(payLabel, style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
-            TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                Text(cancelLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                OutlinedButton(onClick = onDismiss, shape = RoundedCornerShape(18.dp), modifier = Modifier.weight(1f).height(56.dp)) {
+                    Text(cancelLabel, color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+                Button(
+                    onClick = onPay,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                    modifier = Modifier.weight(2f).height(56.dp)
+                ) { Text(payLabel, style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp, fontWeight = FontWeight.Bold)) }
             }
         }
     }
 }
+
+private const val MAX_SHEET_FRACTION = 0.65f
+// Material 3 default drag handle: 4dp bar with 22dp above and below.
+private val DRAG_HANDLE_HEIGHT = 48.dp
