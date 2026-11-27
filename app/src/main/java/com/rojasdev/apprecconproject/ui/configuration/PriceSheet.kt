@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import com.rojasdev.apprecconproject.R
@@ -46,6 +48,7 @@ import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.keypadInput
 import com.rojasdev.apprecconproject.domain.model.kind
 import com.rojasdev.apprecconproject.domain.model.parsePrice
+import com.rojasdev.apprecconproject.ui.common.shortDay
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.Sora
 
@@ -71,9 +74,7 @@ internal fun PriceEditHost(edit: PriceEdit?, viewModel: PricesViewModel, onDismi
     }
 }
 
-private val KEYS = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0", KEY_BACKSPACE))
-
-/** V18 · "Actualizar precio": new price with a keypad and the note that the old one goes to history. */
+/** V18 · "Actualizar precio": same look as the first-run setup (colour band, big read-out, app keypad). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss: () -> Unit, onSave: (String, Int) -> Unit) {
@@ -82,95 +83,66 @@ private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss:
     val cost = parsePrice(digits)
     val perKilo = current != null && current.kind != PriceKind.WORK
     val hasCurrent = current?.id != null
+    val style = priceStyle(current?.kind ?: PriceKind.WORK)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.background,
-        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)
+        shape = RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp),
+        dragHandle = null
     ) {
-        Column(
-            Modifier.navigationBarsPadding().padding(start = 20.dp, end = 20.dp, bottom = 22.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState())) {
             val title = when {
                 current == null -> stringResource(R.string.prices_new_activity)
-                perKilo -> stringResource(R.string.prices_sheet_title_kilo, priceLabel(current).lowercase())
+                current.kind == PriceKind.WITH_FEEDING -> stringResource(R.string.prices_kilo_with)
+                current.kind == PriceKind.WITHOUT_FEEDING -> stringResource(R.string.prices_kilo_without)
                 else -> stringResource(R.string.prices_sheet_title_work, current.name)
             }
-            val style = priceStyle(current?.kind ?: PriceKind.WORK)
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().background(style.accent).padding(horizontal = 20.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 PriceTile(style, size = 56.dp)
                 Spacer(Modifier.width(14.dp))
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = style.text, modifier = Modifier.weight(1f))
+                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), color = style.onAccent, modifier = Modifier.weight(1f))
             }
-            if (nameEditable) {
-                OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
-                    label = { Text(stringResource(R.string.prices_activity_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    modifier = Modifier.fillMaxWidth()
-                )
-            } else {
-                Text(
-                    if (hasCurrent) stringResource(if (perKilo) R.string.prices_current_kilo else R.string.prices_current, money(current!!.cost))
-                    else stringResource(R.string.prices_no_current),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            Text(stringResource(R.string.prices_new_price), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            Row(verticalAlignment = Alignment.Bottom) {
-                Text(
-                    stringResource(R.string.common_money, formatNumber((cost ?: 0).toDouble())),
-                    style = MaterialTheme.typography.headlineMedium.copy(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 36.sp),
-                    color = if (cost == null) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onBackground
-                )
-                if (perKilo) Text(stringResource(R.string.common_per_kg_suffix), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
-            }
-            if (hasCurrent) {
-                Text(
-                    stringResource(R.string.prices_goes_to_history, money(current!!.cost)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.tertiaryContainer, RoundedCornerShape(14.dp))
-                        .padding(12.dp)
-                )
-            }
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                KEYS.forEach { row ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { key -> Key(key, Modifier.weight(1f)) { digits = keypadInput(digits, key) } }
-                    }
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (nameEditable) {
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(stringResource(R.string.prices_activity_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                } else {
+                    Text(
+                        if (hasCurrent) stringResource(R.string.prices_current_since, money(current!!.cost), stringResource(R.string.prices_since, shortDay(current.date)))
+                        else stringResource(R.string.prices_no_current),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (hasCurrent) Text(
+                        stringResource(R.string.prices_goes_to_history, money(current!!.cost)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                Text(stringResource(R.string.prices_new_price), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                PriceDisplay(digits, style.accent, style.text, perKilo, selected = true)
+                PriceKeypad(digits, { digits = it }, style.accent)
+                Button(
+                    onClick = { onSave(name, cost!!) },
+                    enabled = cost != null && (!nameEditable || name.isNotBlank()),
+                    shape = RoundedCornerShape(16.dp),
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = style.accent, contentColor = style.onAccent)
+                ) {
+                    Text(stringResource(R.string.prices_save), fontWeight = FontWeight.Bold, fontSize = 17.sp)
                 }
             }
-            Button(
-                onClick = { onSave(name, cost!!) },
-                enabled = cost != null && (!nameEditable || name.isNotBlank()),
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
-            ) {
-                Text(stringResource(R.string.prices_save), fontWeight = FontWeight.Bold)
-            }
         }
-    }
-}
-
-@Composable
-private fun Key(key: String, modifier: Modifier, onClick: () -> Unit) {
-    Box(
-        modifier
-            .height(52.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .clickable(role = Role.Button, onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) {
-        if (key == KEY_BACKSPACE) Icon(Icons.AutoMirrored.Outlined.Backspace, contentDescription = stringResource(R.string.prices_key_delete_cd))
-        else Text(key, style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 20.sp))
     }
 }

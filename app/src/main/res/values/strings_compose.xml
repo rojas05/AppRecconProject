@@ -212,10 +212,7 @@
     <string name="prices_drop">− $ %1$s</string>
     <string name="prices_new_activity">Nueva actividad</string>
     <string name="prices_activity_hint">Actividad (Ej: Poda)</string>
-    <string name="prices_sheet_title_kilo">Precio %1$s</string>
     <string name="prices_sheet_title_work">Precio de %1$s</string>
-    <string name="prices_current_kilo">Actual: %1$s por kilo</string>
-    <string name="prices_current">Actual: %1$s</string>
     <string name="prices_no_current">Aún no tiene precio</string>
     <string name="prices_new_price">Nuevo precio</string>
     <string name="prices_goes_to_history">El precio de %1$s pasa a Precios anteriores. Lo que ya registraste conserva su precio.</string>

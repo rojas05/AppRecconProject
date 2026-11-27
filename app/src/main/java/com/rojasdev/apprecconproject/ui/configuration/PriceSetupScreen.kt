@@ -4,6 +4,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +73,7 @@ import com.rojasdev.apprecconproject.ui.theme.Sora
 fun PriceSetupScreen(onBack: () -> Unit, onDone: () -> Unit, viewModel: PriceSetupViewModel = hiltViewModel()) {
     var without by rememberSaveable { mutableStateOf("") }
     var with by rememberSaveable { mutableStateOf("") }
+    var editingWith by rememberSaveable { mutableStateOf(false) }
     var saving by rememberSaveable { mutableStateOf(false) }
     val saved by viewModel.saved.collectAsStateWithLifecycle()
     val withoutCost = parsePrice(without)
@@ -79,25 +82,34 @@ fun PriceSetupScreen(onBack: () -> Unit, onDone: () -> Unit, viewModel: PriceSet
     LaunchedEffect(saved) { if (saved) onDone() }
 
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-    Column(Modifier.fillMaxSize().imePadding()) {
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
             BrandBand(onBack)
-            Column(Modifier.padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                PriceCard(PriceKind.WITHOUT_FEEDING, stringResource(R.string.setup_label_without), without) { without = priceDigits(it) }
-                PriceCard(PriceKind.WITH_FEEDING, stringResource(R.string.setup_label_with), with) { with = priceDigits(it) }
-                ImportantNote()
+            Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                PriceCard(PriceKind.WITHOUT_FEEDING, stringResource(R.string.setup_label_without), without, editingWith.not()) { editingWith = false }
+                PriceCard(PriceKind.WITH_FEEDING, stringResource(R.string.setup_label_with), with, editingWith) { editingWith = true }
+                // Legacy alertSettings explained why this step cannot be skipped; one compact line keeps that.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Icon(painterResource(R.drawable.ic_alert), contentDescription = null, tint = RecconTheme.colors.labor.onSoft, modifier = Modifier.size(18.dp))
+                    Text(stringResource(R.string.setup_note_short), style = MaterialTheme.typography.bodyMedium, color = RecconTheme.colors.labor.onSoft)
+                }
             }
         }
-        Button(
-            onClick = { saving = true; viewModel.save(withoutCost!!, withCost!!) },
-            enabled = withoutCost != null && withCost != null && !saving,
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
-        ) { Text(stringResource(R.string.setup_save), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+        Column(Modifier.padding(horizontal = 20.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val accent = priceStyle(if (editingWith) PriceKind.WITH_FEEDING else PriceKind.WITHOUT_FEEDING).accent
+            PriceKeypad(
+                if (editingWith) with else without,
+                { if (editingWith) with = it else without = it },
+                accent
+            )
+            Button(
+                onClick = { saving = true; viewModel.save(withoutCost!!, withCost!!) },
+                enabled = withoutCost != null && withCost != null && !saving,
+                shape = RoundedCornerShape(16.dp),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+            ) { Text(stringResource(R.string.setup_save), fontWeight = FontWeight.Bold, fontSize = 17.sp) }
+        }
     }
     }
 }
@@ -114,73 +126,43 @@ private fun BrandBand(onBack: () -> Unit) {
             colorFilter = ColorFilter.tint(Paper),
             modifier = Modifier.matchParentSize()
         )
-        Column(Modifier.statusBarsPadding().padding(start = 4.dp, end = 20.dp, bottom = 22.dp)) {
+        Column(Modifier.statusBarsPadding().padding(start = 4.dp, end = 20.dp, bottom = 14.dp)) {
             IconButton(onClick = onBack) {
                 Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.common_back_cd), tint = Paper)
             }
             Row(Modifier.padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Image(painterResource(R.drawable.reccon_logo_ground), contentDescription = null, modifier = Modifier.size(52.dp, 57.dp))
+                Image(painterResource(R.drawable.reccon_logo_ground), contentDescription = null, modifier = Modifier.size(44.dp, 48.dp))
                 Spacer(Modifier.width(14.dp))
-                Text(stringResource(R.string.setup_title), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 32.sp, color = Paper)
+                Text(stringResource(R.string.setup_title), fontFamily = Fredoka, fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 28.sp, color = Paper)
             }
             Text(
                 stringResource(R.string.setup_why),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyMedium,
                 color = Paper.copy(alpha = 0.9f),
-                modifier = Modifier.padding(start = 16.dp, top = 12.dp)
+                modifier = Modifier.padding(start = 16.dp, top = 6.dp)
             )
         }
     }
 }
 
+/** Tappable price read-out: its art, label and the typed value; the selected one is the one the keypad edits. */
 @Composable
-private fun PriceCard(kind: PriceKind, label: String, value: String, onChange: (String) -> Unit) {
+private fun PriceCard(kind: PriceKind, label: String, value: String, selected: Boolean, onSelect: () -> Unit) {
     val style = priceStyle(kind)
-    val invalid = value.isNotEmpty() && parsePrice(value) == null
-    val filled = parsePrice(value) != null
-    Column(
+    Row(
         Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(24.dp))
-            .border(BorderStroke(if (filled) 2.dp else 1.dp, if (filled) style.accent else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(24.dp))
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .border(BorderStroke(if (selected) 2.dp else 1.dp, if (selected) style.accent else MaterialTheme.colorScheme.outlineVariant), RoundedCornerShape(24.dp))
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(role = Role.Button, onClick = onSelect)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PriceTile(style, size = 64.dp)
-            Spacer(Modifier.width(14.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), modifier = Modifier.weight(1f))
-        }
-        OutlinedTextField(
-            value = value,
-            onValueChange = onChange,
-            prefix = { Text("$ ", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 24.sp, color = style.text) },
-            suffix = { Text(stringResource(R.string.common_per_kg_suffix), fontFamily = Sora, fontSize = 18.sp, color = MaterialTheme.colorScheme.onSurfaceVariant) },
-            placeholder = { Text("0", fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp, color = MaterialTheme.colorScheme.outline) },
-            isError = invalid,
-            supportingText = if (invalid) ({ Text(stringResource(R.string.setup_error)) }) else null,
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = style.accent, focusedContainerColor = style.soft.copy(alpha = 0.5f)),
-            textStyle = MaterialTheme.typography.titleLarge.copy(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 28.sp),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            modifier = Modifier.fillMaxWidth()
-        )
-    }
-}
-
-/** "¡Importante!" as a soft yellow callout. */
-@Composable
-private fun ImportantNote() {
-    val colors = RecconTheme.colors.labor
-    Row(
-        Modifier.fillMaxWidth().background(colors.soft, RoundedCornerShape(18.dp)).padding(14.dp),
-        verticalAlignment = Alignment.Top
-    ) {
-        Icon(painterResource(R.drawable.ic_alert), contentDescription = null, tint = colors.onSoft, modifier = Modifier.size(24.dp))
+        PriceTile(style, size = 56.dp)
         Spacer(Modifier.width(12.dp))
-        Column {
-            Text(stringResource(R.string.setup_note_title), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = colors.onSoft)
-            Text(stringResource(R.string.setup_note), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(label, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp))
+            PriceDisplay(value, style.accent, style.text, perKilo = true, selected = selected)
         }
     }
 }
