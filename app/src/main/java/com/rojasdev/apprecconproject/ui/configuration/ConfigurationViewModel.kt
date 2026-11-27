@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import com.rojasdev.apprecconproject.ui.common.atLeast
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.StringRes
@@ -59,8 +60,10 @@ class ConfigurationViewModel @Inject constructor(
         viewModelScope.launch {
             exporting.value = true
             message.value = try {
-                val out = context.contentResolver.openOutputStream(destination, "w") ?: error("no stream")
-                out.use { backup.exportTo(it) }
+                atLeast {
+                    val out = context.contentResolver.openOutputStream(destination, "w") ?: error("no stream")
+                    out.use { backup.exportTo(it) }
+                }
                 R.string.settings_backup_done
             } catch (e: Exception) {
                 R.string.settings_backup_failed

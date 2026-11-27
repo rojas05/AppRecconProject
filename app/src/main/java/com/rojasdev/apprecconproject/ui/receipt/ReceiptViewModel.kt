@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.receipt
 
+import com.rojasdev.apprecconproject.ui.common.atLeast
 import androidx.annotation.StringRes
 import androidx.lifecycle.SavedStateHandle
 import androidx.navigation.toRoute
@@ -64,7 +65,7 @@ class ReceiptViewModel @Inject constructor(
         _state.update { it.copy(busy = true) }
         viewModelScope.launch {
             try {
-                val stored = store.save(receiptFileName(receipt)) { exporter.exportReceiptPdf(receipt, it) }
+                val stored = atLeast { store.save(receiptFileName(receipt)) { exporter.exportReceiptPdf(receipt, it) } }
                 _state.update { it.copy(busy = false, toShare = stored) }
             } catch (e: CancellationException) {
                 throw e

@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.reports
 
+import com.rojasdev.apprecconproject.ui.common.atLeast
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -81,8 +82,10 @@ class ReportsViewModel @Inject constructor(
         transient.update { Transient(busy = true) }
         viewModelScope.launch {
             try {
-                val stored = store.save(reportFileName(current.period, if (xlsx) "xlsx" else "pdf")) { out ->
-                    if (xlsx) exporter.exportXlsx(current, out) else exporter.exportPdf(current, out)
+                val stored = atLeast {
+                    store.save(reportFileName(current.period, if (xlsx) "xlsx" else "pdf")) { out ->
+                        if (xlsx) exporter.exportXlsx(current, out) else exporter.exportPdf(current, out)
+                    }
                 }
                 generated.value = store.list()
                 transient.value = Transient(message = R.string.reports_done, ready = stored)
