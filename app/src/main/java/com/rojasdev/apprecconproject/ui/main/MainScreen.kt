@@ -338,10 +338,10 @@ private fun PricePerKilo(label: String, price: Int, modifier: Modifier) {
 @Composable
 private fun ModuleIcon(@DrawableRes icon: Int, colors: RecconModuleColors, box: Dp, iconSize: Dp) {
     Box(
-        modifier = Modifier.size(box).background(colors.accent, RoundedCornerShape(16.dp)),
+        modifier = Modifier.size(box).background(colors.tile, RoundedCornerShape(16.dp)),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.onAccent, modifier = Modifier.size(iconSize))
+        Icon(painterResource(icon), contentDescription = null, tint = colors.onTile, modifier = Modifier.size(iconSize))
     }
 }
 

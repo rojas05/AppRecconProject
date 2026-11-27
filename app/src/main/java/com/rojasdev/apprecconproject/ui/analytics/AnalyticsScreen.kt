@@ -199,7 +199,7 @@ private fun DayContent(state: AnalyticsUiState) {
         }
         if (state.dailyWorkRecords.isNotEmpty()) {
             SectionTotals(
-                stringResource(R.string.calendar_legend_labor), R.drawable.ic_hoe, RecconTheme.colors.labor.accent,
+                stringResource(R.string.calendar_legend_labor), R.drawable.ic_hoe, RecconTheme.colors.labor.onSoft,
                 stringResource(R.string.reports_day_labor_total, formatNumber(state.totalWorkDays)),
                 compactMoney(state.totalWorkMoney),
                 RecconTheme.colors.labor.soft, RecconTheme.colors.labor.onSoft
@@ -281,7 +281,7 @@ private fun CalendarCard(
         }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Legend(R.drawable.ic_coffee_cherry, RecconTheme.colors.recollection.accent, stringResource(R.string.calendar_legend_collection))
-            Legend(R.drawable.ic_hoe, RecconTheme.colors.labor.accent, stringResource(R.string.calendar_legend_labor))
+            Legend(R.drawable.ic_hoe, RecconTheme.colors.labor.onSoft, stringResource(R.string.calendar_legend_labor))
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             if (compact) {
@@ -360,7 +360,7 @@ private fun DayCell(
                 Icon(painterResource(R.drawable.ic_coffee_cherry), null, Modifier.size(13.dp), tint = if (selected) Color.White else RecconTheme.colors.recollection.accent)
             }
             if (day.hasWork) {
-                Icon(painterResource(R.drawable.ic_hoe), null, Modifier.size(13.dp), tint = if (selected) Color.White else RecconTheme.colors.labor.accent)
+                Icon(painterResource(R.drawable.ic_hoe), null, Modifier.size(13.dp), tint = if (selected) Color.White else RecconTheme.colors.labor.onSoft)
             }
         }
     }

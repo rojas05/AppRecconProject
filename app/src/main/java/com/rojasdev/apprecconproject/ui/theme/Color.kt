@@ -22,6 +22,8 @@ val InkHairline = Color(0xFF26352B)
 val PaperMuted = Color(0xFFCBD5C0)
 val RedOnDark = Color(0xFFFF8980)
 val YellowOnDark = Color(0xFFF5D75E)
+/** Deep ochre: Jornales icon tiles on light grounds (yellow icon, ≥3:1 against the tile and the card). */
+val LaborDeep = Color(0xFF4E3D00)
 val GreenOnDark = Color(0xFF8AD986)
 
 // Older names still used by screens that are not redesigned yet (tasks T4–T7).
@@ -85,7 +87,10 @@ data class RecconModuleColors(
     val accent: Color,   // icon tile background
     val onAccent: Color, // icon on the tile
     val soft: Color,     // card background
-    val onSoft: Color    // emphasized figures on the card
+    val onSoft: Color,   // emphasized figures on the card
+    /** Icon tile on light cards and bands; differs from [accent] only where the accent is too light (yellow). */
+    val tile: Color = accent,
+    val onTile: Color = onAccent
 )
 
 data class RecconColors(
@@ -96,7 +101,7 @@ data class RecconColors(
 
 val LightRecconColors = RecconColors(
     recollection = RecconModuleColors(RecconRed, Paper, Color(0xFFFBE9E7), RecconRed),
-    labor = RecconModuleColors(RecconYellow, Ink, Color(0xFFFFF4C7), Color(0xFF735C00)),
+    labor = RecconModuleColors(RecconYellow, Ink, Color(0xFFFFF4C7), Color(0xFF735C00), tile = LaborDeep, onTile = RecconYellow),
     accounting = RecconModuleColors(RecconGreen, Color.White, Color(0xFFE3F2E1), RecconGreen)
 )
 

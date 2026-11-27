@@ -303,7 +303,7 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFo
                         Button(
                             onClick = { onAddFor(group.workerId) },
                             shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.tile, contentColor = colors.onTile),
                             contentPadding = PaddingValues(0.dp),
                             modifier = Modifier.size(48.dp)
                         ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.labor_add_for_cd, group.name)) }

@@ -137,7 +137,7 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
                 guide.forEachIndexed { i, (icon, texts, colors) ->
                     if (i > 0) HorizontalDivider(Modifier.padding(start = 76.dp), color = MaterialTheme.colorScheme.outlineVariant)
                     Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        IconTile(icon, colors.accent, colors.onAccent)
+                        IconTile(icon, colors.tile, colors.onTile)
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(texts.first), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
                             Text(stringResource(texts.second), fontFamily = Outfit, fontSize = 15.sp, lineHeight = 21.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -279,7 +279,7 @@ private fun SocialRow(icon: Int, name: String, handle: String, openDescription: 
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        IconTile(icon, colors.accent, colors.onAccent)
+        IconTile(icon, colors.tile, colors.onTile)
         Column(Modifier.weight(1f)) {
             Text(name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurface)
             Text(handle, fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

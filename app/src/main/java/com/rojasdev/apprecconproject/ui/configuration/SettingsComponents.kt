@@ -134,7 +134,10 @@ internal data class PriceStyle(
     val onAccent: Color,
     val soft: Color,
     /** Text/icon colour that reads on [soft] in the current theme. */
-    val text: Color
+    val text: Color,
+    /** Line-icon tile (jornal) and its icon. */
+    val tile: Color = soft,
+    val onTile: Color = text
 )
 
 @Composable
@@ -145,7 +148,7 @@ internal fun priceStyle(kind: PriceKind): PriceStyle {
             if (dark) PriceStyle(R.drawable.ic_meal, R.drawable.ill_meal, Color(0xFFF0B66A), Ink, Color(0xFF3A2A14), Color(0xFFF0B66A))
             else PriceStyle(R.drawable.ic_meal, R.drawable.ill_meal, Color(0xFF8A4B0F), Color.White, Color(0xFFFFEFD9), Color(0xFF8A4B0F))
         PriceKind.WITHOUT_FEEDING -> RecconTheme.colors.recollection.let { PriceStyle(R.drawable.ic_meal_off, R.drawable.ill_meal_off, it.accent, it.onAccent, it.soft, it.onSoft) }
-        PriceKind.WORK -> RecconTheme.colors.labor.let { PriceStyle(R.drawable.ic_hoe, null, it.accent, it.onAccent, it.soft, it.onSoft) }
+        PriceKind.WORK -> RecconTheme.colors.labor.let { PriceStyle(R.drawable.ic_hoe, null, it.accent, it.onAccent, it.soft, it.onSoft, it.tile, it.onTile) }
     }
 }
 
@@ -157,9 +160,9 @@ internal fun PriceTile(style: PriceStyle, modifier: Modifier = Modifier, size: a
         return
     }
     androidx.compose.foundation.layout.Box(
-        modifier.size(size).clip(RoundedCornerShape(20.dp)).background(style.soft),
+        modifier.size(size).clip(RoundedCornerShape(20.dp)).background(style.tile),
         contentAlignment = Alignment.Center
     ) {
-        Icon(painterResource(style.icon), contentDescription = null, tint = style.text, modifier = Modifier.size(size * 0.45f))
+        Icon(painterResource(style.icon), contentDescription = null, tint = style.onTile, modifier = Modifier.size(size * 0.45f))
     }
 }

@@ -123,8 +123,8 @@ fun AddJornalSheet(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(40.dp).background(colors.accent, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.ic_hoe), contentDescription = null, tint = colors.onAccent)
+                Box(Modifier.size(40.dp).background(colors.tile, RoundedCornerShape(14.dp)), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.ic_hoe), contentDescription = null, tint = colors.onTile)
                 }
                 Column {
                     Text(
