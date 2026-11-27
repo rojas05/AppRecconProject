@@ -27,8 +27,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -94,9 +97,10 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
         viewModel.shareHandled()
     }
     val message = state.message?.let { stringResource(it) }
+    val messageKind = state.message?.let(::noticeKindFor) ?: NoticeKind.Success
     LaunchedEffect(message) {
         if (message == null) return@LaunchedEffect
-        snackbar.showSnackbar(message)
+        snackbar.showNotice(message, messageKind)
         viewModel.messageShown()
     }
     val savePdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_PDF)) { uri ->
@@ -107,7 +111,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { RecconSnackbarHost(snackbar, module.accent, module.onAccent) },
         topBar = { RecconTopBar(title = stringResource(R.string.receipt_title), accent = module.accent, onBack = onBack) }
     ) { padding ->
         if (receipt == null) {

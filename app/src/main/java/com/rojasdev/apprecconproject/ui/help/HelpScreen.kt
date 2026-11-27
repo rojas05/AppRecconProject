@@ -39,8 +39,11 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -85,14 +88,14 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (e: ActivityNotFoundException) {
-            scope.launch { snackbar.showSnackbar(noAppMessage) }
+            scope.launch { snackbar.showNotice(noAppMessage, NoticeKind.Error) }
         }
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { RecconTopBar(stringResource(R.string.help_title), MaterialTheme.colorScheme.primary, onBack) },
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = { RecconSnackbarHost(snackbar, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary) }
     ) { padding ->
         Column(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -162,7 +165,7 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
                             InterstitialAd.load(activity, SUPPORT_AD_UNIT, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
                                 override fun onAdLoaded(ad: InterstitialAd) = ad.show(activity)
                                 override fun onAdFailedToLoad(error: LoadAdError) {
-                                    scope.launch { snackbar.showSnackbar(adError) }
+                                    scope.launch { snackbar.showNotice(adError, NoticeKind.Error) }
                                 }
                             })
                         },

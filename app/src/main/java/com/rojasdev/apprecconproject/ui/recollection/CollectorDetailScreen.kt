@@ -35,8 +35,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -79,14 +82,15 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
     if (choosingAvatar) AvatarDialog(state.avatar, onChoose = viewModel::setAvatar, onDismiss = { choosingAvatar = false })
 
     val message = state.message?.let { stringResource(it) }
+    val messageKind = state.message?.let(::noticeKindFor) ?: NoticeKind.Success
     LaunchedEffect(message) {
         message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showNotice(it, messageKind)
             viewModel.messageShown()
         }
     }
 
-    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+    Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) }) { padding ->
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             ModuleHeader {
                 Row(Modifier.height(56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

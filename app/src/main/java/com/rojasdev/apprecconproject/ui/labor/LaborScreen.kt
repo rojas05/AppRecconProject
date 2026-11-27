@@ -34,8 +34,11 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -108,9 +111,10 @@ fun LaborScreen(
     val subtitle = stringResource(R.string.labor_today_subtitle, todayName)
 
     val message = state.message?.let { stringResource(it) }
+    val messageKind = state.message?.let(::noticeKindFor) ?: NoticeKind.Success
     LaunchedEffect(message) {
         message?.let {
-            snackbar.showSnackbar(it)
+            snackbar.showNotice(it, messageKind)
             viewModel.messageShown()
         }
     }
@@ -118,7 +122,7 @@ fun LaborScreen(
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) },
         bottomBar = {
             NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
                 listOf(R.string.labor_tab_labor to painterResource(R.drawable.ic_clock), R.string.labor_tab_paid to painterResource(R.drawable.ic_receipt))

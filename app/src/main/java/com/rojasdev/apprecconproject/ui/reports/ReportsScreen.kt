@@ -32,8 +32,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -122,6 +125,7 @@ fun ReportsScreen(
     val saveXlsx = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(MIME_XLSX)) { onPicked(it) }
 
     val message = state.message?.let { stringResource(it) }
+    val messageKind = state.message?.let(::noticeKindFor) ?: NoticeKind.Success
     val shareLabel = stringResource(R.string.reports_share_action)
     val openLabel = stringResource(R.string.reports_open_action)
     val chooserTitle = stringResource(R.string.reports_share_chooser)
@@ -132,13 +136,13 @@ fun ReportsScreen(
     fun open(report: StoredReport) {
         if (!report.name.endsWith(".xlsx")) return onOpenPdf(report.path)
         if (!openFile(context, File(report.path), MIME_XLSX)) scope.launch {
-            if (snackbar.showSnackbar(noExcelApp, actionLabel = shareLabel) == SnackbarResult.ActionPerformed) share(context, report, chooserTitle)
+            if (snackbar.showNotice(noExcelApp, NoticeKind.Error, actionLabel = shareLabel) == SnackbarResult.ActionPerformed) share(context, report, chooserTitle)
         }
     }
     LaunchedEffect(message) {
         if (message == null) return@LaunchedEffect
         val ready = state.ready
-        val result = snackbar.showSnackbar(message, actionLabel = if (ready != null) openLabel else null)
+        val result = snackbar.showNotice(message, messageKind, actionLabel = if (ready != null) openLabel else null)
         if (result == SnackbarResult.ActionPerformed && ready != null) open(ready)
         viewModel.messageShown()
     }
@@ -149,7 +153,7 @@ fun ReportsScreen(
         modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
-        snackbarHost = { SnackbarHost(snackbar) }
+        snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

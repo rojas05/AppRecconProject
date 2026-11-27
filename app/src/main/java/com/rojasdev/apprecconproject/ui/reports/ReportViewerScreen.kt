@@ -28,8 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -88,6 +91,7 @@ fun ReportViewerScreen(onBack: () -> Unit, viewModel: ReportViewerViewModel = hi
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
+    val colors = RecconTheme.colors.accounting
     val ready = state as? ViewerState.Ready
     val savedMsg = stringResource(R.string.reports_saved)
     val saveErrorMsg = stringResource(R.string.reports_save_error)
@@ -97,13 +101,13 @@ fun ReportViewerScreen(onBack: () -> Unit, viewModel: ReportViewerViewModel = hi
         val out = uri?.let { context.contentResolver.openOutputStream(it) }
         if (ready != null && uri != null) scope.launch {
             val ok = out != null && viewModel.saveCopy(ready.file, out)
-            snackbar.showSnackbar(if (ok) savedMsg else saveErrorMsg)
+            snackbar.showNotice(if (ok) savedMsg else saveErrorMsg, if (ok) NoticeKind.Success else NoticeKind.Error)
         }
     }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { RecconSnackbarHost(snackbar, colors.accent, colors.onAccent) },
         topBar = {
             RecconTopBar(
                 // The period is printed in the PDF itself: the bar keeps only the kind so it fits one line.
