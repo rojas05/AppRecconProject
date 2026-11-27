@@ -19,4 +19,16 @@
     <string name="report_feeding_short_no">sin alim.</string>
     <string name="report_pdf_labor_month">Jornales del mes</string>
     <string name="report_pdf_labor_year">Jornales del año</string>
+    <string name="reports_open_cta">Abrir</string>
+    <string name="reports_open_row_label">Abrir informe</string>
+    <string name="reports_open_action">Abrir</string>
+    <string name="reports_no_excel_app">No hay una app para abrir Excel en este teléfono. Puedes compartirlo.</string>
+    <string name="reports_title_weekly">Informe semanal · %1$s al %2$s</string>
+    <string name="reports_title_monthly">Informe mensual · %1$s</string>
+    <string name="reports_title_annual">Informe anual · %1$s</string>
+    <string name="reports_type_pdf">PDF</string>
+    <string name="reports_type_excel">Excel</string>
+    <string name="reports_viewer_page">Página %1$d de %2$d</string>
+    <string name="reports_viewer_error">No se pudo abrir el informe. Es posible que ya no exista.</string>
+    <string name="reports_viewer_loading">Abriendo informe…</string>
 </resources>

@@ -26,6 +26,7 @@ import com.rojasdev.apprecconproject.ui.main.MainScreen
 import com.rojasdev.apprecconproject.ui.receipt.receiptGraph
 import com.rojasdev.apprecconproject.ui.recollection.recollectionGraph
 import com.rojasdev.apprecconproject.ui.reports.InformesScreen
+import com.rojasdev.apprecconproject.ui.reports.reportViewerGraph
 import com.rojasdev.apprecconproject.ui.welcome.WelcomeScreen
 
 /**
@@ -75,9 +76,12 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
         recollectionGraph(navController)
         laborGraph(navController)
         receiptGraph(navController)
+        reportViewerGraph(navController)
         composable<Reports> { entry ->
+            val isResumed = rememberResumedCheck()
             InformesScreen(
                 initialTab = entry.toRoute<Reports>().tab,
+                onOpenReport = { path -> if (isResumed()) navController.navigate(ReportViewer(path)) },
                 onBack = dropUnlessResumed { navController.popBackStack() }
             )
         }

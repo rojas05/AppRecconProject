@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,6 +67,7 @@ import com.rojasdev.apprecconproject.ui.common.MIME_XLSX
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.monthYear
+import com.rojasdev.apprecconproject.ui.common.openFile
 import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.theme.Ink
@@ -79,6 +82,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 import com.rojasdev.apprecconproject.ui.theme.Sora
 import java.io.File
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -96,6 +100,7 @@ private fun share(context: Context, report: StoredReport, chooserTitle: String) 
 /** V8 Informes · Crear informe tab: weekly, monthly or annual report with a preview, PDF/Excel generation, save and share. */
 @Composable
 fun ReportsScreen(
+    onOpenPdf: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ReportsViewModel = hiltViewModel()
 ) {
@@ -117,12 +122,23 @@ fun ReportsScreen(
 
     val message = state.message?.let { stringResource(it) }
     val shareLabel = stringResource(R.string.reports_share_action)
+    val openLabel = stringResource(R.string.reports_open_action)
     val chooserTitle = stringResource(R.string.reports_share_chooser)
+    val noExcelApp = stringResource(R.string.reports_no_excel_app)
+    val scope = rememberCoroutineScope()
+
+    // PDF opens in the app's own viewer; Excel goes to whatever app the phone has for it.
+    fun open(report: StoredReport) {
+        if (!report.name.endsWith(".xlsx")) return onOpenPdf(report.path)
+        if (!openFile(context, File(report.path), MIME_XLSX)) scope.launch {
+            if (snackbar.showSnackbar(noExcelApp, actionLabel = shareLabel) == SnackbarResult.ActionPerformed) share(context, report, chooserTitle)
+        }
+    }
     LaunchedEffect(message) {
         if (message == null) return@LaunchedEffect
         val ready = state.ready
-        val result = snackbar.showSnackbar(message, actionLabel = if (ready != null) shareLabel else null)
-        if (result == SnackbarResult.ActionPerformed && ready != null) share(context, ready, chooserTitle)
+        val result = snackbar.showSnackbar(message, actionLabel = if (ready != null) openLabel else null)
+        if (result == SnackbarResult.ActionPerformed && ready != null) open(ready)
         viewModel.messageShown()
     }
 
@@ -189,6 +205,7 @@ fun ReportsScreen(
                     modifier = Modifier.animateItem(),
                     file = file,
                     softColor = colors.soft,
+                    onOpen = { open(file) },
                     onShare = { share(context, file, chooserTitle) },
                     onSave = {
                         pendingSave = file
@@ -308,13 +325,18 @@ private fun Bars(values: List<Double>) {
 }
 
 @Composable
-private fun GeneratedRow(modifier: Modifier, file: StoredReport, softColor: Color, onShare: () -> Unit, onSave: () -> Unit) {
+private fun GeneratedRow(modifier: Modifier, file: StoredReport, softColor: Color, onOpen: () -> Unit, onShare: () -> Unit, onSave: () -> Unit) {
     val meta = stringResource(
         R.string.reports_file_meta,
         DateTimeFormatter.ofPattern("d MMM, h:mm a", spanish).format(Instant.ofEpochMilli(file.modified).atZone(ZoneId.systemDefault())),
         maxOf(1L, file.bytes / 1024).toInt()
     )
-    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface, modifier = modifier.fillMaxWidth()) {
+    val isExcel = file.name.endsWith(".xlsx")
+    Surface(
+        shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surface,
+        modifier = modifier.fillMaxWidth().heightIn(min = 64.dp).clip(RoundedCornerShape(14.dp))
+            .clickable(onClickLabel = stringResource(R.string.reports_open_row_label), onClick = onOpen)
+    ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(40.dp).clip(RoundedCornerShape(10.dp)).background(softColor), contentAlignment = Alignment.Center) {
                 Icon(
@@ -323,8 +345,12 @@ private fun GeneratedRow(modifier: Modifier, file: StoredReport, softColor: Colo
                 )
             }
             Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                Text(file.name, fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.Start)
-                Text(meta, fontFamily = Outfit, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(reportTitle(file.name), fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 2, textAlign = TextAlign.Start)
+                Text(
+                    stringResource(if (isExcel) R.string.reports_type_excel else R.string.reports_type_pdf) + " · " + meta,
+                    fontFamily = Outfit, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(stringResource(R.string.reports_open_cta), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = RecconTheme.colors.accounting.onSoft)
             }
             IconButton(onClick = onSave) {
                 Icon(painterResource(R.drawable.ic_download), contentDescription = stringResource(R.string.reports_save_cd), tint = RecconGreen)

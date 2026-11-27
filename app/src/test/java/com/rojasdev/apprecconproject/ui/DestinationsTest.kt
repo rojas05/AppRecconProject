@@ -30,4 +30,9 @@ class DestinationsTest {
         assertEquals(PriceSetup, PriceSetup)
         assertNotEquals(PriceSetup as Any, Welcome as Any)
     }
+
+    @Test fun `report viewer keeps its path`() {
+        assertEquals("/data/informes/a.pdf", ReportViewer("/data/informes/a.pdf").path)
+        assertNotEquals(ReportViewer("a"), ReportViewer("b"))
+    }
 }

@@ -17,6 +17,8 @@ sealed interface Destination
 
 /** Informes: one screen with both tabs; [tab] is the one it opens on. */
 @Serializable data class Reports(val tab: ReportsTab = ReportsTab.Calendar) : Destination
+/** In-app PDF viewer; [path] must be a file of the app's `informes` folder (validated by the viewer). */
+@Serializable data class ReportViewer(val path: String) : Destination
 @Serializable data object Settings : Destination
 @Serializable data object Prices : Destination
 @Serializable data object PriceHistory : Destination

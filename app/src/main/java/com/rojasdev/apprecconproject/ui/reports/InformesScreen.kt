@@ -30,7 +30,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
  * "Calendario" (registros por día) and "Crear informe" (PDF/Excel). Each tab keeps its own ViewModel.
  */
 @Composable
-fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit) {
+fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit, onOpenReport: (String) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val module = RecconTheme.colors.accounting
     Scaffold(
@@ -61,7 +61,7 @@ fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit) {
             FadeThroughContent(tab) { current ->
                 when (current) {
                     ReportsTab.Calendar -> AnalyticsScreen(onCreateReport = { tab = ReportsTab.Create })
-                    ReportsTab.Create -> ReportsScreen()
+                    ReportsTab.Create -> ReportsScreen(onOpenPdf = onOpenReport)
                 }
             }
         }
