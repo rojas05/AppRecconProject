@@ -31,4 +31,5 @@
     <string name="reports_viewer_page">Página %1$d de %2$d</string>
     <string name="reports_viewer_error">No se pudo abrir el informe. Es posible que ya no exista.</string>
     <string name="reports_viewer_loading">Abriendo informe…</string>
+    <string name="reports_creating">Creando informe…</string>
 </resources>

@@ -17,4 +17,5 @@
         <item quantity="one">%1$d jornal</item>
         <item quantity="other">%1$d jornales</item>
     </plurals>
+    <string name="receipt_creating">Preparando el recibo…</string>
 </resources>

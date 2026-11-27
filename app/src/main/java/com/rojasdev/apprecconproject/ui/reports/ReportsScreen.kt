@@ -59,6 +59,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.ui.components.EmptyState
+import com.rojasdev.apprecconproject.ui.components.LoadingOverlay
 import com.rojasdev.apprecconproject.domain.model.ReportKind
 import com.rojasdev.apprecconproject.domain.model.ReportPeriod
 import com.rojasdev.apprecconproject.domain.repository.StoredReport
@@ -143,8 +144,9 @@ fun ReportsScreen(
     }
 
     // The enclosing Informes screen owns the top bar, the tabs and the system insets.
+    Box(modifier) {
     Scaffold(
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
         snackbarHost = { SnackbarHost(snackbar) }
@@ -214,6 +216,8 @@ fun ReportsScreen(
                 )
             }
         }
+    }
+    LoadingOverlay(visible = state.busy, text = stringResource(R.string.reports_creating))
     }
 }
 

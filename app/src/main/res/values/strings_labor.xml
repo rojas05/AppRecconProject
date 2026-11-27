@@ -12,4 +12,6 @@
     <string name="labor_pay_total_days">Jornales trabajados %1$d</string>
     <string name="labor_pay_total">Total a pagar %1$s</string>
     <string name="labor_add_for_cd">Agregar jornal a %1$s</string>
+    <string name="labor_empty_add">Agregar jornal</string>
+    <string name="labor_empty_see">Ver jornales</string>
 </resources>

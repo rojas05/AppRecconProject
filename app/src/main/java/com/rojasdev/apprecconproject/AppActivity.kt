@@ -20,7 +20,9 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.AlertDialog
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.DisposableEffect
@@ -117,11 +119,14 @@ class AppActivity : ComponentActivity() {
                     )
                 }
                 if (notificationsDenied) {
-                    AlertDialog(
+                    RecconDialog(
                         onDismissRequest = { notificationsDenied = false },
-                        confirmButton = { TextButton(onClick = { notificationsDenied = false }) { Text(stringResource(R.string.notification_permission_ok)) } },
-                        title = { Text(stringResource(R.string.notification_permission_title)) },
-                        text = { Text(stringResource(R.string.notification_permission_message)) }
+                        title = stringResource(R.string.notification_permission_title),
+                        message = stringResource(R.string.notification_permission_message),
+                        accent = MaterialTheme.colorScheme.primary,
+                        art = DialogArt.Line(R.drawable.ic_notification),
+                        confirmLabel = stringResource(R.string.notification_permission_ok),
+                        onConfirm = { notificationsDenied = false }
                     )
                 }
             }

@@ -61,6 +61,8 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.ui.recollection.payDateTime
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.laborWorkerGroups
@@ -148,7 +150,12 @@ fun LaborScreen(
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             LaborHeader(state, tab, onBack, onPay = { showPay = true })
             FadeThroughContent(tab) { current ->
-                if (current == 0) PendingList(state, onEdit = { editing = it }, onAddFor = { id -> if (state.activities.isEmpty()) showNoPrices = true else lockedWorker = id }) else PaidList(state, onOpenReceipt)
+                if (current == 0) PendingList(
+                    state,
+                    onEdit = { editing = it },
+                    onAddFor = { id -> if (state.activities.isEmpty()) showNoPrices = true else lockedWorker = id },
+                    onAdd = { if (state.activities.isEmpty()) showNoPrices = true else showAdd = true }
+                ) else PaidList(state, onOpenReceipt, onSeeLabor = { tab = 0 })
             }
         }
     }
@@ -175,21 +182,31 @@ fun LaborScreen(
     }
     if (showPay) LaborPaySheet(rows = state.toPay, pending = state.pending, onPay = viewModel::pay, onDismiss = { showPay = false })
     if (showNoPrices) {
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { showNoPrices = false },
-            title = { Text(stringResource(R.string.labor_no_prices_title)) },
-            text = { Text(stringResource(R.string.labor_no_prices_message)) },
-            confirmButton = { TextButton(onClick = { showNoPrices = false; onGoPrices() }) { Text(stringResource(R.string.labor_go_settings)) } },
-            dismissButton = { TextButton(onClick = { showNoPrices = false }) { Text(stringResource(R.string.common_cancel)) } }
+            title = stringResource(R.string.labor_no_prices_title),
+            message = stringResource(R.string.labor_no_prices_message),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            soft = colors.soft,
+            art = DialogArt.Line(R.drawable.ic_tag_price),
+            confirmLabel = stringResource(R.string.labor_go_settings),
+            onConfirm = { showNoPrices = false; onGoPrices() },
+            dismissLabel = stringResource(R.string.common_cancel)
         )
     }
     if (state.allPaid) {
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = viewModel::allPaidHandled,
-            title = { Text(stringResource(R.string.labor_all_paid_title)) },
-            text = { Text(stringResource(R.string.labor_all_paid_message)) },
-            confirmButton = { TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text(stringResource(R.string.labor_go_reports)) } },
-            dismissButton = { TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text(stringResource(R.string.labor_back_home)) } }
+            title = stringResource(R.string.labor_all_paid_title),
+            message = stringResource(R.string.labor_all_paid_message),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            art = DialogArt.Illustration(R.drawable.ill_empty_labor),
+            confirmLabel = stringResource(R.string.labor_go_reports),
+            onConfirm = { viewModel.allPaidHandled(); onGoReports() },
+            dismissLabel = stringResource(R.string.labor_back_home),
+            onDismiss = { viewModel.allPaidHandled(); onBack() }
         )
     }
 }
@@ -263,13 +280,19 @@ private fun JornalIcon() {
 }
 
 @Composable
-private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit) {
+private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit, onAdd: () -> Unit) {
     val colors = RecconTheme.colors.labor
     val groups = remember(state.pending, state.workers) { laborWorkerGroups(state.pending, state.workers.associate { it.id to it.name }) }
     LoadingEmptyContent(
         loading = state.isLoading,
         empty = groups.isEmpty(),
-        emptyContent = { EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty)) }
+        emptyContent = {
+            EmptyState(
+                R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty),
+                actionLabel = stringResource(R.string.labor_empty_add), onAction = onAdd,
+                accent = colors.accent, onAccent = colors.onAccent
+            )
+        }
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -334,11 +357,18 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFo
 }
 
 @Composable
-private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) {
+private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit, onSeeLabor: () -> Unit) {
+    val colors = RecconTheme.colors.labor
     LoadingEmptyContent(
         loading = state.isLoading,
         empty = state.paidWeeks.isEmpty(),
-        emptyContent = { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.labor_empty_paid)) }
+        emptyContent = {
+            EmptyState(
+                R.drawable.ill_empty_ledger, stringResource(R.string.labor_empty_paid),
+                actionLabel = stringResource(R.string.labor_empty_see), onAction = onSeeLabor, actionIcon = null,
+                accent = colors.accent, onAccent = colors.onAccent
+            )
+        }
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),

@@ -1,6 +1,8 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
@@ -92,24 +94,27 @@ fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, detailFor: 
     confirm?.let { row ->
         val detail by remember(row.id) { detailFor(row.id) }
             .collectAsState(initial = CollectionPayDetail(emptyList(), row.kg, row.total))
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(stringResource(R.string.pay_sheet_confirm_title, row.name)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LazyColumn(Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(detail.lines, key = { it.id }) { line -> PayLineRow(line) }
-                    }
-                    Text(stringResource(R.string.recollection_pay_total_kg, formatNumber(detail.kg)), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.recollection_pay_total, money(detail.total)),
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
-                    )
+            title = stringResource(R.string.pay_sheet_confirm_title, row.name),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            art = DialogArt.Line(R.drawable.ic_list_check),
+            confirmLabel = stringResource(R.string.recollection_pay),
+            onConfirm = { onPay(row.id); confirm = null },
+            dismissLabel = stringResource(R.string.common_cancel)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(detail.lines, key = { it.id }) { line -> PayLineRow(line) }
                 }
-            },
-            confirmButton = { TextButton(onClick = { onPay(row.id); confirm = null }) { Text(stringResource(R.string.recollection_pay)) } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
-        )
+                Text(stringResource(R.string.recollection_pay_total_kg, formatNumber(detail.kg)), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.recollection_pay_total, money(detail.total)),
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
+                )
+            }
+        }
     }
 }
 

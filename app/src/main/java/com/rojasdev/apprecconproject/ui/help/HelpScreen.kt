@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -45,6 +44,8 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import kotlinx.coroutines.launch
 
@@ -140,17 +141,18 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
     }
 
     if (noWhatsApp) {
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { noWhatsApp = false },
-            title = { Text(stringResource(R.string.help_no_whatsapp_title)) },
-            text = { Text(stringResource(R.string.help_no_whatsapp_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    noWhatsApp = false
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_WHATSAPP)))
-                }) { Text(stringResource(R.string.help_play_store)) }
+            title = stringResource(R.string.help_no_whatsapp_title),
+            message = stringResource(R.string.help_no_whatsapp_body),
+            accent = MaterialTheme.colorScheme.primary,
+            art = DialogArt.Line(R.drawable.ic_alert),
+            confirmLabel = stringResource(R.string.help_play_store),
+            onConfirm = {
+                noWhatsApp = false
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_WHATSAPP)))
             },
-            dismissButton = { TextButton(onClick = { noWhatsApp = false }) { Text(stringResource(R.string.help_ready)) } }
+            dismissLabel = stringResource(R.string.help_ready)
         )
     }
 }

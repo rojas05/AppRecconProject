@@ -66,6 +66,7 @@ import com.rojasdev.apprecconproject.ui.common.weekdayName
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.ui.components.FadeThroughContent
+import com.rojasdev.apprecconproject.ui.components.LoadingOverlay
 import com.rojasdev.apprecconproject.ui.components.LoadingState
 import com.rojasdev.apprecconproject.ui.components.ErrorState
 import com.rojasdev.apprecconproject.ui.components.RecconTopBar
@@ -103,6 +104,7 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
         if (out != null) viewModel.savePdf(out) else if (uri != null) viewModel.saveFailed()
     }
 
+    Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) },
@@ -142,6 +144,8 @@ fun ReceiptScreen(onBack: () -> Unit, viewModel: ReceiptViewModel = hiltViewMode
                 }
             }
         }
+    }
+    LoadingOverlay(visible = state.busy, text = stringResource(R.string.receipt_creating))
     }
 }
 

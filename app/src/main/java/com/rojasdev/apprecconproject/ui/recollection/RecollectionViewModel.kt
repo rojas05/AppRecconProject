@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.rojasdev.apprecconproject.domain.usecase.RegisterCollectionUseCase
 import javax.inject.Inject
 
 /** One line of the V2 list. */
@@ -62,7 +63,8 @@ class RecollectionViewModel @Inject constructor(
     private val recollectionRepository: RecollectionRepository,
     private val settingsRepository: SettingsRepository,
     private val analyticsRepository: AnalyticsRepository,
-    private val preferences: AppPreferencesRepository
+    private val preferences: AppPreferencesRepository,
+    private val registerCollection: RegisterCollectionUseCase
 ) : ViewModel() {
 
     /** One-off feedback (snackbar message, "all paid" prompt) layered over the observed data. */
@@ -133,15 +135,8 @@ class RecollectionViewModel @Inject constructor(
 
     fun register(collectorId: Int, kg: Double, withFeeding: Boolean) {
         viewModelScope.launch {
-            val config = settingsRepository.getActivePrice(if (withFeeding) "yes" else "no")
-            if (config?.id == null) {
-                feedback.update { it.copy(message = R.string.recollection_price_missing) }
-                return@launch
-            }
-            recollectionRepository.addRecollection(
-                NewCollection(collectorId, kg, nowString(), config.id)
-            )
-            feedback.update { it.copy(message = R.string.recollection_added) }
+            val saved = registerCollection(collectorId, kg, withFeeding)
+            feedback.update { it.copy(message = if (saved) R.string.recollection_added else R.string.recollection_price_missing) }
         }
     }
 

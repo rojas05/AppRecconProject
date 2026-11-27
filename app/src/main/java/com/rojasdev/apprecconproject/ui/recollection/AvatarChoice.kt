@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
@@ -74,11 +74,15 @@ private fun AvatarCard(
 /** Small dialog to choose or change the avatar of an existing collector. */
 @Composable
 internal fun AvatarDialog(current: CollectorAvatar?, onChoose: (CollectorAvatar) -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
+    val colors = RecconTheme.colors.recollection
+    RecconDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.avatar_question)) },
-        text = { AvatarChoice(selected = current, onSelect = { onChoose(it); onDismiss() }) },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) } }
+        title = stringResource(R.string.avatar_question),
+        accent = colors.accent,
+        onAccent = colors.onAccent,
+        confirmLabel = null,
+        onConfirm = {},
+        dismissLabel = stringResource(R.string.common_cancel),
+        content = { AvatarChoice(selected = current, onSelect = { onChoose(it); onDismiss() }) }
     )
 }

@@ -1,6 +1,8 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
@@ -135,12 +137,13 @@ fun RecollectionScreen(
                 if (current == 0) {
                     CollectorList(
                         state = state,
+                        onAdd = { showNew = true },
                         onOpen = onOpenCollector,
                         onRegister = { registerFor = it },
                         onDelete = { deleteFor = it }
                     )
                 } else {
-                    PaidList(state, onOpenReceipt)
+                    PaidList(state, onOpenReceipt, onSeeCollectors = { tab = 0 })
                 }
             }
         }
@@ -166,16 +169,16 @@ fun RecollectionScreen(
         )
     }
     deleteFor?.let { row ->
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { deleteFor = null },
-            title = { Text(stringResource(R.string.recollection_delete_title, row.name)) },
-            text = { Text(stringResource(R.string.recollection_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.deleteCollector(row.id); deleteFor = null }) {
-                    Text(stringResource(R.string.recollection_delete), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text(stringResource(R.string.common_cancel)) } }
+            title = stringResource(R.string.recollection_delete_title, row.name),
+            message = stringResource(R.string.recollection_delete_message),
+            accent = MaterialTheme.colorScheme.error,
+            onAccent = MaterialTheme.colorScheme.onError,
+            art = DialogArt.Line(R.drawable.ic_trash),
+            confirmLabel = stringResource(R.string.recollection_delete),
+            onConfirm = { viewModel.deleteCollector(row.id); deleteFor = null },
+            dismissLabel = stringResource(R.string.common_cancel)
         )
     }
     if (showNew) {
@@ -186,16 +189,17 @@ fun RecollectionScreen(
     }
     LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
     if (state.allPaid) {
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = viewModel::allPaidHandled,
-            title = { Text(stringResource(R.string.recollection_all_paid_title)) },
-            text = { Text(stringResource(R.string.recollection_all_paid_message)) },
-            confirmButton = {
-                TextButton(onClick = { viewModel.allPaidHandled(); onGoReports() }) { Text(stringResource(R.string.recollection_go_reports)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { viewModel.allPaidHandled(); onBack() }) { Text(stringResource(R.string.recollection_back_home)) }
-            }
+            title = stringResource(R.string.recollection_all_paid_title),
+            message = stringResource(R.string.recollection_all_paid_message),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            art = DialogArt.Illustration(R.drawable.ill_empty_recollection),
+            confirmLabel = stringResource(R.string.recollection_go_reports),
+            onConfirm = { viewModel.allPaidHandled(); onGoReports() },
+            dismissLabel = stringResource(R.string.recollection_back_home),
+            onDismiss = { viewModel.allPaidHandled(); onBack() }
         )
     }
 }
@@ -258,6 +262,7 @@ private fun RecollectionHeader(state: RecollectionUiState, tab: Int, onBack: () 
 @Composable
 private fun CollectorList(
     state: RecollectionUiState,
+    onAdd: () -> Unit,
     onOpen: (Int) -> Unit,
     onRegister: (CollectorRow) -> Unit,
     onDelete: (CollectorRow) -> Unit
@@ -265,7 +270,15 @@ private fun CollectorList(
     LoadingEmptyContent(
         loading = state.isLoading,
         empty = state.rows.isEmpty(),
-        emptyContent = { EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.recollection_empty_title), message = stringResource(R.string.recollection_empty_collectors)) }
+        emptyContent = {
+            val colors = RecconTheme.colors.recollection
+            EmptyState(
+                R.drawable.ill_empty_recollection, stringResource(R.string.recollection_empty_title),
+                message = stringResource(R.string.recollection_empty_collectors),
+                actionLabel = stringResource(R.string.recollection_empty_add), onAction = onAdd,
+                accent = colors.accent, onAccent = colors.onAccent
+            )
+        }
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -331,12 +344,18 @@ private fun CollectorCard(row: CollectorRow, avatar: CollectorAvatar?, onOpen: (
 }
 
 @Composable
-private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) -> Unit) {
+private fun PaidList(state: RecollectionUiState, onOpenReceipt: (Int, String) -> Unit, onSeeCollectors: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     LoadingEmptyContent(
         loading = state.isLoading,
         empty = state.paidWeeks.isEmpty(),
-        emptyContent = { EmptyState(R.drawable.ill_empty_ledger, stringResource(R.string.recollection_empty_paid)) }
+        emptyContent = {
+            EmptyState(
+                R.drawable.ill_empty_ledger, stringResource(R.string.recollection_empty_paid),
+                actionLabel = stringResource(R.string.recollection_empty_see_collectors), onAction = onSeeCollectors, actionIcon = null,
+                accent = colors.accent, onAccent = colors.onAccent
+            )
+        }
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),

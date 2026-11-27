@@ -4,6 +4,8 @@ import com.rojasdev.apprecconproject.domain.model.LaborPayLine
 import com.rojasdev.apprecconproject.domain.model.laborPayDetail
 import com.rojasdev.apprecconproject.ui.recollection.payDateTime
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
@@ -296,18 +298,20 @@ fun AddJornalSheet(
         }
     }
     deleteFor?.let { w ->
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { deleteFor = null },
-            title = { Text(stringResource(R.string.labor_delete_title, w.name)) },
-            text = { Text(stringResource(R.string.labor_delete_message)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (workerId == w.id) workerId = null
-                    onDeleteWorker(w.id)
-                    deleteFor = null
-                }) { Text(stringResource(R.string.labor_delete), color = MaterialTheme.colorScheme.error) }
+            title = stringResource(R.string.labor_delete_title, w.name),
+            message = stringResource(R.string.labor_delete_message),
+            accent = MaterialTheme.colorScheme.error,
+            onAccent = MaterialTheme.colorScheme.onError,
+            art = DialogArt.Line(R.drawable.ic_trash),
+            confirmLabel = stringResource(R.string.labor_delete),
+            onConfirm = {
+                if (workerId == w.id) workerId = null
+                onDeleteWorker(w.id)
+                deleteFor = null
             },
-            dismissButton = { TextButton(onClick = { deleteFor = null }) { Text(stringResource(R.string.common_cancel)) } }
+            dismissLabel = stringResource(R.string.common_cancel)
         )
     }
 }
@@ -357,24 +361,27 @@ fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int)
     }
     confirm?.let { row ->
         val detail = remember(row.workerId, pending) { laborPayDetail(pending.filter { it.workerId == row.workerId }) }
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { confirm = null },
-            title = { Text(stringResource(R.string.labor_pay_confirm_title, row.name)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    LazyColumn(Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(detail.lines, key = { it.id }) { line -> LaborPayLineRow(line) }
-                    }
-                    Text(stringResource(R.string.labor_pay_total_days, detail.days), style = MaterialTheme.typography.bodyLarge)
-                    Text(
-                        stringResource(R.string.labor_pay_total, money(detail.total)),
-                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
-                    )
+            title = stringResource(R.string.labor_pay_confirm_title, row.name),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            art = DialogArt.Line(R.drawable.ic_list_check),
+            confirmLabel = stringResource(R.string.labor_pay),
+            onConfirm = { onPay(row.workerId); confirm = null },
+            dismissLabel = stringResource(R.string.common_cancel)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                LazyColumn(Modifier.heightIn(max = 260.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    items(detail.lines, key = { it.id }) { line -> LaborPayLineRow(line) }
                 }
-            },
-            confirmButton = { TextButton(onClick = { onPay(row.workerId); confirm = null }) { Text(stringResource(R.string.labor_pay)) } },
-            dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
-        )
+                Text(stringResource(R.string.labor_pay_total_days, detail.days), style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.labor_pay_total, money(detail.total)),
+                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
+                )
+            }
+        }
     }
 }
 

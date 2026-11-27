@@ -62,6 +62,7 @@ import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.timeLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
 
 /** V13: collector detail with the 7-day chart and the pending collections ("Actualizar"). */
 @Composable
@@ -69,6 +70,7 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<PendingItem?>(null) }
     var renaming by remember { mutableStateOf(false) }
+    var registering by remember { mutableStateOf(false) }
     var choosingAvatar by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val kgSuffix = stringResource(R.string.common_kg_suffix)
@@ -139,7 +141,14 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
                     )
                 }
                 if (!state.isLoading && state.items.isEmpty()) {
-                    item { EmptyState(R.drawable.ill_empty_recollection, stringResource(R.string.collector_detail_no_pending)) }
+                    item {
+                        EmptyState(
+                            R.drawable.ill_empty_recollection, stringResource(R.string.collector_detail_no_pending),
+                            modifier = Modifier.fillParentMaxHeight(0.6f),
+                            actionLabel = stringResource(R.string.recollection_register_title), onAction = { registering = true },
+                            accent = colors.accent, onAccent = colors.onAccent
+                        )
+                    }
                 }
                 items(state.items, key = { it.id }) { item -> PendingRow(item, Modifier.animateItem()) { editing = item } }
             }
@@ -162,19 +171,39 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
             }
         )
     }
+    if (registering) {
+        RegisterSheet(
+            title = stringResource(R.string.recollection_register_title),
+            subtitle = stringResource(R.string.recollection_register_subtitle, state.name),
+            initialKg = "",
+            initialFeeding = null,
+            priceWith = state.priceWith,
+            priceWithout = state.priceWithout,
+            onDismiss = { registering = false },
+            onConfirm = { kg, feeding ->
+                viewModel.register(kg, feeding)
+                registering = false
+            }
+        )
+    }
     if (renaming) {
         var name by remember { mutableStateOf(state.name) }
-        AlertDialog(
+        RecconDialog(
             onDismissRequest = { renaming = false },
-            title = { Text(stringResource(R.string.collector_detail_rename)) },
-            text = {
-                OutlinedTextField(value = name, onValueChange = { name = it }, singleLine = true, label = { Text(stringResource(R.string.collector_detail_worker_name)) })
-            },
-            confirmButton = {
-                TextButton(enabled = name.isNotBlank(), onClick = { viewModel.rename(name); renaming = false }) { Text(stringResource(R.string.common_save)) }
-            },
-            dismissButton = { TextButton(onClick = { renaming = false }) { Text(stringResource(R.string.common_cancel)) } }
-        )
+            title = stringResource(R.string.collector_detail_rename),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            confirmLabel = stringResource(R.string.common_save),
+            confirmEnabled = name.isNotBlank(),
+            onConfirm = { viewModel.rename(name); renaming = false },
+            dismissLabel = stringResource(R.string.common_cancel)
+        ) {
+            OutlinedTextField(
+                value = name, onValueChange = { name = it }, singleLine = true,
+                label = { Text(stringResource(R.string.collector_detail_worker_name)) },
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

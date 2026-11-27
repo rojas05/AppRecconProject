@@ -10,4 +10,6 @@
     <string name="avatar_female">Recolectora</string>
     <string name="avatar_selected_cd">Elegido</string>
     <string name="avatar_change_cd">Cambiar imagen de %1$s</string>
+    <string name="recollection_empty_add">Agregar recolector</string>
+    <string name="recollection_empty_see_collectors">Ver recolectores</string>
 </resources>

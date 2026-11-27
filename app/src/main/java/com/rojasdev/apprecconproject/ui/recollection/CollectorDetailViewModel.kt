@@ -12,6 +12,7 @@ import com.rojasdev.apprecconproject.domain.model.kgByDay
 import com.rojasdev.apprecconproject.domain.model.lastDays
 import com.rojasdev.apprecconproject.domain.model.nowString
 import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
+import com.rojasdev.apprecconproject.domain.model.NewCollection
 import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
@@ -29,6 +30,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import com.rojasdev.apprecconproject.domain.usecase.RegisterCollectionUseCase
 import javax.inject.Inject
 
 data class PendingItem(
@@ -66,7 +68,8 @@ class CollectorDetailViewModel @Inject constructor(
     private val collectorRepository: CollectorRepository,
     private val recollectionRepository: RecollectionRepository,
     private val settingsRepository: SettingsRepository,
-    private val preferences: AppPreferencesRepository
+    private val preferences: AppPreferencesRepository,
+    private val registerCollection: RegisterCollectionUseCase
 ) : ViewModel() {
 
     private val collectorId: Int = savedStateHandle.toRoute<CollectorDetail>().id
@@ -120,6 +123,13 @@ class CollectorDetailViewModel @Inject constructor(
             }
             recollectionRepository.updateCollection(collectionId, nowString(), collectorId, kg, config.id)
             feedback.value = R.string.collector_detail_updated
+        }
+    }
+
+    /** Same rule as the Recolección list: a new collection for this collector, priced at today's active price. */
+    fun register(kg: Double, withFeeding: Boolean) {
+        viewModelScope.launch {
+            feedback.value = if (registerCollection(collectorId, kg, withFeeding)) R.string.recollection_added else R.string.recollection_price_missing
         }
     }
 

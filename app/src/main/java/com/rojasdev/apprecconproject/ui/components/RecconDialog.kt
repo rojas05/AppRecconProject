@@ -44,6 +44,7 @@ sealed interface DialogArt {
 /**
  * The app's pop-up window in the "Cafetal vueltiao" style: module art on top, Sora title, plain message,
  * then the actions stacked full width (main action filled in the module colour) so they are easy to hit.
+ * A null [confirmLabel] leaves only [dismissLabel], for pickers where choosing in [content] is the action.
  * [content] holds extra rows (a list to review before paying, a form) between the message and the actions.
  */
 @Composable
@@ -51,7 +52,7 @@ fun RecconDialog(
     onDismissRequest: () -> Unit,
     title: String,
     accent: Color,
-    confirmLabel: String,
+    confirmLabel: String?,
     onConfirm: () -> Unit,
     modifier: Modifier = Modifier,
     art: DialogArt? = null,
@@ -95,7 +96,7 @@ fun RecconDialog(
                 }
                 if (content != null) Column(Modifier.fillMaxWidth(), content = content)
                 Column(Modifier.fillMaxWidth().padding(top = 6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Button(
+                    if (confirmLabel != null) Button(
                         onClick = onConfirm,
                         enabled = confirmEnabled,
                         shape = RoundedCornerShape(16.dp),
