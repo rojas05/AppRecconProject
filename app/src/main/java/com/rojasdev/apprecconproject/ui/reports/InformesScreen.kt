@@ -2,7 +2,15 @@ package com.rojasdev.apprecconproject.ui.reports
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.ui.theme.Outfit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -37,7 +45,12 @@ fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit, onOpenReport: (St
         containerColor = MaterialTheme.colorScheme.background,
         topBar = { RecconTopBar(title = stringResource(R.string.reports_title), accent = module.accent, onBack = onBack) },
         bottomBar = {
-            NavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
+            val divider = MaterialTheme.colorScheme.outlineVariant
+            NavigationBar(
+                containerColor = MaterialTheme.colorScheme.surface,
+                tonalElevation = 3.dp,
+                modifier = Modifier.height(80.dp).drawBehind { drawLine(divider, Offset(0f, 0f), Offset(size.width, 0f), 2f) }
+            ) {
                 listOf(
                     Triple(ReportsTab.Calendar, R.string.reports_tab_calendar, R.drawable.ic_calendar),
                     Triple(ReportsTab.Create, R.string.reports_tab_create, R.drawable.ic_pdf_file)
@@ -45,11 +58,19 @@ fun InformesScreen(initialTab: ReportsTab, onBack: () -> Unit, onOpenReport: (St
                     NavigationBarItem(
                         selected = tab == target,
                         onClick = { tab = target },
-                        icon = { Icon(painterResource(icon), contentDescription = null) },
-                        label = { Text(stringResource(label)) },
+                        icon = { Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(26.dp)) },
+                        alwaysShowLabel = true,
+                        label = {
+                            Text(
+                                stringResource(label), fontFamily = Outfit, fontSize = 13.sp,
+                                fontWeight = if (tab == target) FontWeight.Bold else FontWeight.Medium
+                            )
+                        },
                         colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = module.onSoft,
-                            selectedTextColor = module.onSoft,
+                            selectedIconColor = module.accent,
+                            selectedTextColor = module.accent,
+                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                             indicatorColor = module.soft
                         )
                     )

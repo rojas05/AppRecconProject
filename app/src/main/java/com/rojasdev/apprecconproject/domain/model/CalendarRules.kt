@@ -16,3 +16,15 @@ fun markedDays(year: Int, month: Int, collectionDates: Set<String>, workDates: S
         MarkedDay(date, d, date in collectionDates, date in workDates)
     }
 }
+
+/** The seven dates (Monday first, like the grid) of the week that contains [date]; may cross month and year ends. */
+fun weekOf(date: LocalDate): List<LocalDate> {
+    val monday = date.minusDays((date.dayOfWeek.value - 1).toLong())
+    return (0L..6L).map { monday.plusDays(it) }
+}
+
+/** The same day number as [selected] in [year]/[month], clamped to that month's length (31 → 30, 28 or 29). */
+fun dayInMonth(selected: java.time.LocalDate, year: Int, month: Int): java.time.LocalDate {
+    val target = java.time.YearMonth.of(year, month)
+    return target.atDay(minOf(selected.dayOfMonth, target.lengthOfMonth()))
+}

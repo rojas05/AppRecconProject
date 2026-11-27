@@ -32,4 +32,11 @@
     <string name="reports_viewer_error">No se pudo abrir el informe. Es posible que ya no exista.</string>
     <string name="reports_viewer_loading">Abriendo informe…</string>
     <string name="reports_creating">Creando informe…</string>
+    <string name="calendar_show_week">Ver semana</string>
+    <string name="calendar_show_month">Ver mes</string>
+    <string name="calendar_previous_week">Semana anterior</string>
+    <string name="calendar_next_week">Semana siguiente</string>
+    <string name="calendar_day_collection">%1$d, con recolección</string>
+    <string name="calendar_day_labor">%1$d, con jornales</string>
+    <string name="calendar_day_both">%1$d, con recolección y jornales</string>
 </resources>

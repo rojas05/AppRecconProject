@@ -17,8 +17,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,6 +32,8 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
@@ -40,9 +44,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.rojasdev.apprecconproject.domain.model.toIso
+import com.rojasdev.apprecconproject.ui.theme.smoothSize
+import java.time.LocalDate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
@@ -94,6 +109,7 @@ fun AnalyticsScreen(
         onDateSelected = viewModel::onDateSelected,
         onMonthSelected = viewModel::selectMonth,
         onYearSelected = viewModel::selectYear,
+        onShiftWeek = viewModel::shiftWeek,
         modifier = modifier
     )
 }
@@ -105,7 +121,8 @@ fun AnalyticsContent(
     onDateSelected: (String) -> Unit,
     onMonthSelected: (Int) -> Unit,
     onYearSelected: (Int) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onShiftWeek: (Int) -> Unit = {}
 ) {
     val module = RecconTheme.colors.accounting
     LazyColumn(
@@ -119,7 +136,7 @@ fun AnalyticsContent(
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
             ) {
-                CalendarCard(uiState, onDateSelected, onMonthSelected, onYearSelected, module.accent)
+                CalendarCard(uiState, onDateSelected, onMonthSelected, onYearSelected, onShiftWeek, module.accent)
             }
         }
         item { DayPanel(uiState) }
@@ -173,7 +190,7 @@ private fun DayContent(state: AnalyticsUiState) {
         }
         if (state.dailyCollectionRecords.isNotEmpty()) {
             SectionTotals(
-                stringResource(R.string.calendar_legend_collection),
+                stringResource(R.string.calendar_legend_collection), R.drawable.ic_coffee_cherry, RecconTheme.colors.recollection.accent,
                 stringResource(R.string.reports_day_collected_total, formatNumber(state.totalKg)),
                 compactMoney(state.totalCollectionMoney),
                 RecconTheme.colors.recollection.soft, RecconTheme.colors.recollection.onSoft
@@ -182,7 +199,7 @@ private fun DayContent(state: AnalyticsUiState) {
         }
         if (state.dailyWorkRecords.isNotEmpty()) {
             SectionTotals(
-                stringResource(R.string.calendar_legend_labor),
+                stringResource(R.string.calendar_legend_labor), R.drawable.ic_hoe, RecconTheme.colors.labor.accent,
                 stringResource(R.string.reports_day_labor_total, formatNumber(state.totalWorkDays)),
                 compactMoney(state.totalWorkMoney),
                 RecconTheme.colors.labor.soft, RecconTheme.colors.labor.onSoft
@@ -214,8 +231,12 @@ private fun CalendarCard(
     onDateSelected: (String) -> Unit,
     onMonthSelected: (Int) -> Unit,
     onYearSelected: (Int) -> Unit,
+    onShiftWeek: (Int) -> Unit,
     accent: Color
 ) {
+    // Compact mode keeps only the week of the chosen day; it survives rotation.
+    var compact by rememberSaveable { mutableStateOf(false) }
+    val today = remember { LocalDate.now().toIso() }
     Column(Modifier.padding(12.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val months = monthNames()
@@ -226,25 +247,60 @@ private fun CalendarCard(
             Picker(state.currentYear.toString(), years.map { it.toString() }, onSelect = { onYearSelected(years[it]) })
         }
         Spacer(Modifier.size(8.dp))
-        Row(Modifier.fillMaxWidth()) {
-            stringArrayResource(R.array.analytics_weekday_initials).forEachIndexed { i, d ->
-                Text(
-                    d, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
-                    fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
-                    color = if (i == 6) RecconRed else MaterialTheme.colorScheme.onSurfaceVariant
-                )
+        val line = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
+        Column(
+            Modifier.fillMaxWidth().smoothSize()
+                .clip(RoundedCornerShape(14.dp))
+                .border(1.dp, line, RoundedCornerShape(14.dp))
+        ) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                stringArrayResource(R.array.analytics_weekday_initials).forEachIndexed { i, d ->
+                    Text(
+                        d, modifier = Modifier.weight(1f), textAlign = TextAlign.Center,
+                        fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 12.sp,
+                        color = if (i == 6) RecconRed else MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
-        }
-        val cells: List<MarkedDay?> = List(state.leadingBlanks) { null } + state.calendarDays
-        cells.chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth()) {
-                week.forEach { day -> DayCell(day, day?.date == state.selectedDate, onDateSelected, accent, Modifier.weight(1f)) }
-                repeat(7 - week.size) { Spacer(Modifier.weight(1f)) }
+            val rows: List<List<MarkedDay?>> = if (compact && state.weekDays.isNotEmpty()) {
+                listOf(state.weekDays)
+            } else {
+                (List<MarkedDay?>(state.leadingBlanks) { null } + state.calendarDays).chunked(7)
+            }
+            rows.forEach { week ->
+                Row(Modifier.fillMaxWidth()) {
+                    val cells = week + List<MarkedDay?>(7 - week.size) { null }
+                    cells.forEachIndexed { col, day ->
+                        DayCell(
+                            day, day?.date == state.selectedDate, day?.date == today, onDateSelected, accent, line,
+                            drawEnd = col < 6, modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
             }
         }
         Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Legend(RecconRed, stringResource(R.string.calendar_legend_collection))
-            Legend(RecconYellow, stringResource(R.string.calendar_legend_labor))
+            Legend(R.drawable.ic_coffee_cherry, RecconTheme.colors.recollection.accent, stringResource(R.string.calendar_legend_collection))
+            Legend(R.drawable.ic_hoe, RecconTheme.colors.labor.accent, stringResource(R.string.calendar_legend_labor))
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+            if (compact) {
+                IconButton(onClick = { onShiftWeek(-1) }, Modifier.size(48.dp)) {
+                    Icon(painterResource(R.drawable.ic_chevron_back), stringResource(R.string.calendar_previous_week))
+                }
+            }
+            TextButton(onClick = { compact = !compact }, Modifier.heightIn(min = 48.dp)) {
+                Text(
+                    stringResource(if (compact) R.string.calendar_show_month else R.string.calendar_show_week),
+                    fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 14.sp
+                )
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null, modifier = Modifier.rotate(if (compact) 0f else 180f))
+            }
+            if (compact) {
+                IconButton(onClick = { onShiftWeek(1) }, Modifier.size(48.dp)) {
+                    Icon(painterResource(R.drawable.ic_chevron_forward), stringResource(R.string.calendar_next_week))
+                }
+            }
         }
     }
 }
@@ -264,42 +320,68 @@ private fun Picker(label: String, options: List<String>, onSelect: (Int) -> Unit
 }
 
 @Composable
-private fun DayCell(day: MarkedDay?, selected: Boolean, onSelect: (String) -> Unit, accent: Color, modifier: Modifier) {
+private fun DayCell(
+    day: MarkedDay?, selected: Boolean, today: Boolean, onSelect: (String) -> Unit,
+    accent: Color, line: Color, drawEnd: Boolean, modifier: Modifier
+) {
+    // Hairlines (bottom + end of every cell) turn the grid into a paper calendar; the card border closes it.
+    val cell = modifier.aspectRatio(1f).drawBehind {
+        val w = size.width
+        val h = size.height
+        drawLine(line, Offset(0f, h), Offset(w, h), 1f)
+        if (drawEnd) drawLine(line, Offset(w, 0f), Offset(w, h), 1f)
+    }
     if (day == null) {
-        Spacer(modifier.aspectRatio(1f))
+        Spacer(cell)
         return
     }
+    val description = when {
+        day.hasCollection && day.hasWork -> stringResource(R.string.calendar_day_both, day.day)
+        day.hasCollection -> stringResource(R.string.calendar_day_collection, day.day)
+        day.hasWork -> stringResource(R.string.calendar_day_labor, day.day)
+        else -> day.day.toString()
+    }
     Column(
-        modifier.aspectRatio(1f).padding(2.dp)
-            .background(if (selected) accent else Color.Transparent, RoundedCornerShape(12.dp))
-            .clickable { onSelect(day.date) },
+        cell.padding(3.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(if (selected) accent else Color.Transparent)
+            .then(if (today && !selected) Modifier.border(1.5.dp, accent, RoundedCornerShape(10.dp)) else Modifier)
+            .clickable { onSelect(day.date) }
+            .semantics(mergeDescendants = true) { contentDescription = description },
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            day.day.toString(), fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 15.sp,
+            day.day.toString(), fontFamily = Outfit, fontWeight = if (today) FontWeight.ExtraBold else FontWeight.SemiBold, fontSize = 15.sp,
             color = if (selected) Color.White else MaterialTheme.colorScheme.onSurface
         )
-        Row(Modifier.padding(top = 2.dp).size(width = 12.dp, height = 5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            if (day.hasCollection) Box(Modifier.size(5.dp).background(RecconRed, CircleShape))
-            if (day.hasWork) Box(Modifier.size(5.dp).background(RecconYellow, CircleShape).border(0.5.dp, Color(0xFF735C00), CircleShape))
+        Row(Modifier.padding(top = 2.dp).height(13.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (day.hasCollection) {
+                Icon(painterResource(R.drawable.ic_coffee_cherry), null, Modifier.size(13.dp), tint = if (selected) Color.White else RecconTheme.colors.recollection.accent)
+            }
+            if (day.hasWork) {
+                Icon(painterResource(R.drawable.ic_hoe), null, Modifier.size(13.dp), tint = if (selected) Color.White else RecconTheme.colors.labor.accent)
+            }
         }
     }
 }
 
 @Composable
-private fun Legend(color: Color, label: String) {
+private fun Legend(icon: Int, tint: Color, label: String) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(8.dp).background(color, CircleShape))
+        Icon(painterResource(icon), contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         Text(label, fontFamily = Outfit, fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 
 @Composable
-private fun SectionTotals(title: String, total: String, money: String, soft: Color, figure: Color) {
+private fun SectionTotals(title: String, icon: Int, iconTint: Color, total: String, money: String, soft: Color, figure: Color) {
     Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(painterResource(icon), contentDescription = null, tint = iconTint, modifier = Modifier.size(20.dp))
+            Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        }
         Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(soft, RoundedCornerShape(16.dp)).padding(14.dp)) {
             Text(total, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = figure)
             Text(

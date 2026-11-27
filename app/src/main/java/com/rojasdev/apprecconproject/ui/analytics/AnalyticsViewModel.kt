@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.analytics
 
+import com.rojasdev.apprecconproject.domain.model.dayInMonth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.toIso
@@ -9,6 +10,8 @@ import com.rojasdev.apprecconproject.domain.model.DailyLabor
 import com.rojasdev.apprecconproject.domain.model.MarkedDay
 import com.rojasdev.apprecconproject.domain.model.leadingBlanks
 import com.rojasdev.apprecconproject.domain.model.markedDays
+import com.rojasdev.apprecconproject.domain.model.parseDay
+import com.rojasdev.apprecconproject.domain.model.weekOf
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +34,8 @@ data class AnalyticsUiState(
     /** Empty cells before the 1st (Monday-first grid). */
     val leadingBlanks: Int = 0,
     val calendarDays: List<MarkedDay> = emptyList(),
+    /** The Monday-first week of [selectedDate], marks included even when it crosses into another month. */
+    val weekDays: List<MarkedDay> = emptyList(),
     val dailyCollectionRecords: List<DailyCollection> = emptyList(),
     val dailyWorkRecords: List<DailyLabor> = emptyList(),
     val totalKg: Double = 0.0,
@@ -63,6 +68,10 @@ class AnalyticsViewModel @Inject constructor(
             currentYear = year,
             leadingBlanks = leadingBlanks(year, monthOfYear),
             calendarDays = markedDays(year, monthOfYear, collectionDates.toSet(), workDates.toSet()),
+            weekDays = if (date.isEmpty()) emptyList() else weekOf(parseDay(date)).map {
+                val iso = it.toIso()
+                MarkedDay(iso, it.dayOfMonth, iso in collectionDates, iso in workDates)
+            },
             dailyCollectionRecords = data.collectionRecords,
             dailyWorkRecords = data.workRecords,
             totalKg = data.totalKg,
@@ -77,11 +86,24 @@ class AnalyticsViewModel @Inject constructor(
         selectedDate.value = date
     }
 
-    fun selectMonth(monthOfYear: Int) = month.update { (y, _) -> y to monthOfYear }
+    fun selectMonth(monthOfYear: Int) = showMonth(month.value.first, monthOfYear)
 
-    fun selectYear(year: Int) = month.update { (_, m) -> year to m }
+    fun selectYear(year: Int) = showMonth(year, month.value.second)
 
-    fun nextMonth() = month.update { (y, m) -> if (m == 12) y + 1 to 1 else y to m + 1 }
+    fun nextMonth() = month.value.let { (y, m) -> if (m == 12) showMonth(y + 1, 1) else showMonth(y, m + 1) }
 
-    fun previousMonth() = month.update { (y, m) -> if (m == 1) y - 1 to 12 else y to m - 1 }
+    fun previousMonth() = month.value.let { (y, m) -> if (m == 1) showMonth(y - 1, 12) else showMonth(y, m - 1) }
+
+    /** Moves the grid and the chosen day together, so the week view and the day panel follow the month picked. */
+    private fun showMonth(year: Int, monthOfYear: Int) {
+        month.value = year to monthOfYear
+        selectedDate.value = dayInMonth(parseDay(selectedDate.value), year, monthOfYear).toIso()
+    }
+
+    /** Week mode arrows: moves the chosen day by whole weeks and brings the month/year selectors along. */
+    fun shiftWeek(weeks: Int) {
+        val target = parseDay(selectedDate.value).plusWeeks(weeks.toLong())
+        month.value = target.year to target.monthValue
+        selectedDate.value = target.toIso()
+    }
 }
