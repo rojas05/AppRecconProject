@@ -71,6 +71,13 @@ fun keypadInput(current: String, key: String): String {
 /** The typed digits as a price, or null while empty or zero. */
 fun parsePrice(input: String): Int? = input.toIntOrNull()?.takeIf { it > 0 }
 
+/** Text-field input of a price: digits only. */
+fun priceDigits(input: String): String = input.filter { it.isDigit() }.take(7)
+
+/** The app cannot register a collection without both per-kilo prices (legacy AlertSettings rule). */
+fun needsPriceSetup(withFeeding: Int?, withoutFeeding: Int?): Boolean =
+    (withFeeding ?: 0) <= 0 || (withoutFeeding ?: 0) <= 0
+
 /** Theme chosen in V10. */
 enum class ThemeMode(val key: String) {
     SYSTEM("system"), LIGHT("light"), DARK("dark");

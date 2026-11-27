@@ -31,9 +31,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +45,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.DayKind
-import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
 import com.rojasdev.apprecconproject.domain.model.dayKind
 import com.rojasdev.apprecconproject.ui.common.longDate
@@ -55,17 +52,14 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** V10 · Configuración: prices, theme, app icon and backup. */
+/** V10 · Ajustes de la app: theme, app icon and backup, plus a way into Precios. Prices live in [PricesScreen]. */
 @Composable
 fun ConfigurationScreen(
     onBack: () -> Unit,
     onOpenPrices: () -> Unit,
-    viewModel: ConfigurationViewModel = hiltViewModel(),
-    pricesViewModel: PricesViewModel = hiltViewModel()
+    viewModel: ConfigurationViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val prices by pricesViewModel.uiState.collectAsStateWithLifecycle()
-    var edit by remember { mutableStateOf<PriceEdit?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME), viewModel::exportBackup)
@@ -76,8 +70,6 @@ fun ConfigurationScreen(
             viewModel.messageShown()
         }
     }
-
-    PriceEditHost(edit, pricesViewModel) { edit = null }
 
     Scaffold(containerColor = MaterialTheme.colorScheme.background, snackbarHost = { SnackbarHost(snackbar) }) { padding ->
         Column(
@@ -90,23 +82,10 @@ fun ConfigurationScreen(
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            SettingsHeader(stringResource(R.string.settings_title), onBack)
+            SettingsHeader(stringResource(R.string.settings_app_title), onBack)
 
-            SettingsCard(stringResource(R.string.settings_price_per_kilo), action = stringResource(R.string.settings_see_prices), onAction = onOpenPrices, icon = R.drawable.ic_tag_price) {
-                // First run: no price yet, the row registers it (id = null, see SettingsRepository.updatePrice).
-                (prices.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { yes ->
-                    PriceRow(stringResource(R.string.common_with_feeding), kiloValue(yes), icon = R.drawable.ic_meal) { edit = PriceEdit.Update(yes) }
-                }
-                (prices.priceNo ?: PriceSetting(null, "no", 0, "active", "")).let { no ->
-                    PriceRow(stringResource(R.string.common_without_feeding), kiloValue(no), icon = R.drawable.ic_meal_off) { edit = PriceEdit.Update(no) }
-                }
-            }
-
-            SettingsCard(stringResource(R.string.settings_work_prices), action = stringResource(R.string.settings_see_prices), onAction = onOpenPrices) {
-                if (prices.workPrices.isEmpty()) {
-                    Text(stringResource(R.string.settings_no_work_prices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                }
-                prices.workPrices.forEach { work -> PriceRow(work.name, money(work.cost)) { edit = PriceEdit.Update(work) } }
+            SettingsCard(stringResource(R.string.settings_prices_card)) {
+                PriceRow(stringResource(R.string.prices_title), stringResource(R.string.settings_prices_hint), icon = R.drawable.ic_tag_price, onClick = onOpenPrices)
             }
 
             SettingsCard(stringResource(R.string.settings_theme)) {
@@ -136,9 +115,6 @@ fun ConfigurationScreen(
 private const val BACKUP_MIME = "application/octet-stream"
 
 private fun backupFileName() = "reccon-copia-${LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US))}.db"
-
-@Composable
-private fun kiloValue(price: PriceSetting) = if (price.id == null) stringResource(R.string.settings_no_price) else money(price.cost)
 
 @Composable
 private fun lastBackupLabel(date: String?): String {

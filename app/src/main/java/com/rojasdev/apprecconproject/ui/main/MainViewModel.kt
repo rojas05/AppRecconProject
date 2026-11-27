@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.daysIntoWeek
 import com.rojasdev.apprecconproject.domain.model.lastDays
+import com.rojasdev.apprecconproject.domain.model.needsPriceSetup
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
@@ -36,6 +37,8 @@ data class MainUiState(
     val laborTodayMoney: Double = 0.0
 ) {
     val kgToday: Double get() = kgLast7Days.last()
+    /** Prices are 0 until registered; hidden while loading so the card does not flash. */
+    val pricesMissing: Boolean get() = !isLoading && needsPriceSetup(priceYesAliment, priceNoAliment)
 }
 
 @HiltViewModel

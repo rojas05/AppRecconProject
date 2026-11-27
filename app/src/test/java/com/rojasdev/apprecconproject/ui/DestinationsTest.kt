@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -18,5 +19,10 @@ class DestinationsTest {
         val r = ReceiptRoute("jornal", 7, "2026-11-23")
         assertEquals(Triple("jornal", 7, "2026-11-23"), Triple(r.kind, r.id, r.weekStart))
         assertEquals(3, CollectorDetail(3).id)
+    }
+
+    @Test fun `first run setup is its own destination`() {
+        assertEquals(PriceSetup, PriceSetup)
+        assertNotEquals(PriceSetup as Any, Welcome as Any)
     }
 }

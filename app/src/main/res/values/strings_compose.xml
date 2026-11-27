@@ -41,7 +41,7 @@
     <string name="welcome_footer">Para el caficultor colombiano · funciona sin internet</string>
 
     <!-- home -->
-    <string name="home_settings_cd">Configuración</string>
+    <string name="home_settings_cd">Ajustes de la app</string>
     <string name="home_modules">Módulos</string>
     <string name="home_labor_title">Jornales</string>
     <string name="home_labor_caption">jornales hoy · $ %1$s</string>
@@ -179,11 +179,7 @@
     <string name="labor_paid">Jornales pagados</string>
 
     <!-- settings -->
-    <string name="settings_title">Configuración</string>
     <string name="settings_no_work_prices">No hay precios de jornales registrados</string>
-    <string name="settings_price_per_kilo">Precio por kilo</string>
-    <string name="settings_work_prices">Precios de jornal</string>
-    <string name="settings_see_prices">Ver precios</string>
     <string name="settings_no_price">Sin precio</string>
     <string name="settings_theme">Tema</string>
     <string name="settings_theme_light">Claro</string>
@@ -203,13 +199,10 @@
     <string name="prices_work">Precios de jornal</string>
     <string name="prices_previous">Precios anteriores</string>
     <string name="prices_previous_empty">Aún no hay precios anteriores</string>
-    <string name="prices_see_all">Ver todos</string>
     <string name="prices_since">desde el %1$s</string>
     <string name="prices_until">hasta el %1$s</string>
     <string name="prices_from">Desde el %1$s</string>
     <string name="prices_range">Del %1$s al %2$s</string>
-    <string name="prices_add_activity">Agregar actividad · te quedan %1$d de %2$d</string>
-    <string name="prices_work_limit">Llegaste al límite de %1$d actividades</string>
     <string name="prices_filter_all">Todos</string>
     <string name="prices_filter_collection">Recolección</string>
     <string name="prices_filter_labor">Jornales</string>
@@ -371,7 +364,7 @@
     <string name="help_ready">Listo</string>
     <string name="help_guide_title">¿Cómo se usa Reccon?</string>
     <string name="help_guide_prices_title">Precios</string>
-    <string name="help_guide_prices_body">Para que Reccon funcione bien, registre los precios por kilogramo recolectado y de los jornales en Configuración.</string>
+    <string name="help_guide_prices_body">Para que Reccon funcione bien, registre los precios por kilogramo recolectado y de los jornales en Precios.</string>
     <string name="help_guide_recollection_title">Recolección</string>
     <string name="help_guide_recollection_body">Añada el recolector (escriba su nombre y presione añadir), ingrese los kilos recolectados y seleccione la alimentación.</string>
     <string name="help_guide_labor_title">Jornales</string>

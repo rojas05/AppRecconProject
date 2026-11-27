@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 sealed interface Destination
 
 @Serializable data object Welcome : Destination
+@Serializable data object PriceSetup : Destination
 @Serializable data object Home : Destination
 @Serializable data object Recollection : Destination
 @Serializable data class CollectorDetail(val id: Int) : Destination

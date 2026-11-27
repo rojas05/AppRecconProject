@@ -112,4 +112,20 @@ class PriceRulesTest {
         assertTrue(ThemeMode.DARK.isDark(false))
         assertFalse(ThemeMode.LIGHT.isDark(true))
     }
+
+    @Test fun `setup is needed when either kilo price is missing or zero`() {
+        assertTrue(needsPriceSetup(null, null))
+        assertTrue(needsPriceSetup(700, null))
+        assertTrue(needsPriceSetup(null, 900))
+        assertTrue(needsPriceSetup(0, 900))
+        assertFalse(needsPriceSetup(700, 900))
+    }
+
+    @Test fun `setup input accepts only a positive whole amount`() {
+        assertEquals(700, parsePrice("700"))
+        assertNull(parsePrice("0"))
+        assertNull(parsePrice(""))
+        assertEquals("12", priceDigits("1a2,."))
+        assertEquals("", priceDigits("abc"))
+    }
 }

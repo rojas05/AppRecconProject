@@ -60,6 +60,7 @@ import com.rojasdev.apprecconproject.ui.components.LoadingEmptyContent
 import com.rojasdev.apprecconproject.ui.components.fabEnter
 import com.rojasdev.apprecconproject.ui.components.fabExit
 import com.rojasdev.apprecconproject.ui.components.LoadingState
+import com.rojasdev.apprecconproject.domain.model.needsPriceSetup
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
@@ -73,6 +74,7 @@ fun RecollectionScreen(
     onBack: () -> Unit,
     onOpenCollector: (Int) -> Unit,
     onGoReports: () -> Unit,
+    onGoPrices: () -> Unit,
     onOpenReceipt: (collectorId: Int, weekStart: String) -> Unit,
     viewModel: RecollectionViewModel = hiltViewModel()
 ) {
@@ -144,6 +146,10 @@ fun RecollectionScreen(
     }
 
     registerFor?.let { row ->
+        if (needsPriceSetup(state.priceWith, state.priceWithout)) {
+            NoPriceDialog(onDismiss = { registerFor = null }, onGoPrices = onGoPrices)
+            return@let
+        }
         RegisterSheet(
             title = stringResource(R.string.recollection_register_title),
             subtitle = stringResource(R.string.recollection_register_subtitle, row.name),

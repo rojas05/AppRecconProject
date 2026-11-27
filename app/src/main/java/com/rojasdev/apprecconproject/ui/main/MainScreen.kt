@@ -36,6 +36,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -293,7 +295,7 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
             Icon(painterResource(R.drawable.ic_tag_price), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(8.dp))
             Text(stringResource(R.string.home_price_per_kilo), style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), modifier = Modifier.weight(1f))
-            Row(
+            if (!uiState.pricesMissing) Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier
@@ -306,10 +308,20 @@ private fun PriceCard(uiState: MainUiState, onUpdate: () -> Unit) {
                 Text(stringResource(R.string.home_update), style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp), color = MaterialTheme.colorScheme.primary)
             }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            PricePerKilo(stringResource(R.string.common_with_feeding), uiState.priceYesAliment, Modifier.weight(1f))
-            Box(Modifier.width(1.dp).height(48.dp).background(MaterialTheme.colorScheme.outlineVariant))
-            PricePerKilo(stringResource(R.string.common_without_feeding), uiState.priceNoAliment, Modifier.weight(1f))
+        if (uiState.pricesMissing) {
+            Text(stringResource(R.string.home_prices_missing), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 20.sp), color = MaterialTheme.colorScheme.error)
+            Text(stringResource(R.string.home_prices_missing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp, bottom = 10.dp))
+            Button(
+                onClick = onUpdate,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
+            ) { Text(stringResource(R.string.home_prices_configure), fontWeight = FontWeight.Bold) }
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                PricePerKilo(stringResource(R.string.common_with_feeding), uiState.priceYesAliment, Modifier.weight(1f))
+                Box(Modifier.width(1.dp).height(48.dp).background(MaterialTheme.colorScheme.outlineVariant))
+                PricePerKilo(stringResource(R.string.common_without_feeding), uiState.priceNoAliment, Modifier.weight(1f))
+            }
         }
     }
 }

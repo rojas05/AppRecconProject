@@ -1,6 +1,5 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,10 +11,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -39,18 +35,22 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.domain.model.PriceHistoryEntry
-import com.rojasdev.apprecconproject.domain.model.PriceKind
 import com.rojasdev.apprecconproject.domain.model.PriceSetting
 import com.rojasdev.apprecconproject.domain.model.WORK_PRICE_LIMIT
-import com.rojasdev.apprecconproject.domain.model.kind
 import com.rojasdev.apprecconproject.ui.common.shortDay
 import com.rojasdev.apprecconproject.ui.theme.Sora
 import androidx.compose.ui.res.painterResource
 
-private const val PREVIOUS_IN_STRIP = 6
 
-/** V16 · Precios: current collection and jornal prices with validity date, plus a strip of previous ones. */
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.Role
+
+/**
+ * V16 · Precios, laid out like the legacy ActivitySettings: the two per-kilo cards, the jornal list with its
+ * "add" button and the link to the previous prices. Theme, icon and backup live in [ConfigurationScreen].
+ */
 @Composable
 fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: PricesViewModel = hiltViewModel()) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -71,82 +71,90 @@ fun PricesScreen(onBack: () -> Unit, onOpenHistory: () -> Unit, viewModel: Price
         ) {
             SettingsHeader(stringResource(R.string.prices_title), onBack)
 
-            SettingsCard(stringResource(R.string.prices_collection)) {
-                // First run: no price yet, "Actualizar" registers it.
-                (state.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { KiloPrice(it) { edit = PriceEdit.Update(it) } }
-                (state.priceNo ?: PriceSetting(null, "no", 0, "active", "")).let { KiloPrice(it) { edit = PriceEdit.Update(it) } }
-            }
+            Text(stringResource(R.string.prices_collection), style = MaterialTheme.typography.titleMedium)
+            // Legacy order: con alimentación, then sin alimentación. A missing price is registered by "Actualizar" (id = null).
+            (state.priceYes ?: PriceSetting(null, "yes", 0, "active", "")).let { KiloCard(stringResource(R.string.prices_kilo_with), it) { edit = PriceEdit.Update(it) } }
+            (state.priceNo ?: PriceSetting(null, "no", 0, "active", "")).let { KiloCard(stringResource(R.string.prices_kilo_without), it) { edit = PriceEdit.Update(it) } }
 
-            SettingsCard(stringResource(R.string.prices_work)) {
+            Text(stringResource(R.string.prices_work), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+            SettingsCard(stringResource(R.string.prices_work_card)) {
                 if (state.workPrices.isEmpty()) {
                     Text(stringResource(R.string.settings_no_work_prices), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 }
-                state.workPrices.forEach { work -> PriceRow(work.name, money(work.cost), caption = stringResource(R.string.prices_since, shortDay(work.date))) { edit = PriceEdit.Update(work) } }
+                state.workPrices.forEach { work -> WorkPriceRow(work) { edit = PriceEdit.Update(work) } }
                 if (state.canAddWorkPrice) {
                     OutlinedButton(onClick = { edit = PriceEdit.NewWork }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 6.dp)) {
                         Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.prices_add_activity, state.remainingWorkPrices, WORK_PRICE_LIMIT))
-                    }
-                } else {
-                    Text(stringResource(R.string.prices_work_limit, WORK_PRICE_LIMIT), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-                }
-            }
-
-            SettingsCard(stringResource(R.string.prices_previous), action = stringResource(R.string.prices_see_all), onAction = onOpenHistory, icon = R.drawable.ic_history) {
-                if (state.previous.isEmpty()) {
-                    Text(stringResource(R.string.prices_previous_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                } else {
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        items(state.previous.take(PREVIOUS_IN_STRIP), key = { it.price.id ?: 0 }) { PreviousCard(it, Modifier.animateItem()) }
+                        Text(stringResource(R.string.prices_add_work))
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun KiloPrice(price: PriceSetting, onUpdate: () -> Unit) {
-    val none = price.id == null
-    Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(priceLabel(price), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (none) {
-                Text(stringResource(R.string.settings_no_price), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 20.sp))
-            } else {
-                val amount = money(price.cost)
-                val perKg = stringResource(R.string.common_per_kg_suffix)
                 Text(
-                    buildAnnotatedString {
-                        withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 22.sp)) { append(amount) }
-                        append(perKg)
-                    },
-                    style = MaterialTheme.typography.bodyMedium
+                    if (state.canAddWorkPrice) stringResource(R.string.prices_work_note, WORK_PRICE_LIMIT, state.remainingWorkPrices)
+                    else stringResource(R.string.prices_work_limit_reached, WORK_PRICE_LIMIT),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
-                Text(stringResource(R.string.prices_since, shortDay(price.date)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-        }
-        OutlinedButton(onClick = onUpdate, modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(painterResource(R.drawable.ic_pencil), contentDescription = null, modifier = Modifier.size(16.dp))
-            Spacer(Modifier.width(6.dp))
-            Text(stringResource(R.string.home_update))
+
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onOpenHistory).heightIn(min = 56.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(painterResource(R.drawable.ic_history), contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Text(stringResource(R.string.prices_see_previous), style = MaterialTheme.typography.labelLarge.copy(fontSize = 15.sp), color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+                Icon(painterResource(R.drawable.ic_chevron_forward), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+            }
         }
     }
 }
 
+/** Legacy per-kilo card: title, big value, "Actualizar". */
 @Composable
-private fun PreviousCard(entry: PriceHistoryEntry, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .width(140.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(16.dp))
-            .padding(12.dp)
-    ) {
-        Text(priceLabel(entry.price), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
-        Text(money(entry.price.cost), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 18.sp))
-        entry.endDate?.let {
-            Text(stringResource(R.string.prices_until, shortDay(it)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+private fun KiloCard(title: String, price: PriceSetting, onUpdate: () -> Unit) {
+    val none = price.id == null
+    SettingsCard(title) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 64.dp), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                if (none) {
+                    Text(stringResource(R.string.settings_no_price), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 22.sp), color = MaterialTheme.colorScheme.error)
+                } else {
+                    val amount = money(price.cost)
+                    val perKg = stringResource(R.string.common_per_kg_suffix)
+                    Text(
+                        buildAnnotatedString {
+                            withStyle(SpanStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 26.sp)) { append(amount) }
+                            append(perKg)
+                        },
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(stringResource(R.string.prices_since, shortDay(price.date)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            UpdateButton(onUpdate)
         }
+    }
+}
+
+/** Legacy item_price_work: activity name, price, "Actualizar". */
+@Composable
+private fun WorkPriceRow(work: PriceSetting, onUpdate: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 60.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(work.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+            Text(money(work.cost), style = MaterialTheme.typography.titleMedium.copy(fontFamily = Sora, fontSize = 18.sp))
+        }
+        UpdateButton(onUpdate)
+    }
+}
+
+@Composable
+private fun UpdateButton(onClick: () -> Unit) {
+    OutlinedButton(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp)) {
+        Icon(painterResource(R.drawable.ic_pencil), contentDescription = null, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(R.string.home_update))
     }
 }

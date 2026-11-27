@@ -61,9 +61,8 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
             exitTransition = { fadeOut(fadeOut) }
         ) {
             WelcomeScreen(onStart = dropUnlessResumed {
-                // Same as the legacy first run: register the prices before using the modules.
-                navController.navigate(Home) { popUpTo<Welcome> { inclusive = true } }
-                navController.navigate(Settings)
+                // Same as the legacy first run: register the two kilo prices before using the modules.
+                navController.navigate(PriceSetup)
             })
         }
         // Fade through from Welcome: the new root fades in (with a slight scale) after the old one is gone.

@@ -6,6 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.rojasdev.apprecconproject.ui.CollectorDetail
+import com.rojasdev.apprecconproject.ui.Prices
 import com.rojasdev.apprecconproject.ui.Recollection
 import com.rojasdev.apprecconproject.ui.Reports
 import com.rojasdev.apprecconproject.ui.receipt.openCollectionReceipt
@@ -18,6 +19,7 @@ fun NavGraphBuilder.recollectionGraph(navController: NavHostController) {
             onBack = dropUnlessResumed { navController.popBackStack() },
             onOpenCollector = { if (isResumed()) navController.navigate(CollectorDetail(it)) },
             onGoReports = dropUnlessResumed { navController.navigate(Reports) },
+            onGoPrices = { if (isResumed()) navController.navigate(Prices) },
             onOpenReceipt = { id, week -> if (isResumed()) navController.openCollectionReceipt(id, week) }
         )
     }

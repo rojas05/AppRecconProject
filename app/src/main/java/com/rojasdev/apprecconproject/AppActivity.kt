@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.needsPriceSetup
 import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.app.AlarmManager
@@ -91,8 +92,8 @@ class AppActivity : ComponentActivity() {
         }
 
         lifecycleScope.launch {
-            // First run (no price registered yet, same check as the legacy app): welcome screen.
-            startDestination = if (settingsRepository.getActivePrice("yes") == null) Welcome else Home
+            // Both per-kilo prices are required (legacy checkRegister): welcome, then the price setup.
+            startDestination = if (needsPriceSetup(settingsRepository.getActivePrice("yes")?.cost, settingsRepository.getActivePrice("no")?.cost)) Welcome else Home
         }
         askNotificationPermission()
         scheduleReportReminder()
