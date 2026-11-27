@@ -79,6 +79,10 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - [x] T29 (S27) Receipt with the per-day history (screen + PDF) — delegated writer (Writer trigger a; surface domain Receipt, ui/receipt, data/export ReceiptPdfWriter) — commit: a133365
 - [x] T28 (S25, S26, S29) One "Informes" screen with legacy tabs Calendario / Crear informe, calendar day rows like legacy with a soft transition — delegated writer after T27 (shares Destinations/AppNavigation/MainScreen) — commit: 4cc6984
 
+- [ ] T30 (S30) Pay step shows every pending record (collections: feeding + price, kg, ganado; jornales: activity, price, jornales, ganado) as legacy AlertCancelCollection/alertCancelWork; Jornales rows with time and price per jornal; all-paid "Explorar calendario" line — delegated writer (Writer trigger a: parallel to T31; surface ui/recollection pay, ui/labor) — commit:
+- [ ] T31 (S30) Reports: per-worker jornales table in monthly/annual PDF, feeding label in the weekly PDF, Estado (pagado / por pagar) per line (collections need re.Estado in the row query, no schema change), subtotals per feeding, card labels that do not call unpaid "pagado" — delegated writer (Writer trigger a; surface data/export report writers, domain report models, collection row query/mapper) — commit:
+- [ ] T32 (S30) Receipt: "Resumen por precio" (Receipt.lines) and the time of each record — inline — commit:
+
 ## Log
 
 - L1 (2026-11-26) User: "QUiero que cojas esa maquetacion que se hizo en el tablero de desing y el nuevo icono de reccon y empiza a implementar eso siguindo el plan de actulizacion"
@@ -147,3 +151,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L62 RDD: assess 4e107d9..HEAD → high only because untracked files need the intended-untracked selection (same blocker as L49; owner decision). No review started. Risk lines: T26/T27/T29 none; T28 none (read-only queries rewritten, SQL-proved, no schema change).
 - Next: owner test of Jornales cards and calendar day with real data; decide the untracked selection if the review is wanted.
 - L63 (2026-11-27) User: "Mira como la version anterior que datos les mostraba al usuario para que se respete, tanto en los informes, calendario y comprovantes o al momento de pagar" → S30. Read-only explorer maps legacy fields per screen vs Compose before T30.
+- L64 Explorer audit (legacy vs Compose). Missing: per-record list in the pay dialogs (AlertCancelCollection:63-68, viewHolderCancelWork:18-26); per-worker jornales table in monthly/annual PDF; feeding label in the weekly PDF (duplicate names); Estado per line (legacy Trabajando/Descansando); subtotals per feeding; time + price per jornal in the Jornales list; Receipt.lines computed but not rendered; "Explorar calendario recolección." line. Not ported: legacy PDF "Fecha" per row (taken from an arbitrary row), full active/archived price lists (Compose shows the prices used in the period, more accurate). Legacy has no receipt (confirmed).
