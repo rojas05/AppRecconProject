@@ -34,6 +34,8 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - S28. First run: "mejorar como inica la app y muestra que configure los presios para que el sistema funcoine correctamente y que no falle en esa parte que elo mas impornate".
 - S29. Method: "mira y analiza la version anterior para haci mismo implemente esos cambiso te puedes tomar libertades pero mantenido lo que queremos lograr. Ayudate de skills de diseño para un mejor resultado".
 
+- S30. Legacy data parity (user, 2026-11-27): "Mira como la version anterior que datos les mostraba al usuario para que se respete, tanto en los informes, calendario y comprovantes o al momento de pagar" → every datum legacy showed in reports, calendar, receipts and the pay step is also shown in the Compose app.
+
 ## Tasks
 
 - [x] T1 (S3, S6) Theme: colours, Sora/Outfit bundled fonts, shapes, dark scheme — inline — commit: 875eafd
@@ -144,3 +146,4 @@ Branch: feat/cafetal-vueltiao-ui · Delivery: ask-on-risk · Test runner: `./gra
 - L61 (2026-11-27) Device check (AVD reccon_api36): fresh install → notification prompt → Welcome → "Configura tus precios" (button disabled until both > 0) → Inicio with $ 700 / $ 600; relaunch goes straight to Inicio; after an uninstall the flow re-prompts. Informes: one screen, tabs Calendario / Crear informe. Ajustes de la app (Precios row, Tema, Ícono, Copia de seguridad) and Precios (legacy order) rendered. Receipt PDFs via am instrument (1321cef adds a long-week case): normal week 1 page; 7 days × 4 records → 2 pages, no day split, totals/signature/stamp after the last day. Not seen with data: Jornales worker cards and calendar day rows (no records on the device).
 - L62 RDD: assess 4e107d9..HEAD → high only because untracked files need the intended-untracked selection (same blocker as L49; owner decision). No review started. Risk lines: T26/T27/T29 none; T28 none (read-only queries rewritten, SQL-proved, no schema change).
 - Next: owner test of Jornales cards and calendar day with real data; decide the untracked selection if the review is wanted.
+- L63 (2026-11-27) User: "Mira como la version anterior que datos les mostraba al usuario para que se respete, tanto en los informes, calendario y comprovantes o al momento de pagar" → S30. Read-only explorer maps legacy fields per screen vs Compose before T30.
