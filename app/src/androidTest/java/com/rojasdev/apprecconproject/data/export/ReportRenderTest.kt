@@ -61,6 +61,19 @@ class ReportRenderTest {
         }
     }
 
+    /** One collector weighing four times every day of the week: the per-day history needs a second page. */
+    private fun longWeek(start: String): List<CollectionEntry> {
+        val monday = LocalDate.parse(start)
+        return (0L..6L).flatMap { d ->
+            (0..3).map { n ->
+                val feeding = if (n % 2 == 0) "yes" else "no"
+                val price = if (feeding == "yes") 700.0 else 900.0
+                val kg = 12.0 + n * 3 + d
+                CollectionEntry((d * 4 + n).toInt() + 1, 1, names[0], kg, kg * price, price, feeding, "${monday.plusDays(d)} %02d:15:00".format(7 + n * 2))
+            }
+        }
+    }
+
     private fun report(kind: ReportKind): Report {
         val period = reportPeriod(kind, LocalDate.of(2026, 11, 25))
         fun inPeriod(date: String) = date.take(10) >= period.start && date.take(10) <= period.end
@@ -86,7 +99,8 @@ class ReportRenderTest {
         val week = report(ReportKind.Weekly)
         val receipts = mapOf(
             "comprobante_recoleccion.pdf" to collectionReceipt(week.collections, 1, week.period.start, week.generatedAt),
-            "comprobante_jornales.pdf" to laborReceipt(week.labor, 1, week.period.start, week.generatedAt)
+            "comprobante_jornales.pdf" to laborReceipt(week.labor, 1, week.period.start, week.generatedAt),
+            "comprobante_recoleccion_largo.pdf" to collectionReceipt(longWeek(week.period.start), 1, week.period.start, week.generatedAt)
         )
         receipts.forEach { (name, receipt) ->
             assertStartsWith(write(name) { exporter.exportReceiptPdf(requireNotNull(receipt) { name }, it) }, "%PDF")
