@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -54,16 +55,19 @@ import androidx.compose.ui.res.painterResource
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
+fun NewCollectorSheet(onAdd: (String, CollectorAvatar) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     var name by remember { mutableStateOf("") }
+    var avatar by remember { mutableStateOf<CollectorAvatar?>(null) }
     val added = remember { mutableStateListOf<String>() }
     val save = {
         val clean = name.trim()
-        if (clean.isNotEmpty()) {
-            onAdd(clean)
+        val chosen = avatar
+        if (clean.isNotEmpty() && chosen != null) {
+            onAdd(clean, chosen)
             added += clean
             name = ""
+            avatar = null
         }
     }
 
@@ -122,6 +126,8 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
+            Text(stringResource(R.string.avatar_question), style = MaterialTheme.typography.titleSmall)
+            AvatarChoice(selected = avatar, onSelect = { avatar = it })
             if (added.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.new_collector_added_now), style = MaterialTheme.typography.bodySmall, modifier = Modifier.align(Alignment.CenterVertically))
@@ -131,7 +137,7 @@ fun NewCollectorSheet(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Button(
                     onClick = save,
-                    enabled = name.isNotBlank(),
+                    enabled = name.isNotBlank() && avatar != null,
                     shape = RoundedCornerShape(16.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
                     modifier = Modifier.weight(1f).height(52.dp)

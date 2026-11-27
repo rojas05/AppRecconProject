@@ -11,6 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.rojasdev.apprecconproject.domain.model.kgByDay
 import com.rojasdev.apprecconproject.domain.model.lastDays
 import com.rojasdev.apprecconproject.domain.model.nowString
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
+import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
@@ -54,6 +56,7 @@ data class DetailUiState(
     val bestDayIsToday: Boolean = false,
     val priceWith: Int? = null,
     val priceWithout: Int? = null,
+    val avatar: CollectorAvatar? = null,
     @StringRes val message: Int? = null
 )
 
@@ -62,7 +65,8 @@ class CollectorDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val collectorRepository: CollectorRepository,
     private val recollectionRepository: RecollectionRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val preferences: AppPreferencesRepository
 ) : ViewModel() {
 
     private val collectorId: Int = savedStateHandle.toRoute<CollectorDetail>().id
@@ -75,8 +79,9 @@ class CollectorDetailViewModel @Inject constructor(
             collectorRepository.observeCollector(collectorId),
             collectorRepository.observePendingCollections(collectorId),
             settingsRepository.observeActivePrice("yes"),
-            settingsRepository.observeActivePrice("no")
-        ) { collector, pending, yes, no ->
+            settingsRepository.observeActivePrice("no"),
+            preferences.collectorAvatars
+        ) { collector, pending, yes, no, avatars ->
             val days = lastDays(today.toLocalDate())
             val perDay = kgByDay(pending.map { it.date to it.kg }, days)
             val withData = perDay.filter { it > 0 }
@@ -96,7 +101,8 @@ class CollectorDetailViewModel @Inject constructor(
                 bestDay = best?.takeIf { i -> i != days.lastIndex }?.let { i -> weekday.format(parseDay(days[i])) },
                 bestDayIsToday = best == days.lastIndex,
                 priceWith = yes?.cost,
-                priceWithout = no?.cost
+                priceWithout = no?.cost,
+                avatar = avatars[collectorId]
             )
         }
     }
@@ -125,6 +131,8 @@ class CollectorDetailViewModel @Inject constructor(
             feedback.value = R.string.collector_detail_renamed
         }
     }
+
+    fun setAvatar(avatar: CollectorAvatar) = preferences.setCollectorAvatar(collectorId, avatar)
 
     fun messageShown() { feedback.value = null }
 }

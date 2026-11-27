@@ -8,7 +8,8 @@ import com.rojasdev.apprecconproject.domain.model.CollectorTotal
 interface CollectorRepository {
     suspend fun getCollectors(): List<Collector>
     suspend fun getCollector(id: Int): Collector?
-    suspend fun addCollector(name: String)
+    /** Returns the id of the new collector. */
+    suspend fun addCollector(name: String): Int
     suspend fun renameCollector(id: Int, name: String)
     suspend fun deleteCollector(id: Int)
     /** Marks the collector as paid (legacy behaviour: the collector leaves the active list). */

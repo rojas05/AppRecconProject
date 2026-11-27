@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,7 +44,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaySheet(rows: List<PayRow>, detailFor: (Int) -> Flow<CollectionPayDetail>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+fun PaySheet(rows: List<PayRow>, avatars: Map<Int, CollectorAvatar>, detailFor: (Int) -> Flow<CollectionPayDetail>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     var confirm by remember { mutableStateOf<PayRow?>(null) }
 
@@ -72,7 +73,7 @@ fun PaySheet(rows: List<PayRow>, detailFor: (Int) -> Flow<CollectionPayDetail>, 
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            InitialAvatar(row.name)
+                            InitialAvatar(row.name, avatar = avatars[row.id])
                             Column(Modifier.weight(1f)) {
                                 Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                                 Text(

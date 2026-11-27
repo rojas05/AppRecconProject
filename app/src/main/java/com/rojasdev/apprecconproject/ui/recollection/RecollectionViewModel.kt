@@ -14,7 +14,9 @@ import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
 import com.rojasdev.apprecconproject.domain.model.groupPaidByWeek
 import com.rojasdev.apprecconproject.domain.model.NewCollection
 import com.rojasdev.apprecconproject.domain.model.nowString
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.domain.repository.AnalyticsRepository
+import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.CollectorRepository
 import com.rojasdev.apprecconproject.domain.repository.RecollectionRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
@@ -48,6 +50,7 @@ data class RecollectionUiState(
     val paidThisMonth: Double = 0.0,
     val priceWith: Int? = null,
     val priceWithout: Int? = null,
+    val avatars: Map<Int, CollectorAvatar> = emptyMap(),
     @StringRes val message: Int? = null,
     /** True right after the last pending collection was paid (legacy "go to informes?" prompt). */
     val allPaid: Boolean = false
@@ -58,7 +61,8 @@ class RecollectionViewModel @Inject constructor(
     private val collectorRepository: CollectorRepository,
     private val recollectionRepository: RecollectionRepository,
     private val settingsRepository: SettingsRepository,
-    private val analyticsRepository: AnalyticsRepository
+    private val analyticsRepository: AnalyticsRepository,
+    private val preferences: AppPreferencesRepository
 ) : ViewModel() {
 
     /** One-off feedback (snackbar message, "all paid" prompt) layered over the observed data. */
@@ -85,8 +89,9 @@ class RecollectionViewModel @Inject constructor(
             analyticsRepository.observePendingPayment(),
             combine(
                 settingsRepository.observeActivePrice("yes"),
-                settingsRepository.observeActivePrice("no")
-            ) { yes, no -> yes?.cost to no?.cost }
+                settingsRepository.observeActivePrice("no"),
+                preferences.collectorAvatars
+            ) { yes, no, avatars -> Triple(yes?.cost, no?.cost, avatars) }
         ) { rowsAndKg, totals, paidCollections, pendingTotal, prices ->
             val paid = paidCollections.map { PaidRow(it.collectorId, it.collectorName, it.date, it.kg, it.total) }
             RecollectionUiState(
@@ -98,7 +103,8 @@ class RecollectionViewModel @Inject constructor(
                 paidWeeks = groupPaidByWeek(paid),
                 paidThisMonth = paid.filter { r -> r.date.startsWith(today.take(7)) }.sumOf { r -> r.total },
                 priceWith = prices.first,
-                priceWithout = prices.second
+                priceWithout = prices.second,
+                avatars = prices.third
             )
         }
     }
@@ -107,9 +113,10 @@ class RecollectionViewModel @Inject constructor(
         d.copy(message = f.message, allPaid = f.allPaid)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecollectionUiState())
 
-    fun addCollector(name: String) {
+    fun addCollector(name: String, avatar: CollectorAvatar) {
         viewModelScope.launch {
-            collectorRepository.addCollector(name.trim())
+            val id = collectorRepository.addCollector(name.trim())
+            preferences.setCollectorAvatar(id, avatar)
         }
     }
 
@@ -118,6 +125,7 @@ class RecollectionViewModel @Inject constructor(
             // Re-check against the database: only collectors without pending collections may go.
             if (canDeleteCollector(id, recollectionRepository.getPendingCollectorIds())) {
                 collectorRepository.deleteCollector(id)
+                preferences.clearCollectorAvatar(id)
                 feedback.update { it.copy(message = R.string.recollection_deleted) }
             }
         }

@@ -4,6 +4,9 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.res.painterResource
 import com.rojasdev.apprecconproject.R
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Canvas
@@ -66,9 +69,12 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     var editing by remember { mutableStateOf<PendingItem?>(null) }
     var renaming by remember { mutableStateOf(false) }
+    var choosingAvatar by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val kgSuffix = stringResource(R.string.common_kg_suffix)
     val colors = RecconTheme.colors.recollection
+
+    if (choosingAvatar) AvatarDialog(state.avatar, onChoose = viewModel::setAvatar, onDismiss = { choosingAvatar = false })
 
     val message = state.message?.let { stringResource(it) }
     LaunchedEffect(message) {
@@ -85,7 +91,10 @@ fun CollectorDetailScreen(onBack: () -> Unit, viewModel: CollectorDetailViewMode
                     IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                         Icon(painterResource(R.drawable.ic_chevron_back), contentDescription = stringResource(R.string.collector_detail_back_cd))
                     }
-                    InitialAvatar(state.name, size = 40.dp, filled = true)
+                    Box(
+                        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = stringResource(R.string.avatar_change_cd, state.name)) { choosingAvatar = true },
+                        contentAlignment = Alignment.Center
+                    ) { InitialAvatar(state.name, size = 40.dp, filled = true, avatar = state.avatar) }
                     Text(state.name, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                     Box {
                         var menu by remember { mutableStateOf(false) }

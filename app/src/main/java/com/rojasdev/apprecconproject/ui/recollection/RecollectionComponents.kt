@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 
@@ -57,13 +58,13 @@ internal fun ModuleHeader(modifier: Modifier = Modifier, content: @Composable ()
     }
 }
 
-/** Round avatar: a farmer illustration (picked from the name, stable per person) or, when tiny, the collector's initial. */
+/** Round avatar: the illustration the user chose, or the collector's initial when none was chosen (never guessed from the name). */
 @Composable
-internal fun InitialAvatar(name: String, size: Dp = 44.dp, filled: Boolean = false) {
+internal fun InitialAvatar(name: String, size: Dp = 44.dp, filled: Boolean = false, avatar: CollectorAvatar? = null) {
     val colors = RecconTheme.colors.recollection
-    if (size >= 32.dp) {
-        val avatar = if (name.trim().lowercase().hashCode() and 1 == 0) R.drawable.ill_avatar_collector_m else R.drawable.ill_avatar_collector_f
-        Image(painterResource(avatar), contentDescription = null, modifier = Modifier.size(size).clip(CircleShape))
+    if (avatar != null && size >= 32.dp) {
+        val res = if (avatar == CollectorAvatar.MALE) R.drawable.ill_avatar_collector_m else R.drawable.ill_avatar_collector_f
+        Image(painterResource(res), contentDescription = null, modifier = Modifier.size(size).clip(CircleShape))
         return
     }
     Box(

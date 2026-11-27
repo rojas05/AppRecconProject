@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.domain.repository
 
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
 import kotlinx.coroutines.flow.StateFlow
 
@@ -11,4 +12,9 @@ interface AppPreferencesRepository {
     /** Epoch millis of the last exported backup, null if none. */
     val lastBackupMillis: StateFlow<Long?>
     fun setLastBackupMillis(millis: Long)
+
+    /** Avatar the user chose for each collector id (local only; absent = none chosen). */
+    val collectorAvatars: StateFlow<Map<Int, CollectorAvatar>>
+    fun setCollectorAvatar(collectorId: Int, avatar: CollectorAvatar)
+    fun clearCollectorAvatar(collectorId: Int)
 }

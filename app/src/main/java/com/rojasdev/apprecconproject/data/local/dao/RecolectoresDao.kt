@@ -20,6 +20,9 @@ interface RecolectoresDao {
     @Insert
     suspend fun add(recolector: RecolectoresEntity)
 
+    @Insert
+    suspend fun addReturningId(recolector: RecolectoresEntity): Long
+
     @Query("UPDATE Recolectores SET  estado_recolector = 'archive' WHERE PK_ID_Recolector = :id")
     suspend fun updateCollectorState(id: Int)
 

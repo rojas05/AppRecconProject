@@ -17,9 +17,8 @@ class CollectorRepositoryImpl @Inject constructor(
 
     override suspend fun getCollector(id: Int): Collector? = recolectoresDao.getCollector(id)?.toDomain()
 
-    override suspend fun addCollector(name: String) {
-        recolectoresDao.add(newCollectorEntity(name, "active"))
-    }
+    override suspend fun addCollector(name: String): Int =
+        recolectoresDao.addReturningId(newCollectorEntity(name, "active")).toInt()
 
     override suspend fun renameCollector(id: Int, name: String) = recolectoresDao.updateCollectorName(id, name)
 

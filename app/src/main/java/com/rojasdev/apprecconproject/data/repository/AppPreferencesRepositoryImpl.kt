@@ -2,7 +2,10 @@ package com.rojasdev.apprecconproject.data.repository
 
 import android.content.Context
 import androidx.core.content.edit
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import com.rojasdev.apprecconproject.domain.model.ThemeMode
+import com.rojasdev.apprecconproject.domain.model.decodeCollectorAvatars
+import com.rojasdev.apprecconproject.domain.model.encodeCollectorAvatars
 import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +25,18 @@ class AppPreferencesRepositoryImpl @Inject constructor(
     private val _lastBackup = MutableStateFlow(prefs.getLong(KEY_BACKUP, 0L).takeIf { it > 0 })
     override val lastBackupMillis: StateFlow<Long?> = _lastBackup
 
+    private val _avatars = MutableStateFlow(decodeCollectorAvatars(prefs.getString(KEY_AVATARS, null)))
+    override val collectorAvatars: StateFlow<Map<Int, CollectorAvatar>> = _avatars
+
+    override fun setCollectorAvatar(collectorId: Int, avatar: CollectorAvatar) = saveAvatars(_avatars.value + (collectorId to avatar))
+
+    override fun clearCollectorAvatar(collectorId: Int) = saveAvatars(_avatars.value - collectorId)
+
+    private fun saveAvatars(map: Map<Int, CollectorAvatar>) {
+        prefs.edit { putString(KEY_AVATARS, encodeCollectorAvatars(map)) }
+        _avatars.value = map
+    }
+
     override fun setThemeMode(mode: ThemeMode) {
         prefs.edit { putString(KEY_THEME, mode.key) }
         _themeMode.value = mode
@@ -34,6 +49,7 @@ class AppPreferencesRepositoryImpl @Inject constructor(
 
     private companion object {
         const val KEY_THEME = "theme_mode"
+        const val KEY_AVATARS = "collector_avatars"
         const val KEY_BACKUP = "last_backup_millis"
     }
 }

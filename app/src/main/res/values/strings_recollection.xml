@@ -5,4 +5,9 @@
     <string name="recollection_pay_ganado">Ganado %1$s</string>
     <string name="recollection_pay_total_kg">Total recolectado %1$s kg</string>
     <string name="recollection_pay_total">Total a pagar %1$s</string>
+    <string name="avatar_question">¿Cómo lo mostramos?</string>
+    <string name="avatar_male">Recolector</string>
+    <string name="avatar_female">Recolectora</string>
+    <string name="avatar_selected_cd">Elegido</string>
+    <string name="avatar_change_cd">Cambiar imagen de %1$s</string>
 </resources>

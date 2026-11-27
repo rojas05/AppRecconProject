@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui.recollection
 
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.CollectorAvatar
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -181,7 +182,7 @@ fun RecollectionScreen(
         NewCollectorSheet(onAdd = viewModel::addCollector, onDismiss = { showNew = false })
     }
     if (showPay) {
-        PaySheet(rows = state.toPay, detailFor = viewModel::payDetail, onPay = viewModel::pay, onDismiss = { showPay = false })
+        PaySheet(rows = state.toPay, avatars = state.avatars, detailFor = viewModel::payDetail, onPay = viewModel::pay, onDismiss = { showPay = false })
     }
     LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
     if (state.allPaid) {
@@ -272,14 +273,14 @@ private fun CollectorList(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(state.rows, key = { it.id }) { row ->
-            CollectorCard(row, onOpen = { onOpen(row.id) }, onRegister = { onRegister(row) }, onDelete = { onDelete(row) }, modifier = Modifier.animateItem())
+            CollectorCard(row, state.avatars[row.id], onOpen = { onOpen(row.id) }, onRegister = { onRegister(row) }, onDelete = { onDelete(row) }, modifier = Modifier.animateItem())
         }
     }
     }
 }
 
 @Composable
-private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
+private fun CollectorCard(row: CollectorRow, avatar: CollectorAvatar?, onOpen: () -> Unit, onRegister: () -> Unit, onDelete: () -> Unit, modifier: Modifier = Modifier) {
     val colors = RecconTheme.colors.recollection
     Surface(modifier = modifier, shape = RoundedCornerShape(20.dp), color = MaterialTheme.colorScheme.surface) {
         Row(
@@ -292,7 +293,7 @@ private fun CollectorCard(row: CollectorRow, onOpen: () -> Unit, onRegister: () 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                InitialAvatar(row.name)
+                InitialAvatar(row.name, avatar = avatar)
                 Column {
                     Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     Text(
