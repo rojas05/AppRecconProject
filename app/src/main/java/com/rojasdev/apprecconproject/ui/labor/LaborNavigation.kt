@@ -7,6 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.rojasdev.apprecconproject.ui.Labor
 import com.rojasdev.apprecconproject.ui.Reports
+import com.rojasdev.apprecconproject.ui.ReportsTab
 import com.rojasdev.apprecconproject.ui.Prices
 import com.rojasdev.apprecconproject.ui.receipt.openLaborReceipt
 
@@ -16,7 +17,7 @@ fun NavGraphBuilder.laborGraph(navController: NavHostController) {
         val isResumed = rememberResumedCheck()
         LaborScreen(
             onBack = dropUnlessResumed { navController.popBackStack() },
-            onGoReports = dropUnlessResumed { navController.navigate(Reports) },
+            onGoReports = dropUnlessResumed { navController.navigate(Reports(ReportsTab.Create)) },
             onGoPrices = dropUnlessResumed { navController.navigate(Prices) },
             onOpenReceipt = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week) }
         )

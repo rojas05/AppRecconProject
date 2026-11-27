@@ -55,4 +55,12 @@ class FormattersTest {
         assertEquals("23" to "29 de noviembre", weekRange("2026-11-23", "2026-11-29", pattern))
         assertEquals("28 de septiembre" to "4 de octubre", weekRange("2026-09-28", "2026-10-04", pattern))
     }
+
+    @Test
+    fun `time of day reads in 12 hours as in Colombia`() {
+        // The JDK joins "a. m." with a no-break space (U+00A0 or U+202F, by version): compare it as a plain space.
+        fun plain(s: String) = s.replace(' ', ' ').replace(' ', ' ')
+        assertEquals("7:45 a. m.", plain(timeLabel(java.time.LocalTime.of(7, 45))))
+        assertEquals("1:05 p. m.", plain(timeLabel(java.time.LocalTime.of(13, 5))))
+    }
 }

@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -66,7 +67,6 @@ import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.monthYear
 import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.weekRange
-import com.rojasdev.apprecconproject.ui.components.RecconTopBar
 import com.rojasdev.apprecconproject.ui.theme.Ink
 import com.rojasdev.apprecconproject.ui.theme.Outfit
 import com.rojasdev.apprecconproject.ui.theme.animateGrowIn
@@ -93,10 +93,10 @@ private fun mimeOf(name: String) = if (name.endsWith(".xlsx")) MIME_XLSX else MI
 private fun share(context: Context, report: StoredReport, chooserTitle: String) =
     shareFile(context, File(report.path), mimeOf(report.name), chooserTitle)
 
-/** V8 Informes: weekly, monthly or annual report with a preview, PDF/Excel generation, save and share. */
+/** V8 Informes · Crear informe tab: weekly, monthly or annual report with a preview, PDF/Excel generation, save and share. */
 @Composable
 fun ReportsScreen(
-    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: ReportsViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -126,10 +126,12 @@ fun ReportsScreen(
         viewModel.messageShown()
     }
 
+    // The enclosing Informes screen owns the top bar, the tabs and the system insets.
     Scaffold(
+        modifier = modifier,
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = { RecconTopBar(title = stringResource(R.string.reports_title), accent = RecconGreen, onBack = onBack) }
+        contentWindowInsets = WindowInsets(0),
+        snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),

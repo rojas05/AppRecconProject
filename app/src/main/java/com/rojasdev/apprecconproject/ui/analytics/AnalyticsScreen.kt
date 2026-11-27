@@ -1,5 +1,12 @@
 package com.rojasdev.apprecconproject.ui.analytics
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -11,6 +18,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,10 +32,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -49,105 +57,150 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.DailyCollection
 import com.rojasdev.apprecconproject.domain.model.DailyLabor
 import com.rojasdev.apprecconproject.domain.model.MarkedDay
+import com.rojasdev.apprecconproject.domain.model.parseDay
 import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.monthNames
 import com.rojasdev.apprecconproject.ui.common.monthYear
-import com.rojasdev.apprecconproject.ui.common.shortDay
+import com.rojasdev.apprecconproject.ui.common.weekdayName
 import com.rojasdev.apprecconproject.ui.components.EmptyState
-import com.rojasdev.apprecconproject.ui.components.RecconTopBar
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Motion
 import com.rojasdev.apprecconproject.ui.theme.Outfit
 import com.rojasdev.apprecconproject.ui.theme.RecconRed
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.RecconYellow
 import com.rojasdev.apprecconproject.ui.theme.Sora
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
 import java.time.Year
+import com.rojasdev.apprecconproject.ui.common.timeLabel
 
-/** V7 Informes · calendario: month grid with a red dot (collection) and a yellow dot (jornales), and the activities of the chosen day. */
+/**
+ * V7 Informes · Calendario tab (legacy FragmentWorkReport): month grid with a red dot (collection) and a yellow
+ * dot (jornales), and under it the day panel with every record of the chosen day.
+ */
 @Composable
 fun AnalyticsScreen(
-    onBack: () -> Unit,
-    onOpenReports: () -> Unit,
+    onCreateReport: () -> Unit,
+    modifier: Modifier = Modifier,
     viewModel: AnalyticsViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     AnalyticsContent(
         uiState = uiState,
-        onBack = onBack,
-        onOpenReports = onOpenReports,
+        onCreateReport = onCreateReport,
         onDateSelected = viewModel::onDateSelected,
         onMonthSelected = viewModel::selectMonth,
-        onYearSelected = viewModel::selectYear
+        onYearSelected = viewModel::selectYear,
+        modifier = modifier
     )
 }
 
 @Composable
 fun AnalyticsContent(
     uiState: AnalyticsUiState,
-    onBack: () -> Unit,
-    onOpenReports: () -> Unit,
+    onCreateReport: () -> Unit,
     onDateSelected: (String) -> Unit,
     onMonthSelected: (Int) -> Unit,
-    onYearSelected: (Int) -> Unit
+    onYearSelected: (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val module = RecconTheme.colors.accounting
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            RecconTopBar(
-                title = stringResource(R.string.reports_title),
-                accent = module.accent,
-                onBack = onBack,
-                actions = {
-                    TextButton(onClick = onOpenReports) {
-                        Text(stringResource(R.string.calendar_generate_report), color = Color.White, fontWeight = FontWeight.Bold)
-                    }
-                }
-            )
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surface,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+            ) {
+                CalendarCard(uiState, onDateSelected, onMonthSelected, onYearSelected, module.accent)
+            }
         }
-    ) { padding ->
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().padding(padding),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (uiState.selectedDate.isNotEmpty()) item { DayHeader(uiState.selectedDate, module.soft, module.onSoft) }
-            item {
-                Surface(
-                    shape = RoundedCornerShape(22.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp)
-                ) {
-                    CalendarCard(uiState, onDateSelected, onMonthSelected, onYearSelected, module.accent)
-                }
+        item { DayPanel(uiState) }
+        item {
+            OutlinedButton(
+                onClick = onCreateReport,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).heightIn(min = 52.dp)
+            ) {
+                Text(stringResource(R.string.reports_calendar_create_cta), fontWeight = FontWeight.Bold, color = module.accent)
             }
-            item {
-                Text(
-                    stringResource(R.string.calendar_activities),
-                    fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 17.sp,
-                    modifier = Modifier.padding(horizontal = 20.dp)
-                )
-            }
-            item { DayTotals(uiState) }
-            val empty = uiState.dailyCollectionRecords.isEmpty() && uiState.dailyWorkRecords.isEmpty()
-            if (empty && !uiState.isLoading) item { EmptyState(R.drawable.ill_robot, stringResource(R.string.analytics_empty_day)) }
-            items(uiState.dailyCollectionRecords.size) { CollectionRecordItem(uiState.dailyCollectionRecords[it]) }
-            items(uiState.dailyWorkRecords.size) { WorkRecordItem(uiState.dailyWorkRecords[it]) }
-            item { Spacer(Modifier.size(24.dp)) }
         }
     }
 }
 
+/**
+ * The legacy "actividades realizadas" block. It is keyed by the chosen day and crossfades with a short rise, while
+ * its height eases to the new size, so tapping another day never makes the page jump.
+ */
+@Composable
+private fun DayPanel(state: AnalyticsUiState) {
+    val reduced = LocalReducedMotion.current
+    val rise = with(LocalDensity.current) { 12.dp.roundToPx() }
+    AnimatedContent(
+        targetState = state,
+        contentKey = { it.selectedDate },
+        transitionSpec = {
+            ContentTransform(
+                targetContentEnter = fadeIn(motionSpec(reduced, Motion.ShortMedium, Motion.EmphasizedDecelerate, Motion.Short)) +
+                    slideInVertically(motionSpec(reduced, Motion.Medium, Motion.EmphasizedDecelerate)) { rise },
+                initialContentExit = fadeOut(motionSpec(reduced, Motion.Short, Motion.EmphasizedAccelerate)),
+                sizeTransform = SizeTransform(clip = false) { _, _ -> motionSpec(reduced, Motion.Medium, Motion.Standard) }
+            )
+        },
+        label = "dayPanel"
+    ) { day ->
+        if (day.selectedDate.isEmpty()) Spacer(Modifier.size(1.dp)) else DayContent(day)
+    }
+}
+
+@Composable
+private fun DayContent(state: AnalyticsUiState) {
+    val module = RecconTheme.colors.accounting
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        DayHeader(state.selectedDate, module.soft, module.onSoft)
+        if (state.dailyCollectionRecords.isEmpty() && state.dailyWorkRecords.isEmpty()) {
+            EmptyState(R.drawable.ill_robot, stringResource(R.string.analytics_empty_day))
+            return
+        }
+        if (state.dailyCollectionRecords.isNotEmpty()) {
+            SectionTotals(
+                stringResource(R.string.calendar_legend_collection),
+                stringResource(R.string.reports_day_collected_total, formatNumber(state.totalKg)),
+                compactMoney(state.totalCollectionMoney),
+                RecconTheme.colors.recollection.soft, RecconTheme.colors.recollection.onSoft
+            )
+            state.dailyCollectionRecords.forEach { CollectionRecordItem(it) }
+        }
+        if (state.dailyWorkRecords.isNotEmpty()) {
+            SectionTotals(
+                stringResource(R.string.calendar_legend_labor),
+                stringResource(R.string.reports_day_labor_total, formatNumber(state.totalWorkDays)),
+                compactMoney(state.totalWorkMoney),
+                RecconTheme.colors.labor.soft, RecconTheme.colors.labor.onSoft
+            )
+            state.dailyWorkRecords.forEach { WorkRecordItem(it) }
+        }
+    }
+}
+
+/** Legacy day header: the big day number, then weekday and month. */
 @Composable
 private fun DayHeader(date: String, soft: Color, figure: Color) {
     Row(
-        Modifier.fillMaxWidth()
-            .background(soft, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp))
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.Bottom,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        Modifier.fillMaxWidth().background(soft, RoundedCornerShape(20.dp)).padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(shortDay(date), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = figure)
-        Text(monthYear(date), fontFamily = Outfit, fontSize = 15.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(parseDay(date).dayOfMonth.toString(), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 44.sp, color = figure)
+        Column {
+            Text(weekdayName(date), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 18.sp, color = figure)
+            Text(monthYear(date), fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
@@ -240,39 +293,33 @@ private fun Legend(color: Color, label: String) {
 }
 
 @Composable
-private fun DayTotals(state: AnalyticsUiState) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        TotalCard(
-            stringResource(R.string.calendar_paid_kg, formatNumber(state.totalKg)),
-            compactMoney(state.totalCollectionMoney), RecconTheme.colors.recollection.soft, RecconTheme.colors.recollection.onSoft, Modifier.weight(1f)
-        )
-        TotalCard(
-            stringResource(R.string.calendar_labor_days, state.totalWorkDays.toInt()),
-            compactMoney(state.totalWorkMoney), RecconTheme.colors.labor.soft, RecconTheme.colors.labor.onSoft, Modifier.weight(1f)
-        )
+private fun SectionTotals(title: String, total: String, money: String, soft: Color, figure: Color) {
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+        Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp).background(soft, RoundedCornerShape(16.dp)).padding(14.dp)) {
+            Text(total, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = figure)
+            Text(
+                stringResource(R.string.reports_day_paid_total, money),
+                fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
     }
 }
 
 @Composable
-private fun TotalCard(title: String, money: String, soft: Color, figure: Color, modifier: Modifier) {
-    Column(modifier.background(soft, RoundedCornerShape(18.dp)).padding(14.dp)) {
-        Text(title, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = figure)
-        Text(money, fontFamily = Outfit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-@Composable
-private fun RecordRow(name: String, detail: String, total: String, dot: Color) {
+private fun RecordRow(name: String, details: List<String>, total: String, dot: Color) {
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 20.dp)
+        Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, RoundedCornerShape(16.dp)).padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Box(Modifier.size(10.dp).background(dot, CircleShape))
-        Column(Modifier.weight(1f)) {
-            Text(name, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text(detail, fontFamily = Outfit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(name, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+            details.forEach {
+                Text(it, fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
         Text(total, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp)
     }
@@ -281,7 +328,11 @@ private fun RecordRow(name: String, detail: String, total: String, dot: Color) {
 @Composable
 fun CollectionRecordItem(record: DailyCollection) = RecordRow(
     record.collectorName ?: stringResource(R.string.analytics_not_available),
-    stringResource(R.string.calendar_paid_kg, formatNumber(record.kg)),
+    listOfNotNull(
+        record.time?.let(::timeLabel),
+        stringResource(R.string.reports_row_kg_price, formatNumber(record.kg), compactMoney(record.price)),
+        stringResource(if (record.withFeeding) R.string.report_feeding_yes else R.string.report_feeding_no)
+    ),
     compactMoney(record.total),
     RecconRed
 )
@@ -289,7 +340,11 @@ fun CollectionRecordItem(record: DailyCollection) = RecordRow(
 @Composable
 fun WorkRecordItem(record: DailyLabor) = RecordRow(
     record.collectorName ?: stringResource(R.string.analytics_not_available),
-    record.activity ?: stringResource(R.string.analytics_default_activity),
+    listOfNotNull(
+        record.time?.let(::timeLabel),
+        record.activity ?: stringResource(R.string.analytics_default_activity),
+        pluralStringResource(R.plurals.reports_row_jornales, record.days.toInt(), record.days.toInt(), compactMoney(record.price))
+    ),
     compactMoney(record.total),
     RecconYellow
 )
@@ -305,11 +360,11 @@ fun AnalyticsScreenPreview() {
                 currentYear = 2026,
                 leadingBlanks = 6,
                 calendarDays = List(30) { i -> MarkedDay("2026-11-%02d".format(i + 1), i + 1, i % 3 == 0, i % 5 == 0) },
-                dailyCollectionRecords = listOf(DailyCollection("Rosa Muñoz", 72.0, 50400.0)),
-                dailyWorkRecords = listOf(DailyLabor("Jairo Gómez", "Desyerbe", 150000.0)),
+                dailyCollectionRecords = listOf(DailyCollection("Rosa Muñoz", 72.0, 50400.0, 700.0, true, java.time.LocalTime.of(7, 45))),
+                dailyWorkRecords = listOf(DailyLabor("Jairo Gómez", "Desyerbe", 150000.0, 3.0, 50000.0, null)),
                 totalKg = 72.0, totalCollectionMoney = 50400.0, totalWorkDays = 3.0, totalWorkMoney = 150000.0
             ),
-            onBack = {}, onOpenReports = {}, onDateSelected = {}, onMonthSelected = {}, onYearSelected = {}
+            onCreateReport = {}, onDateSelected = {}, onMonthSelected = {}, onYearSelected = {}
         )
     }
 }

@@ -18,18 +18,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.rojasdev.apprecconproject.ui.analytics.AnalyticsScreen
+import androidx.navigation.toRoute
 import com.rojasdev.apprecconproject.ui.configuration.settingsGraph
 import com.rojasdev.apprecconproject.ui.help.helpGraph
 import com.rojasdev.apprecconproject.ui.labor.laborGraph
 import com.rojasdev.apprecconproject.ui.main.MainScreen
 import com.rojasdev.apprecconproject.ui.receipt.receiptGraph
 import com.rojasdev.apprecconproject.ui.recollection.recollectionGraph
-import com.rojasdev.apprecconproject.ui.reports.ReportsScreen
+import com.rojasdev.apprecconproject.ui.reports.InformesScreen
 import com.rojasdev.apprecconproject.ui.welcome.WelcomeScreen
 
 /**
- * @param openRoute route asked by a notification (the report reminder opens [Calendar]).
+ * @param openRoute route asked by a notification (the report reminder opens Informes on Crear informe).
  * @param adsReady true once the AdMob consent allows requesting ads.
  */
 @Composable
@@ -75,14 +75,11 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
         recollectionGraph(navController)
         laborGraph(navController)
         receiptGraph(navController)
-        composable<Calendar> {
-            AnalyticsScreen(
-                onBack = dropUnlessResumed { navController.popBackStack() },
-                onOpenReports = dropUnlessResumed { navController.navigate(Reports) }
+        composable<Reports> { entry ->
+            InformesScreen(
+                initialTab = entry.toRoute<Reports>().tab,
+                onBack = dropUnlessResumed { navController.popBackStack() }
             )
-        }
-        composable<Reports> {
-            ReportsScreen(onBack = dropUnlessResumed { navController.popBackStack() })
         }
         settingsGraph(navController)
         helpGraph(navController, adsReady)

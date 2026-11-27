@@ -63,12 +63,20 @@ class MappersTest {
     @Test
     fun dailyRecordsToDomain() {
         assertEquals(
-            DailyCollection("Ana", 150.0, 75000.0),
-            allCollecionAndCollector(1, "Ana", 1, 150.0, 75000.0, 500.0, "active", "yes", "2026-07-30", 1).toDomain()
+            DailyCollection("Ana", 150.0, 75000.0, 500.0, true, java.time.LocalTime.of(7, 45)),
+            allCollecionAndCollector(1, "Ana", 1, 150.0, 75000.0, 500.0, "active", "yes", "2026-07-30 07:45:10", 1).toDomain()
         )
         assertEquals(
-            DailyLabor(null, "Deshierbe", 45000.0),
+            DailyCollection("Ana", 10.0, 4000.0, 400.0, false, null),
+            allCollecionAndCollector(1, "Ana", 2, 10.0, 4000.0, 400.0, "active", "no", "2026-07-30 00:00:00", 2).toDomain()
+        )
+        assertEquals(
+            DailyLabor(null, "Deshierbe", 45000.0, 1.0, 45000.0, null),
             allWorkAndCollector(2, null, 1, 1.0, 45000.0, 45000.0, "2026-07-30", 1, "Deshierbe").toDomain()
+        )
+        assertEquals(
+            DailyLabor("Jairo", "Poda", 100000.0, 2.0, 50000.0, java.time.LocalTime.of(13, 5)),
+            allWorkAndCollector(3, "Jairo", 4, 2.0, 100000.0, 50000.0, "2026-07-30 13:05:00", 1, "Poda").toDomain()
         )
     }
 

@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.domain.model
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -59,5 +60,14 @@ class DateRulesTest {
         assertEquals("2027-01-03", weekEnd("2026-12-28"))
         assertEquals("2026-03-30", weekStart("2026-04-01"))
         assertEquals(2, leadingBlanks(2026, 7))
+    }
+
+    @Test
+    fun timeOfDayShowsHourAndMinuteOnlyWhenStored() {
+        assertEquals(java.time.LocalTime.of(7, 45), timeOfDay("2026-11-24 07:45:10"))
+        assertEquals(java.time.LocalTime.of(13, 5), timeOfDay("2026-11-24 13:05:00"))
+        assertNull(timeOfDay("2026-11-24 00:00:00"))
+        assertNull(timeOfDay("2026-11-24"))
+        assertNull(timeOfDay(null))
     }
 }

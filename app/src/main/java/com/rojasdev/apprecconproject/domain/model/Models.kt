@@ -28,8 +28,22 @@ data class NewCollection(val collectorId: Int, val kg: Double, val date: String,
 /** A jornal about to be stored (always unpaid). */
 data class NewLabor(val workerId: Int, val days: Int, val activity: String, val date: String, val priceId: Int)
 
-/** One collector's kilos and money on a day, for the reports calendar. */
-data class DailyCollection(val collectorName: String?, val kg: Double, val total: Double)
+/** One collection stored on a day, for the reports calendar. [time] is "HH:mm" when the stored date has one. */
+data class DailyCollection(
+    val collectorName: String?,
+    val kg: Double,
+    val total: Double,
+    val price: Double,
+    val withFeeding: Boolean,
+    val time: java.time.LocalTime?
+)
 
-/** One worker's jornal money on a day, for the reports calendar. */
-data class DailyLabor(val collectorName: String?, val activity: String?, val total: Double)
+/** One jornal entry stored on a day, for the reports calendar. [time] is "HH:mm" when the stored date has one. */
+data class DailyLabor(
+    val collectorName: String?,
+    val activity: String?,
+    val total: Double,
+    val days: Double,
+    val price: Double,
+    val time: java.time.LocalTime?
+)

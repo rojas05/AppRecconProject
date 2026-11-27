@@ -117,8 +117,8 @@ interface RecolectoresDao {
     suspend fun getAllCollectorAndCollectionId(dates: String, id: Int): List<allCollecionAndCollector>
 
     @Query(
-        "SELECT r.PK_ID_Recolector, r.name_recolector, wor.PK_ID_Trabajo, SUM(wor.Cantidad) AS cantidad, " +
-                "SUM(wor.cantidad * con.Precio) AS result, con.Precio, " +
+        "SELECT r.PK_ID_Recolector, r.name_recolector, wor.PK_ID_Trabajo, wor.Cantidad AS cantidad, " +
+                "wor.cantidad * con.Precio AS result, con.Precio, " +
                 "wor.Fecha, wor.Fk_Configuracion, wor.actividad " +
                 "FROM recolectores r " +
                 "INNER JOIN WorkEntity wor ON r.PK_ID_Recolector = wor.Fk_recolector " +
@@ -269,29 +269,29 @@ interface RecolectoresDao {
     )
     fun observeCollectorsWithTotal(): Flow<List<collecionTotalCollector>>
 
-    /** One row per collector with collections on the day (same sums as [getAllCollectorAndCollectionId]). */
+    /** Every collection of the day, one row each (oldest first), so price, feeding and time are the record's own. */
     @Query(
-        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, SUM(re.Cantidad) AS Cantidad, " +
-                "SUM(re.Cantidad * con.Precio) AS result, con.Precio, " +
+        "SELECT r.PK_ID_Recolector, r.name_recolector, re.PK_ID_Recoleccion, re.Cantidad AS Cantidad, " +
+                "re.Cantidad * con.Precio AS result, con.Precio, " +
                 "re.Estado, con.Alimentacion, re.Fecha, re.Fk_Configuracion " +
                 "FROM recolectores r " +
                 "INNER JOIN Recoleccion re ON r.PK_ID_Recolector = re.Fk_recolector " +
                 "INNER JOIN Configuracion con ON re.Fk_Configuracion = con.PK_ID_Configuracion " +
                 "WHERE re.Fecha LIKE :dates " +
-                "GROUP BY r.PK_ID_Recolector ORDER BY r.PK_ID_Recolector"
+                "ORDER BY re.Fecha, re.PK_ID_Recoleccion"
     )
     fun observeDailyCollections(dates: String): Flow<List<allCollecionAndCollector>>
 
-    /** One row per collector with jornales on the day (same sums as [getAllCollectorAndWorkId]). */
+    /** Every jornal entry of the day, one row each (oldest first). */
     @Query(
-        "SELECT r.PK_ID_Recolector, r.name_recolector, wor.PK_ID_Trabajo, SUM(wor.Cantidad) AS cantidad, " +
-                "SUM(wor.cantidad * con.Precio) AS result, con.Precio, " +
+        "SELECT r.PK_ID_Recolector, r.name_recolector, wor.PK_ID_Trabajo, wor.Cantidad AS cantidad, " +
+                "wor.cantidad * con.Precio AS result, con.Precio, " +
                 "wor.Fecha, wor.Fk_Configuracion, wor.actividad " +
                 "FROM recolectores r " +
                 "INNER JOIN WorkEntity wor ON r.PK_ID_Recolector = wor.Fk_recolector " +
                 "INNER JOIN Configuracion con ON wor.Fk_Configuracion = con.PK_ID_Configuracion " +
                 "WHERE wor.Fecha LIKE :dates " +
-                "GROUP BY r.PK_ID_Recolector ORDER BY r.PK_ID_Recolector"
+                "ORDER BY wor.Fecha, wor.PK_ID_Trabajo"
     )
     fun observeDailyWork(dates: String): Flow<List<allWorkAndCollector>>
 }

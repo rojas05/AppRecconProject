@@ -17,6 +17,7 @@ import com.rojasdev.apprecconproject.domain.model.CollectorKg
 import com.rojasdev.apprecconproject.domain.model.CollectorTotal
 import com.rojasdev.apprecconproject.domain.model.DailyCollection
 import com.rojasdev.apprecconproject.domain.model.DailyLabor
+import com.rojasdev.apprecconproject.domain.model.timeOfDay
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.NewCollection
 import com.rojasdev.apprecconproject.domain.model.NewLabor
@@ -45,9 +46,9 @@ fun collectorCollection.toDomain() = CollectionEntry(
 fun collecionTotalCollector.toDomain() =
     CollectorTotal(PK_ID_Recolector, name_recolector.orEmpty(), kg_collection, price_total)
 
-fun allCollecionAndCollector.toDomain() = DailyCollection(name_recolector, Cantidad, result)
+fun allCollecionAndCollector.toDomain() = DailyCollection(name_recolector, Cantidad, result, Precio, Alimentacion == "yes", timeOfDay(Fecha))
 
-fun allWorkAndCollector.toDomain() = DailyLabor(name_recolector, actividad, result)
+fun allWorkAndCollector.toDomain() = DailyLabor(name_recolector, actividad, result, cantidad, Precio, timeOfDay(Fecha))
 
 fun LaborRowRecord.toDomain() = LaborRow(
     id = PK_ID_Trabajo,

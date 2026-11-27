@@ -46,7 +46,7 @@
     <string name="home_labor_title">Jornales</string>
     <string name="home_labor_caption">jornales hoy · $ %1$s</string>
     <string name="home_reports_title">Informes</string>
-    <string name="home_reports_caption">esta semana · PDF y Excel</string>
+    <string name="home_reports_caption">esta semana · calendario y PDF</string>
     <string name="home_collected_today">Recolectado hoy</string>
     <string name="home_last_7_days">últimos 7 días</string>
     <string name="home_collectors_count">%1$d recolectores</string>
@@ -325,12 +325,8 @@
 
     <!-- V7 calendar and V9 receipt -->
     <string name="calendar_of_year">del año</string>
-    <string name="calendar_generate_report">Generar informe</string>
-    <string name="calendar_activities">Actividades realizadas</string>
     <string name="calendar_legend_collection">Recolección</string>
     <string name="calendar_legend_labor">Jornales</string>
-    <string name="calendar_paid_kg">%1$s kg</string>
-    <string name="calendar_labor_days">%1$d jornales</string>
     <string name="calendar_day_collection_detail">%1$s kg · %2$s</string>
     <string name="calendar_prev_month_cd">Mes anterior</string>
     <string name="calendar_next_month_cd">Mes siguiente</string>

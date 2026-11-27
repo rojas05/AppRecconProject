@@ -2,6 +2,7 @@ package com.rojasdev.apprecconproject.domain.model
 
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -14,6 +15,12 @@ val STORED_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-d
 
 /** The day of a stored "yyyy-MM-dd..." string (anything after the first 10 characters is ignored). */
 fun parseDay(date: String): LocalDate = LocalDate.parse(date.take(10), ISO_DAY)
+
+/** "HH:mm" of a stored date-time, or null when there is no time (date only, or 00:00:00). */
+fun timeOfDay(stored: String?): LocalTime? =
+    runCatching { LocalDateTime.parse(stored, STORED_DATE_TIME).toLocalTime() }.getOrNull()
+        ?.truncatedTo(java.time.temporal.ChronoUnit.MINUTES)
+        ?.takeIf { it != LocalTime.MIDNIGHT }
 
 /** The stored "yyyy-MM-dd" text of this day. */
 fun LocalDate.toIso(): String = format(ISO_DAY)

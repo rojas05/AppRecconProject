@@ -60,8 +60,10 @@ internal fun weekdayName(date: String): String =
     spanishFormat("EEEE", parseDay(date)).replaceFirstChar { it.titlecase(spanish) }
 
 /** "4:15 p. m." for a collection date "yyyy-MM-dd HH:mm:ss". */
-internal fun timeLabel(date: String): String =
-    DateTimeFormatter.ofPattern("h:mm a", spanish).format(LocalDateTime.parse(date, STORED_DATE_TIME))
+internal fun timeLabel(date: String): String = timeLabel(LocalDateTime.parse(date, STORED_DATE_TIME).toLocalTime())
+
+/** "7:45 a. m.": the 12-hour clock people read in Colombia. */
+internal fun timeLabel(time: java.time.LocalTime): String = DateTimeFormatter.ofPattern("h:mm a", spanish).format(time)
 
 /** Both ends of "Semana del %1$s al %2$s": "18" + "24 de noviembre", or "28 de noviembre" + "4 de diciembre" across months. */
 internal fun weekRange(start: String, end: String, dayMonthPattern: String): Pair<String, String> {

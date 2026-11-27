@@ -6,8 +6,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class DestinationsTest {
-    @Test fun `report reminder extra opens the calendar`() {
-        assertEquals(Calendar, destinationForExtra("analytics"))
+    @Test fun `report reminder extra opens Informes on Crear informe`() {
+        assertEquals(Reports(ReportsTab.Create), destinationForExtra("analytics"))
+    }
+
+    @Test fun `Informes opens on the calendar unless a tab is asked`() {
+        assertEquals(ReportsTab.Calendar, Reports().tab)
+        assertNotEquals(Reports(ReportsTab.Create), Reports())
     }
 
     @Test fun `unknown or missing extra is ignored`() {

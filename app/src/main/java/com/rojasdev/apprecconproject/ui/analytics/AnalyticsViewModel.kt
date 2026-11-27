@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
@@ -51,11 +52,11 @@ class AnalyticsViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val uiState: StateFlow<AnalyticsUiState> = combine(
-        selectedDate,
         month,
         getAnalyticsDataUseCase.observeDatesWithActivity(),
-        selectedDate.flatMapLatest { getAnalyticsDataUseCase.observeDailyData(it) }
-    ) { date, (year, monthOfYear), (collectionDates, workDates), data ->
+        // The date travels with its data, so the day panel never shows a new date over the old day's rows.
+        selectedDate.flatMapLatest { date -> getAnalyticsDataUseCase.observeDailyData(date).map { date to it } }
+    ) { (year, monthOfYear), (collectionDates, workDates), (date, data) ->
         AnalyticsUiState(
             selectedDate = date,
             currentMonth = monthOfYear,

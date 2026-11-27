@@ -1,7 +1,7 @@
 package com.rojasdev.apprecconproject.ui.main
 
 import java.time.LocalDate
-import com.rojasdev.apprecconproject.ui.Calendar
+import com.rojasdev.apprecconproject.ui.Reports
 import com.rojasdev.apprecconproject.ui.Destination
 import com.rojasdev.apprecconproject.ui.Help
 import com.rojasdev.apprecconproject.ui.Labor
@@ -160,7 +160,7 @@ fun MainContent(onNavigate: (Destination) -> Unit, uiState: MainUiState, adsRead
                     caption = stringResource(R.string.home_reports_caption),
                     icon = R.drawable.ic_calendar,
                     colors = RecconTheme.colors.accounting,
-                    onClick = { onNavigate(Calendar) },
+                    onClick = { onNavigate(Reports()) },
                     modifier = Modifier.weight(1f)
                 )
             }

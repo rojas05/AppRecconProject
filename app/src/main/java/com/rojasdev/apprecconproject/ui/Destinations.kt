@@ -11,8 +11,12 @@ sealed interface Destination
 @Serializable data object Recollection : Destination
 @Serializable data class CollectorDetail(val id: Int) : Destination
 @Serializable data object Labor : Destination
-@Serializable data object Calendar : Destination
-@Serializable data object Reports : Destination
+
+/** The two tabs of Informes, as in the legacy screen: the day calendar and the PDF/Excel report creator. */
+@Serializable enum class ReportsTab { Calendar, Create }
+
+/** Informes: one screen with both tabs; [tab] is the one it opens on. */
+@Serializable data class Reports(val tab: ReportsTab = ReportsTab.Calendar) : Destination
 @Serializable data object Settings : Destination
 @Serializable data object Prices : Destination
 @Serializable data object PriceHistory : Destination
@@ -28,6 +32,6 @@ object Routes {
 
 /** Maps the notification extra to a destination; unknown values are ignored. */
 fun destinationForExtra(route: String?): Destination? = when (route) {
-    Routes.REPORTS_CALENDAR -> Calendar
+    Routes.REPORTS_CALENDAR -> Reports(ReportsTab.Create) // the reminder asks to create the report history
     else -> null
 }
