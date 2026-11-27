@@ -82,3 +82,12 @@ internal fun InitialAvatar(name: String, size: Dp = 44.dp, filled: Boolean = fal
 
 @Composable
 internal fun moduleAccent(): Color = RecconTheme.colors.recollection.accent
+
+private val payDay = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.forLanguageTag("es-CO"))
+
+/** "lun 23 nov · 7:00 a. m." for a stored date-time; the time is left out when none is stored. */
+internal fun payDateTime(date: String): String {
+    val day = payDay.format(com.rojasdev.apprecconproject.domain.model.parseDay(date)).replace(".", "")
+    val time = com.rojasdev.apprecconproject.domain.model.timeOfDay(date)?.let { com.rojasdev.apprecconproject.ui.common.timeLabel(it) }
+    return if (time == null) day else "$day · $time"
+}

@@ -5,6 +5,9 @@ import com.rojasdev.apprecconproject.R
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.rojasdev.apprecconproject.domain.model.CollectionPayDetail
+import com.rojasdev.apprecconproject.domain.model.collectionPayDetail
+import kotlinx.coroutines.flow.map
 import com.rojasdev.apprecconproject.domain.model.PaidRow
 import com.rojasdev.apprecconproject.domain.model.PaidWeek
 import com.rojasdev.apprecconproject.domain.model.canDeleteCollector
@@ -142,6 +145,10 @@ class RecollectionViewModel @Inject constructor(
             feedback.update { it.copy(message = R.string.recollection_paid, allPaid = none) }
         }
     }
+
+    /** Unpaid collections of one collector for the pay confirmation, oldest first. */
+    fun payDetail(collectorId: Int): Flow<CollectionPayDetail> =
+        collectorRepository.observePendingCollections(collectorId).map(::collectionPayDetail)
 
     fun messageShown() = feedback.update { it.copy(message = null) }
 

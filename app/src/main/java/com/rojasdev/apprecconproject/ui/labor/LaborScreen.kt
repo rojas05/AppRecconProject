@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.ui.recollection.payDateTime
 import com.rojasdev.apprecconproject.domain.model.LaborRow
 import com.rojasdev.apprecconproject.domain.model.laborWorkerGroups
 import com.rojasdev.apprecconproject.domain.model.laborAmount
@@ -171,7 +172,7 @@ fun LaborScreen(
             onDismiss = { showAdd = false; editing = null; lockedWorker = null }
         )
     }
-    if (showPay) LaborPaySheet(rows = state.toPay, onPay = viewModel::pay, onDismiss = { showPay = false })
+    if (showPay) LaborPaySheet(rows = state.toPay, pending = state.pending, onPay = viewModel::pay, onDismiss = { showPay = false })
     if (showNoPrices) {
         AlertDialog(
             onDismissRequest = { showNoPrices = false },
@@ -263,7 +264,6 @@ private fun JornalIcon() {
 @Composable
 private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit) {
     val colors = RecconTheme.colors.labor
-    val dateFormat = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("es-CO")) }
     val groups = remember(state.pending, state.workers) { laborWorkerGroups(state.pending, state.workers.associate { it.id to it.name }) }
     LoadingEmptyContent(
         loading = state.isLoading,
@@ -308,10 +308,15 @@ private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFo
                             Column(Modifier.weight(1f)) {
                                 Text(row.activity, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
                                 Text(
+                                    payDateTime(row.date),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
                                     stringResource(
-                                        R.string.labor_entry_summary,
-                                        dateFormat.format(LocalDate.parse(row.date.take(10))).replace(".", ""),
-                                        pluralStringResource(R.plurals.labor_jornales, row.days, row.days)
+                                        R.string.labor_row_calc,
+                                        pluralStringResource(R.plurals.labor_jornales, row.days, row.days),
+                                        money(row.price.toDouble())
                                     ),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant

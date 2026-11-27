@@ -80,7 +80,7 @@
     <string name="recollection_delete_message">No tiene recolecciones por pagar. Saldrá de tu lista de recolectores y no se puede deshacer.</string>
     <string name="recollection_delete">Eliminar</string>
     <string name="recollection_all_paid_title">¡Recolección completada con éxito!</string>
-    <string name="recollection_all_paid_message">Generar nuevo informe.</string>
+    <string name="recollection_all_paid_message">Genera un nuevo informe.\nExplora el calendario de recolección.</string>
     <string name="recollection_go_reports">Ir a informes</string>
     <string name="recollection_price_missing">Configura primero el precio del kilo</string>
     <string name="recollection_deleted">Recolector eliminado</string>
@@ -97,7 +97,6 @@
     <!-- pay sheet -->
     <string name="pay_sheet_choose">Elige a quién vas a pagar</string>
     <string name="pay_sheet_confirm_title">¿Pagar a %1$s?</string>
-    <string name="pay_sheet_confirm_message">%1$s kg · Total a pagar %2$s</string>
 
     <!-- register sheet -->
     <string name="register_kg_title">Kilos recolectados</string>
@@ -148,7 +147,7 @@
     <string name="labor_no_prices_message">Para registrar un jornal necesitas al menos una actividad con su precio en Precios.</string>
     <string name="labor_go_settings">Ir a Precios</string>
     <string name="labor_all_paid_title">¡Jornales completados con éxito!</string>
-    <string name="labor_all_paid_message">Generar nuevo informe.</string>
+    <string name="labor_all_paid_message">Genera un nuevo informe.\nExplora el calendario de jornales.</string>
     <string name="labor_go_reports">Ir a informes</string>
     <string name="labor_back_home">Volver a inicio</string>
     <string name="labor_back_home_cd">Volver al inicio</string>
@@ -172,7 +171,6 @@
     <string name="labor_delete">Eliminar</string>
     <string name="labor_pay_choose">Elige a quién vas a pagar</string>
     <string name="labor_pay_confirm_title">¿Pagar a %1$s?</string>
-    <string name="labor_pay_confirm_message">%1$d jornales · Total a pagar %2$s</string>
     <string name="labor_worker_deleted">Trabajador eliminado</string>
     <string name="labor_added">¡Jornal agregado!</string>
     <string name="labor_updated">Jornal actualizado</string>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recollection_pay_feeding_yes">Con alimentación · $ %1$s/kg</string>
+    <string name="recollection_pay_feeding_no">Sin alimentación · $ %1$s/kg</string>
+    <string name="recollection_pay_ganado">Ganado %1$s</string>
+    <string name="recollection_pay_total_kg">Total recolectado %1$s kg</string>
+    <string name="recollection_pay_total">Total a pagar %1$s</string>
+</resources>

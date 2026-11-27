@@ -20,7 +20,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.flow.Flow
+import com.rojasdev.apprecconproject.domain.model.CollectionPayDetail
+import com.rojasdev.apprecconproject.domain.model.CollectionPayLine
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -39,7 +43,7 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+fun PaySheet(rows: List<PayRow>, detailFor: (Int) -> Flow<CollectionPayDetail>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.recollection
     var confirm by remember { mutableStateOf<PayRow?>(null) }
 
@@ -85,12 +89,49 @@ fun PaySheet(rows: List<PayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
         }
     }
     confirm?.let { row ->
+        val detail by remember(row.id) { detailFor(row.id) }
+            .collectAsState(initial = CollectionPayDetail(emptyList(), row.kg, row.total))
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.pay_sheet_confirm_title, row.name)) },
-            text = { Text(stringResource(R.string.pay_sheet_confirm_message, formatNumber(row.kg), money(row.total))) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyColumn(Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(detail.lines, key = { it.id }) { line -> PayLineRow(line) }
+                    }
+                    Text(stringResource(R.string.recollection_pay_total_kg, formatNumber(detail.kg)), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.recollection_pay_total, money(detail.total)),
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
+                    )
+                }
+            },
             confirmButton = { TextButton(onClick = { onPay(row.id); confirm = null }) { Text(stringResource(R.string.recollection_pay)) } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
+    }
+}
+
+/** Legacy viewHolderCancelCollection: feeding and price, kilos, and what the record earned ("Ganado"). */
+@Composable
+private fun PayLineRow(line: CollectionPayLine) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(payDateTime(line.date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+            Text(
+                stringResource(
+                    if (line.withFeeding) R.string.recollection_pay_feeding_yes else R.string.recollection_pay_feeding_no,
+                    formatNumber(line.price)
+                ),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.common_kg_value, formatNumber(line.kg)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(stringResource(R.string.recollection_pay_ganado, money(line.amount)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
     }
 }

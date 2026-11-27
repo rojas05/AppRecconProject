@@ -181,7 +181,7 @@ fun RecollectionScreen(
         NewCollectorSheet(onAdd = viewModel::addCollector, onDismiss = { showNew = false })
     }
     if (showPay) {
-        PaySheet(rows = state.toPay, onPay = viewModel::pay, onDismiss = { showPay = false })
+        PaySheet(rows = state.toPay, detailFor = viewModel::payDetail, onPay = viewModel::pay, onDismiss = { showPay = false })
     }
     LaunchedEffect(state.allPaid) { if (state.allPaid) showPay = false }
     if (state.allPaid) {

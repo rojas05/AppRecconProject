@@ -1,5 +1,8 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import com.rojasdev.apprecconproject.domain.model.LaborPayLine
+import com.rojasdev.apprecconproject.domain.model.laborPayDetail
+import com.rojasdev.apprecconproject.ui.recollection.payDateTime
 import com.rojasdev.apprecconproject.R
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -312,7 +315,7 @@ fun AddJornalSheet(
 /** "Pagar": workers with unpaid jornales; tapping one asks for confirmation (legacy alertCancelWork). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
+fun LaborPaySheet(rows: List<LaborPayRow>, pending: List<LaborRow>, onPay: (Int) -> Unit, onDismiss: () -> Unit) {
     val colors = RecconTheme.colors.labor
     var confirm by remember { mutableStateOf<LaborPayRow?>(null) }
 
@@ -353,12 +356,41 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
         }
     }
     confirm?.let { row ->
+        val detail = remember(row.workerId, pending) { laborPayDetail(pending.filter { it.workerId == row.workerId }) }
         AlertDialog(
             onDismissRequest = { confirm = null },
             title = { Text(stringResource(R.string.labor_pay_confirm_title, row.name)) },
-            text = { Text(stringResource(R.string.labor_pay_confirm_message, row.days, money(row.total))) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LazyColumn(Modifier.heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(detail.lines, key = { it.id }) { line -> LaborPayLineRow(line) }
+                    }
+                    Text(stringResource(R.string.labor_pay_total_days, detail.days), style = MaterialTheme.typography.bodyLarge)
+                    Text(
+                        stringResource(R.string.labor_pay_total, money(detail.total)),
+                        style = MaterialTheme.typography.titleSmall.copy(fontSize = 17.sp)
+                    )
+                }
+            },
             confirmButton = { TextButton(onClick = { onPay(row.workerId); confirm = null }) { Text(stringResource(R.string.labor_pay)) } },
             dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.common_cancel)) } }
         )
+    }
+}
+
+/** Legacy viewHolderCancelWork: when, task, price and jornales, and what the record earned ("Ganado"). */
+@Composable
+private fun LaborPayLineRow(line: LaborPayLine) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+            Text(payDateTime(line.date), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+            Text(stringResource(R.string.labor_pay_task, line.activity), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                stringResource(R.string.labor_row_calc, pluralStringResource(R.plurals.labor_jornales, line.days, line.days), money(line.price.toDouble())),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Text(stringResource(R.string.labor_pay_ganado, money(line.amount)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
     }
 }
