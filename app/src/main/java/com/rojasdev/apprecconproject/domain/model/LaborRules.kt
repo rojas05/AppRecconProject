@@ -54,3 +54,29 @@ fun laborPaidWeeks(rows: List<LaborRow>): List<LaborPaidWeek> =
             }.sortedByDescending { it.total }
         )
     }
+
+/** One worker's pending jornales (newest first) with their totals, as shown by the "Jornales" tab. */
+data class LaborWorkerGroup(
+    val workerId: Int,
+    val name: String,
+    val days: Int,
+    val total: Double,
+    val rows: List<LaborRow>
+)
+
+/**
+ * Pending jornales grouped per worker (legacy FragmentWork), workers with the most recent jornal first.
+ * Legacy listed every worker: the other [workers] (id to name) follow with no jornales, by name.
+ */
+fun laborWorkerGroups(pending: List<LaborRow>, workers: Map<Int, String> = emptyMap()): List<LaborWorkerGroup> {
+    val active = pending.groupBy { it.workerId }.map { (id, own) ->
+        val sorted = own.sortedWith(compareByDescending<LaborRow> { it.date }.thenByDescending { it.id })
+        val t = laborTotals(sorted)
+        LaborWorkerGroup(id, sorted.first().workerName, t.days, t.amount, sorted)
+    }.sortedWith(compareByDescending<LaborWorkerGroup> { it.rows.first().date }.thenBy { it.name })
+    val activeIds = active.mapTo(HashSet()) { it.workerId }
+    val idle = workers.filterKeys { it !in activeIds }
+        .map { (id, name) -> LaborWorkerGroup(id, name, 0, 0.0, emptyList()) }
+        .sortedBy { it.name }
+    return active + idle
+}

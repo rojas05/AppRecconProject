@@ -7,7 +7,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.rojasdev.apprecconproject.ui.Labor
 import com.rojasdev.apprecconproject.ui.Reports
-import com.rojasdev.apprecconproject.ui.Settings
+import com.rojasdev.apprecconproject.ui.Prices
 import com.rojasdev.apprecconproject.ui.receipt.openLaborReceipt
 
 /** Every Jornales route (V5, V6; V6 is a sheet over V5). Entry route: "labor". */
@@ -17,7 +17,7 @@ fun NavGraphBuilder.laborGraph(navController: NavHostController) {
         LaborScreen(
             onBack = dropUnlessResumed { navController.popBackStack() },
             onGoReports = dropUnlessResumed { navController.navigate(Reports) },
-            onGoSettings = dropUnlessResumed { navController.navigate(Settings) },
+            onGoPrices = dropUnlessResumed { navController.navigate(Prices) },
             onOpenReceipt = { id, week -> if (isResumed()) navController.openLaborReceipt(id, week) }
         )
     }

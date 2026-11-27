@@ -1,6 +1,7 @@
 package com.rojasdev.apprecconproject.ui.labor
 
 import com.rojasdev.apprecconproject.R
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -78,6 +79,7 @@ fun AddJornalSheet(
     workers: List<WorkerRow>,
     activities: List<PriceSetting>,
     editing: LaborRow?,
+    lockedWorkerId: Int? = null,
     subtitle: String,
     onAddWorker: (String) -> Unit,
     onDeleteWorker: (Int) -> Unit,
@@ -85,12 +87,13 @@ fun AddJornalSheet(
     onDismiss: () -> Unit
 ) {
     val colors = RecconTheme.colors.labor
-    var workerId by rememberSaveable { mutableStateOf(editing?.workerId) }
+    val fixed = editing != null || lockedWorkerId != null
+    var workerId by rememberSaveable { mutableStateOf(editing?.workerId ?: lockedWorkerId) }
     var activityId by rememberSaveable {
         mutableStateOf(activities.firstOrNull { it.id == editing?.priceId }?.id ?: activities.firstOrNull()?.id)
     }
     var days by rememberSaveable { mutableIntStateOf(editing?.days ?: 1) }
-    var picking by rememberSaveable { mutableStateOf(editing == null && workers.isEmpty()) }
+    var picking by rememberSaveable { mutableStateOf(!fixed) }
     var newName by rememberSaveable { mutableStateOf("") }
     var deleteFor by remember { mutableStateOf<WorkerRow?>(null) }
     var known by remember { mutableStateOf(workers.map { it.id }.toSet()) }
@@ -123,36 +126,14 @@ fun AddJornalSheet(
                         stringResource(if (editing == null) R.string.labor_sheet_add else R.string.labor_sheet_update),
                         style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp)
                     )
-                    Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-            }
-
-            Text(stringResource(R.string.labor_activity), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                activities.forEach { item ->
-                    val selected = item.id == activityId
-                    val reduced = LocalReducedMotion.current
-                    val chipColor by animateColorAsState(if (selected) colors.accent else MaterialTheme.colorScheme.background, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chip")
-                    val chipContent by animateColorAsState(if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chipContent")
-                    Surface(
-                        onClick = { activityId = item.id },
-                        shape = RoundedCornerShape(14.dp),
-                        color = chipColor,
-                        contentColor = chipContent,
-                        border = if (selected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) {
-                        Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                            Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
-                        }
-                    }
+                    Text(workerName ?: subtitle, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp), color = if (workerName != null) colors.onSoft else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             // Worker: fixed while editing (legacy), otherwise a field that opens the picker.
             Surface(
                 onClick = { picking = !picking },
-                enabled = editing == null,
+                enabled = !fixed,
                 shape = RoundedCornerShape(20.dp),
                 color = MaterialTheme.colorScheme.surface
             ) {
@@ -166,7 +147,7 @@ fun AddJornalSheet(
                         Text(stringResource(R.string.labor_worker), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         Text(workerName ?: stringResource(R.string.labor_pick_worker), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                     }
-                    if (editing == null) {
+                    if (!fixed) {
                         Icon(
                             if (picking) rememberVectorPainter(Icons.Default.ExpandLess) else painterResource(R.drawable.ic_chevron_forward),
                             contentDescription = stringResource(if (picking) R.string.labor_close_workers_cd else R.string.labor_pick_worker_cd),
@@ -175,7 +156,7 @@ fun AddJornalSheet(
                     }
                 }
             }
-            if (picking && editing == null) {
+            if (picking && !fixed) {
                 LazyColumn(Modifier.heightIn(max = 200.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(workers, key = { it.id }) { w ->
                         Row(Modifier.animateItem(), verticalAlignment = Alignment.CenterVertically) {
@@ -233,6 +214,28 @@ fun AddJornalSheet(
                         contentPadding = PaddingValues(0.dp),
                         modifier = Modifier.size(56.dp)
                     ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.labor_add_worker_cd)) }
+                }
+            }
+
+            Text(stringResource(R.string.labor_activity), style = MaterialTheme.typography.titleSmall.copy(fontSize = 14.sp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                activities.forEach { item ->
+                    val selected = item.id == activityId
+                    val reduced = LocalReducedMotion.current
+                    val chipColor by animateColorAsState(if (selected) colors.accent else MaterialTheme.colorScheme.background, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chip")
+                    val chipContent by animateColorAsState(if (selected) colors.onAccent else MaterialTheme.colorScheme.onBackground, motionSpec(reduced, Motion.Short, Motion.Standard), label = "chipContent")
+                    Surface(
+                        onClick = { activityId = item.id },
+                        shape = RoundedCornerShape(14.dp),
+                        color = chipColor,
+                        contentColor = chipContent,
+                        border = if (selected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                            Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                        }
+                    }
                 }
             }
 
@@ -337,7 +340,7 @@ fun LaborPaySheet(rows: List<LaborPayRow>, onPay: (Int) -> Unit, onDismiss: () -
                             Column(Modifier.weight(1f)) {
                                 Text(row.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                                 Text(
-                                    stringResource(R.string.labor_days_count, row.days),
+                                    pluralStringResource(R.plurals.labor_jornales, row.days, row.days),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )

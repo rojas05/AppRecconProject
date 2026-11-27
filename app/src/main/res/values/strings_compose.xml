@@ -144,11 +144,9 @@
     <string name="labor_empty">Anote el primer jornal del día para empezar.</string>
     <string name="labor_empty_paid">Aún no hay jornales pagados</string>
     <string name="labor_update_cd">Actualizar jornal de %1$s</string>
-    <string name="labor_row_summary">%1$s · %2$d · %3$s</string>
-    <string name="labor_days_count">%1$d jornales</string>
     <string name="labor_no_prices_title">Configura primero los precios</string>
-    <string name="labor_no_prices_message">Para registrar un jornal necesitas al menos una actividad con su precio en Configuración.</string>
-    <string name="labor_go_settings">Ir a Configuración</string>
+    <string name="labor_no_prices_message">Para registrar un jornal necesitas al menos una actividad con su precio en Precios.</string>
+    <string name="labor_go_settings">Ir a Precios</string>
     <string name="labor_all_paid_title">¡Jornales completados con éxito!</string>
     <string name="labor_all_paid_message">Generar nuevo informe.</string>
     <string name="labor_go_reports">Ir a informes</string>
@@ -156,7 +154,7 @@
     <string name="labor_back_home_cd">Volver al inicio</string>
     <string name="labor_sheet_add">Agregar jornal</string>
     <string name="labor_sheet_update">Actualizar jornal</string>
-    <string name="labor_activity">Actividad</string>
+    <string name="labor_activity">Precio del jornal</string>
     <string name="labor_worker">Trabajador</string>
     <string name="labor_pick_worker">Elige o añade uno</string>
     <string name="labor_close_workers_cd">Cerrar lista de trabajadores</string>
@@ -164,7 +162,7 @@
     <string name="labor_delete_cd">Eliminar a %1$s</string>
     <string name="labor_new_worker">Nuevo trabajador</string>
     <string name="labor_add_worker_cd">Añadir trabajador</string>
-    <string name="labor_days_title">Número de jornales</string>
+    <string name="labor_days_title">Jornales trabajados</string>
     <string name="labor_less_cd">Menos</string>
     <string name="labor_more_cd">Más</string>
     <string name="labor_days_price">%1$d · %2$s</string>

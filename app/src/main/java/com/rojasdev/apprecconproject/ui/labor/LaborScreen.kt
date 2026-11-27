@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui.labor
 
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -60,7 +62,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.LaborRow
-import com.rojasdev.apprecconproject.domain.model.groupByDay
+import com.rojasdev.apprecconproject.domain.model.laborWorkerGroups
 import com.rojasdev.apprecconproject.domain.model.laborAmount
 import androidx.compose.animation.AnimatedVisibility
 import com.rojasdev.apprecconproject.ui.components.EmptyState
@@ -69,7 +71,6 @@ import com.rojasdev.apprecconproject.ui.components.LoadingEmptyContent
 import com.rojasdev.apprecconproject.ui.components.fabEnter
 import com.rojasdev.apprecconproject.ui.components.fabExit
 import com.rojasdev.apprecconproject.ui.components.LoadingState
-import com.rojasdev.apprecconproject.ui.common.dayLabel
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.weekLabel
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
@@ -84,7 +85,7 @@ internal fun money(value: Double) = "$ ${formatNumber(value)}"
 fun LaborScreen(
     onBack: () -> Unit,
     onGoReports: () -> Unit,
-    onGoSettings: () -> Unit,
+    onGoPrices: () -> Unit,
     onOpenReceipt: (workerId: Int, weekStart: String) -> Unit,
     viewModel: LaborViewModel = hiltViewModel()
 ) {
@@ -93,6 +94,7 @@ fun LaborScreen(
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var showPay by rememberSaveable { mutableStateOf(false) }
     var showNoPrices by rememberSaveable { mutableStateOf(false) }
+    var lockedWorker by rememberSaveable { mutableStateOf<Int?>(null) }
     var editing by remember { mutableStateOf<LaborRow?>(null) }
     val snackbar = remember { SnackbarHostState() }
     val colors = RecconTheme.colors.labor
@@ -144,17 +146,18 @@ fun LaborScreen(
         Column(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
             LaborHeader(state, tab, onBack, onPay = { showPay = true })
             FadeThroughContent(tab) { current ->
-                if (current == 0) PendingList(state, onEdit = { editing = it }) else PaidList(state, onOpenReceipt)
+                if (current == 0) PendingList(state, onEdit = { editing = it }, onAddFor = { id -> if (state.activities.isEmpty()) showNoPrices = true else lockedWorker = id }) else PaidList(state, onOpenReceipt)
             }
         }
     }
 
-    if (showAdd || editing != null) {
+    if (showAdd || editing != null || lockedWorker != null) {
         val row = editing
         AddJornalSheet(
             workers = state.workers,
             activities = state.activities,
             editing = row,
+            lockedWorkerId = lockedWorker,
             subtitle = if (row == null) subtitle else "${row.workerName} · ${row.date.take(10)}",
             onAddWorker = viewModel::addWorker,
             onDeleteWorker = viewModel::deleteWorker,
@@ -163,8 +166,9 @@ fun LaborScreen(
                 else viewModel.updateJornal(row.id, days, activity)
                 showAdd = false
                 editing = null
+                lockedWorker = null
             },
-            onDismiss = { showAdd = false; editing = null }
+            onDismiss = { showAdd = false; editing = null; lockedWorker = null }
         )
     }
     if (showPay) LaborPaySheet(rows = state.toPay, onPay = viewModel::pay, onDismiss = { showPay = false })
@@ -173,7 +177,7 @@ fun LaborScreen(
             onDismissRequest = { showNoPrices = false },
             title = { Text(stringResource(R.string.labor_no_prices_title)) },
             text = { Text(stringResource(R.string.labor_no_prices_message)) },
-            confirmButton = { TextButton(onClick = { showNoPrices = false; onGoSettings() }) { Text(stringResource(R.string.labor_go_settings)) } },
+            confirmButton = { TextButton(onClick = { showNoPrices = false; onGoPrices() }) { Text(stringResource(R.string.labor_go_settings)) } },
             dismissButton = { TextButton(onClick = { showNoPrices = false }) { Text(stringResource(R.string.common_cancel)) } }
         )
     }
@@ -257,43 +261,64 @@ private fun JornalIcon() {
 }
 
 @Composable
-private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit) {
-    val today = remember { LocalDate.now() }
+private fun PendingList(state: LaborUiState, onEdit: (LaborRow) -> Unit, onAddFor: (Int) -> Unit) {
+    val colors = RecconTheme.colors.labor
+    val dateFormat = remember { DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("es-CO")) }
+    val groups = remember(state.pending, state.workers) { laborWorkerGroups(state.pending, state.workers.associate { it.id to it.name }) }
     LoadingEmptyContent(
         loading = state.isLoading,
-        empty = state.pending.isEmpty(),
+        empty = groups.isEmpty(),
         emptyContent = { EmptyState(R.drawable.ill_empty_labor, stringResource(R.string.labor_empty_title), message = stringResource(R.string.labor_empty)) }
     ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        groupByDay(state.pending).forEach { (day, rows) ->
-            item(key = "d$day") {
-                Text(dayLabel(day, today), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp, fontWeight = FontWeight.Bold), modifier = Modifier.animateItem())
-            }
-            items(rows, key = { it.id }) { row ->
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.animateItem().clickable(onClickLabel = stringResource(R.string.labor_update_cd, row.workerName)) { onEdit(row) }
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth().padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        JornalIcon()
+        items(groups, key = { it.workerId }) { group ->
+            Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.surface, modifier = Modifier.animateItem()) {
+                Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        InitialAvatar(group.name, size = 48.dp)
                         Column(Modifier.weight(1f)) {
-                            Text(row.activity, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                            Text(group.name, style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp, fontWeight = FontWeight.Bold))
                             Text(
-                                stringResource(R.string.labor_row_summary, row.workerName, row.days, money(row.price.toDouble())),
+                                if (group.rows.isEmpty()) stringResource(R.string.labor_worker_idle)
+                                else stringResource(R.string.labor_worker_summary, pluralStringResource(R.plurals.labor_jornales, group.days, group.days), money(group.total)),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Text(money(laborAmount(row.days, row.price)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
+                        Button(
+                            onClick = { onAddFor(group.workerId) },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.onAccent),
+                            contentPadding = PaddingValues(0.dp),
+                            modifier = Modifier.size(48.dp)
+                        ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = stringResource(R.string.labor_add_for_cd, group.name)) }
+                    }
+                    group.rows.forEach { row ->
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+                                .clickable(onClickLabel = stringResource(R.string.labor_update_cd, row.workerName)) { onEdit(row) }
+                                .heightIn(min = 48.dp).padding(horizontal = 4.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(row.activity, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                                Text(
+                                    stringResource(
+                                        R.string.labor_entry_summary,
+                                        dateFormat.format(LocalDate.parse(row.date.take(10))).replace(".", ""),
+                                        pluralStringResource(R.plurals.labor_jornales, row.days, row.days)
+                                    ),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Text(money(laborAmount(row.days, row.price)), style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                        }
                     }
                 }
             }
@@ -334,7 +359,7 @@ private fun PaidList(state: LaborUiState, onOpenReceipt: (Int, String) -> Unit) 
                         Column(Modifier.weight(1f)) {
                             Text(paid.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp))
                             Text(
-                                stringResource(R.string.labor_days_count, paid.days),
+                                pluralStringResource(R.plurals.labor_jornales, paid.days, paid.days),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
