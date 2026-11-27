@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="receipt_history">Historial por día</string>
+    <string name="receipt_day_label">%1$s %2$s</string>
+    <string name="receipt_row_collection">%1$s kg · %2$s · %3$s</string>
+    <string name="receipt_row_labor">%1$s · %2$s · %3$s</string>
+    <string name="receipt_row_times">× %1$s</string>
+    <string name="receipt_day_subtotal_kg">Día: %1$s kg</string>
+    <string name="receipt_total_kg">Total recolectado %1$s kg</string>
+    <string name="receipt_total_days">Total jornales %1$s</string>
+    <string name="receipt_total_earned">Total ganado</string>
+    <plurals name="receipt_jornales">
+        <item quantity="one">%1$d jornal</item>
+        <item quantity="other">%1$d jornales</item>
+    </plurals>
+</resources>

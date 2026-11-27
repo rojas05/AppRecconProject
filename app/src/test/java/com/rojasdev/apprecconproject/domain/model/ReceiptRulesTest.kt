@@ -48,6 +48,47 @@ class ReceiptRulesTest {
     }
 
     @Test
+    fun collectionHistoryIsPerDayAscendingWithSubtotals() {
+        val entries = listOf(
+            entry(1, 50.0, 700.0, "yes", "2026-11-25 09:00:00"),
+            entry(1, 100.0, 700.0, "yes", "2026-11-23 10:00:00"),
+            entry(1, 20.0, 900.0, "no", "2026-11-23 15:00:00"),
+            entry(1, 999.0, 700.0, "yes", "2026-11-22 10:00:00"), // previous week
+            entry(2, 80.0, 700.0, "yes", "2026-11-23 09:00:00") // other collector
+        )
+        val r = collectionReceipt(entries, 1, "2026-11-23", "p")!!
+        assertEquals(listOf("2026-11-23", "2026-11-25"), r.days.map { it.date })
+        val monday = r.days[0]
+        assertEquals(listOf(ReceiptRow("yes", 100.0, 700, 70000.0), ReceiptRow("no", 20.0, 900, 18000.0)), monday.rows)
+        assertEquals(120.0, monday.quantity, 0.001)
+        assertEquals(88000.0, monday.total, 0.001)
+        assertEquals(r.total, r.days.sumOf { it.total }, 0.001)
+        assertEquals(r.quantity, r.days.sumOf { it.quantity }, 0.001)
+    }
+
+    @Test
+    fun laborHistoryKeepsJornalesPerDay() {
+        val rows = listOf(
+            job(7, "Poda", 1, 60000, "2026-11-26 09:00:00"),
+            job(7, "Desyerbe", 3, 50000, "2026-11-23 09:00:00"),
+            job(7, "Poda", 2, 60000, "2026-11-23 11:00:00")
+        )
+        val r = laborReceipt(rows, 7, "2026-11-23", "p")!!
+        assertEquals(listOf("2026-11-23", "2026-11-26"), r.days.map { it.date })
+        assertEquals(listOf(ReceiptRow("Desyerbe", 3.0, 50000, 150000.0), ReceiptRow("Poda", 2.0, 60000, 120000.0)), r.days[0].rows)
+        assertEquals(5.0, r.days[0].quantity, 0.001)
+        assertEquals(330000.0, r.total, 0.001)
+        assertEquals(r.total, r.days.sumOf { it.total }, 0.001)
+    }
+
+    @Test
+    fun aSingleDayWeekHasOneDay() {
+        val r = collectionReceipt(listOf(entry(1, 10.0, 700.0, "yes", "2026-11-29 08:00:00")), 1, "2026-11-23", "p")!!
+        assertEquals(1, r.days.size)
+        assertEquals("2026-11-29", r.days[0].date)
+    }
+
+    @Test
     fun noPaymentInTheWeekGivesNoReceipt() {
         assertNull(collectionReceipt(emptyList(), 1, "2026-11-23", "p"))
         assertNull(laborReceipt(emptyList(), 1, "2026-11-23", "p"))

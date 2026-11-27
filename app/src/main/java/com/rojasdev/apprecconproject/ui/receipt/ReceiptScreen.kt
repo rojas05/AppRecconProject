@@ -3,6 +3,7 @@ package com.rojasdev.apprecconproject.ui.receipt
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,7 +42,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +60,8 @@ import com.rojasdev.apprecconproject.ui.common.compactMoney
 import com.rojasdev.apprecconproject.ui.common.formatNumber
 import com.rojasdev.apprecconproject.ui.common.shareFile
 import com.rojasdev.apprecconproject.ui.common.longDate
+import com.rojasdev.apprecconproject.ui.common.shortDay
+import com.rojasdev.apprecconproject.ui.common.weekdayName
 import com.rojasdev.apprecconproject.ui.common.weekRange
 import com.rojasdev.apprecconproject.ui.components.EmptyState
 import com.rojasdev.apprecconproject.ui.components.FadeThroughContent
@@ -151,27 +156,55 @@ private fun ReceiptSheet(r: Receipt, figure: Color) {
                 r.person
             )
             InfoRow(stringResource(R.string.receipt_week), weekRange(r.start, r.end, stringResource(R.string.common_day_month_pattern)).let { stringResource(R.string.report_period_range, it.first, it.second) })
-            r.lines.forEach { line ->
-                HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            if (r.kind == ReceiptKind.Collection) stringResource(if (line.label == "yes") R.string.report_feeding_yes else R.string.report_feeding_no) else line.label,
-                            fontFamily = Outfit, fontSize = 15.sp
-                        )
-                        val qty = if (r.kind == ReceiptKind.Collection) stringResource(R.string.common_kg_value, formatNumber(line.quantity))
-                        else stringResource(R.string.receipt_jornal_unit, line.quantity.toInt().toString())
-                        Text(
-                            stringResource(R.string.receipt_line_detail, qty, compactMoney(line.price.toDouble())),
-                            fontFamily = Outfit, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+            HorizontalDivider(Modifier.padding(top = 4.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                stringResource(R.string.receipt_history), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp,
+                color = figure, modifier = Modifier.padding(top = 12.dp, bottom = 4.dp)
+            )
+            r.days.forEachIndexed { i, day ->
+                val zebra = if (i % 2 == 0) MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f) else Color.Transparent
+                Column(Modifier.fillMaxWidth().background(zebra, RoundedCornerShape(12.dp)).padding(horizontal = 10.dp, vertical = 8.dp)) {
+                    Text(
+                        stringResource(R.string.receipt_day_label, weekdayName(day.date), shortDay(day.date)),
+                        fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 15.sp
+                    )
+                    day.rows.forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                if (r.kind == ReceiptKind.Collection)
+                                    stringResource(
+                                        R.string.receipt_row_collection, formatNumber(row.quantity),
+                                        stringResource(if (row.label == "yes") R.string.report_feeding_yes else R.string.report_feeding_no),
+                                        compactMoney(row.price.toDouble())
+                                    )
+                                else stringResource(
+                                    R.string.receipt_row_labor, row.label,
+                                    pluralStringResource(R.plurals.receipt_jornales, row.quantity.toInt(), row.quantity.toInt()),
+                                    compactMoney(row.price.toDouble())
+                                ),
+                                fontFamily = Outfit, fontSize = 14.sp, modifier = Modifier.weight(1f)
+                            )
+                            Text(compactMoney(row.total), fontFamily = Sora, fontSize = 14.sp, textAlign = TextAlign.End)
+                        }
                     }
-                    Text(compactMoney(line.total), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Row(Modifier.fillMaxWidth().padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            if (r.kind == ReceiptKind.Collection) stringResource(R.string.receipt_day_subtotal_kg, formatNumber(day.quantity))
+                            else pluralStringResource(R.plurals.receipt_jornales, day.quantity.toInt(), day.quantity.toInt()),
+                            fontFamily = Outfit, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = figure, modifier = Modifier.weight(1f)
+                        )
+                        Text(compactMoney(day.total), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = figure, textAlign = TextAlign.End)
+                    }
                 }
             }
-            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(R.string.receipt_total), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.weight(1f))
+            HorizontalDivider(Modifier.padding(top = 8.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                if (r.kind == ReceiptKind.Collection) stringResource(R.string.receipt_total_kg, formatNumber(r.quantity))
+                else stringResource(R.string.receipt_total_days, pluralStringResource(R.plurals.receipt_jornales, r.quantity.toInt(), r.quantity.toInt())),
+                fontFamily = Outfit, fontSize = 15.sp, modifier = Modifier.padding(top = 12.dp)
+            )
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.receipt_total_earned), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
                 Text(compactMoney(r.total), fontFamily = Sora, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = figure)
             }
             Row(Modifier.fillMaxWidth().padding(top = 18.dp), verticalAlignment = Alignment.CenterVertically) {

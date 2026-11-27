@@ -5,6 +5,15 @@ enum class ReceiptKind { Collection, Labor }
 /** One priced line: [label] is the feeding ("yes"/"no") for a collection or the activity for jornales; [quantity] is kg or jornales. */
 data class ReceiptLine(val label: String, val quantity: Double, val price: Int, val total: Double)
 
+/** One record of a day: [label] as in [ReceiptLine], [quantity] kg or jornales, [price] per unit, [total] its value. */
+data class ReceiptRow(val label: String, val quantity: Double, val price: Int, val total: Double)
+
+/** What a person did on one [date] ("yyyy-MM-dd") of the paid week, with the day's subtotals. */
+data class ReceiptDay(val date: String, val rows: List<ReceiptRow>) {
+    val quantity: Double get() = rows.sumOf { it.quantity }
+    val total: Double get() = rows.sumOf { it.total }
+}
+
 /** Payment of one person for one Monday-first week (V9). */
 data class Receipt(
     val kind: ReceiptKind,
@@ -13,7 +22,9 @@ data class Receipt(
     val end: String,
     val lines: List<ReceiptLine>,
     /** "yyyy-MM-dd HH:mm:ss": when the receipt was produced (no payment date is stored). */
-    val processedAt: String
+    val processedAt: String,
+    /** The full history of the week, one entry per day with records, ascending. */
+    val days: List<ReceiptDay> = emptyList()
 ) {
     val quantity: Double get() = lines.sumOf { it.quantity }
     val total: Double get() = lines.sumOf { it.total }
@@ -26,7 +37,10 @@ fun collectionReceipt(entries: List<CollectionEntry>, collectorId: Int, weekStar
     val lines = own.groupBy { it.feeding to it.price.toInt() }.map { (key, g) ->
         ReceiptLine(key.first, g.sumOf { it.kg }, key.second, g.sumOf { it.total })
     }.sortedByDescending { it.label }
-    return Receipt(ReceiptKind.Collection, own.first().collectorName, weekStart, weekEnd(weekStart), lines, processedAt)
+    val days = own.groupBy { it.date.take(10) }.toSortedMap().map { (date, g) ->
+        ReceiptDay(date, g.sortedBy { it.date }.map { ReceiptRow(it.feeding, it.kg, it.price.toInt(), it.total) })
+    }
+    return Receipt(ReceiptKind.Collection, own.first().collectorName, weekStart, weekEnd(weekStart), lines, processedAt, days)
 }
 
 /** Paid jornales of [workerId] in the week starting [weekStart], grouped by activity and price; null when none. */
@@ -36,7 +50,10 @@ fun laborReceipt(rows: List<LaborRow>, workerId: Int, weekStart: String, process
     val lines = own.groupBy { it.activity to it.price }.map { (key, g) ->
         ReceiptLine(key.first, g.sumOf { it.days }.toDouble(), key.second, g.sumOf { laborAmount(it.days, it.price) })
     }.sortedBy { it.label }
-    return Receipt(ReceiptKind.Labor, own.first().workerName, weekStart, weekEnd(weekStart), lines, processedAt)
+    val days = own.groupBy { it.date.take(10) }.toSortedMap().map { (date, g) ->
+        ReceiptDay(date, g.sortedBy { it.date }.map { ReceiptRow(it.activity, it.days.toDouble(), it.price, laborAmount(it.days, it.price)) })
+    }
+    return Receipt(ReceiptKind.Labor, own.first().workerName, weekStart, weekEnd(weekStart), lines, processedAt, days)
 }
 
 fun receiptFileName(receipt: Receipt): String =
