@@ -1,5 +1,11 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,7 +81,7 @@ internal fun PriceEditHost(edit: PriceEdit?, viewModel: PricesViewModel, onDismi
 }
 
 /** V18 · "Actualizar precio": same look as the first-run setup (colour band, big read-out, app keypad). */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss: () -> Unit, onSave: (String, Int) -> Unit) {
     var digits by remember { mutableStateOf("") }
@@ -84,6 +90,9 @@ private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss:
     val perKilo = current != null && current.kind != PriceKind.WORK
     val hasCurrent = current?.id != null
     val style = priceStyle(current?.kind ?: PriceKind.WORK)
+    val focus = LocalFocusManager.current
+    // One keyboard at a time: while the system keyboard types the activity name, it takes the keypad's place.
+    val showKeypad = !(nameEditable && WindowInsets.isImeVisible)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -114,7 +123,8 @@ private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss:
                         onValueChange = { name = it },
                         label = { Text(stringResource(R.string.prices_activity_hint)) },
                         singleLine = true,
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focus.clearFocus() }),
                         modifier = Modifier.fillMaxWidth()
                     )
                 } else {
@@ -131,8 +141,8 @@ private fun PriceSheet(current: PriceSetting?, nameEditable: Boolean, onDismiss:
                     )
                 }
                 Text(stringResource(R.string.prices_new_price), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                PriceDisplay(digits, style.accent, style.text, perKilo, selected = true)
-                PriceKeypad(digits, { digits = it }, style.accent)
+                PriceDisplay(digits, style.accent, style.text, perKilo, selected = true, onClick = { focus.clearFocus() })
+                if (showKeypad) PriceKeypad(digits, { digits = it }, style.accent)
                 Button(
                     onClick = { onSave(name, cost!!) },
                     enabled = cost != null && (!nameEditable || name.isNotBlank()),
