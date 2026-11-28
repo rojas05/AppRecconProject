@@ -41,18 +41,6 @@
             </intent-filter>
         </service>
 
-        <activity
-            android:name=".legacy.ActivityDetalleWork"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityWork"
-            android:theme="@style/Theme.AppRecconProject.work" />
-
-        <activity
-            android:name=".legacy.ActivityWork"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:theme="@style/Theme.AppRecconProject.work" />
-
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="com.rojasdev.apprecconproject.fileprovider"
@@ -63,30 +51,6 @@
                 android:resource="@xml/provider_paths" />
         </provider>
 
-        <activity
-            android:name=".legacy.ActivityRecolectionDetail"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityRecolection" />
-        <activity
-            android:name=".legacy.ActivitySettings"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule" />
-        <activity
-            android:name=".legacy.ActivityMainModule"
-            android:exported="false" />
-        <activity
-            android:name=".legacy.ActivityRecolection"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule" />
-        <activity
-            android:name=".legacy.ActivityInformes"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:theme="@style/Theme.AppRecconProject.informes">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
         <activity
             android:name=".AppActivity"
             android:exported="false"
