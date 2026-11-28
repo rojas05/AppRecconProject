@@ -243,8 +243,9 @@ fun AddJornalSheet(
                         border = if (selected) null else BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Box(Modifier.padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Column(Modifier.padding(horizontal = 16.dp, vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Text(item.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
+                            Text(money(item.cost.toDouble()), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = chipContent.copy(alpha = 0.8f))
                         }
                     }
                 }
