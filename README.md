@@ -1,75 +1,53 @@
 <p align="center">
-  <img src="app/src/main/res/mipmap-xxxhdpi/ic_reccon.png" alt="Reccon" width="110">
-</p>
-
-<h1 align="center">Reccon</h1>
-
-<p align="center">
-  <b>Recolección y contabilidad de café, desde el celular y sin internet.</b>
+  <img src="docs/screenshots/banner.png" alt="Reccon: la libreta de la cosecha de café, en el celular">
 </p>
 
 <p align="center">
   <a href="https://play.google.com/store/apps/details?id=com.rojasdev.apprecconproject">
-    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Disponible en Google Play" height="48">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Descargar en Google Play" height="60">
+  </a>
+  &nbsp;
+  <a href="https://github.com/JuanD-coder/Reccon-Project/releases/latest">
+    <img src="https://img.shields.io/badge/Descargar_APK-A60E18?style=for-the-badge&logo=android&logoColor=white" alt="Descargar el APK" height="60">
   </a>
 </p>
 
-Reccon registra a los recolectores de café, los kilos que recoge cada uno por día y los jornales por actividad,
-calcula lo que se debe pagar y genera informes en PDF. Todo queda guardado en el teléfono: funciona en la finca,
-sin señal. Nació en el corazón del campo para acercar la tecnología al sector agrario.
-
-## Capturas
-
 <p align="center">
-  <img src="docs/screenshots/01-inicio.png" alt="Inicio" width="200">
-  &nbsp;
-  <img src="docs/screenshots/02-recoleccion.png" alt="Recolección" width="200">
-  &nbsp;
-  <img src="docs/screenshots/03-agregar-jornal.png" alt="Agregar jornal" width="200">
-</p>
-<p align="center">
-  <img src="docs/screenshots/04-informes.png" alt="Informes" width="200">
-  &nbsp;
-  <img src="docs/screenshots/05-ajustes.png" alt="Ajustes" width="200">
-  &nbsp;
-  <img src="docs/screenshots/06-ayuda.png" alt="Ayuda" width="200">
+  <img src="https://img.shields.io/badge/gratis-FACC15?style=for-the-badge&labelColor=0F1C12" alt="Gratis">
+  <img src="https://img.shields.io/badge/sin_internet-065C19?style=for-the-badge&labelColor=0F1C12" alt="Sin internet">
+  <img src="https://img.shields.io/badge/Android_6.0+-A60E18?style=for-the-badge&labelColor=0F1C12" alt="Android 6.0 o superior">
 </p>
 
-## Qué hace
+<br>
 
-| Módulo | Para qué sirve |
-| --- | --- |
-| **Inicio** | Kilos recolectados hoy, lo pendiente por pagar, precio por kilo vigente y acceso a cada módulo. |
-| **Recolección** | Recolectores, kilos por día con o sin alimentación, detalle por persona y pago con comprobante. |
-| **Jornales** | Jornales por trabajador y actividad; cada actividad muestra su precio y Reccon calcula el total. |
-| **Informes** | Calendario de recolección y jornales, resumen semanal e informes en PDF para compartir. |
-| **Ajustes** | Precios por kilo y por jornal con su historial, tema claro u oscuro, ícono de la app y copia de seguridad. |
-| **Ayuda** | Soporte por WhatsApp, redes de Reccon y una guía corta de cada módulo. |
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><h1>☕</h1><b>Recolección</b><br><sub>Kilos de cada recolector, con o sin alimentación</sub></td>
+    <td align="center" width="25%"><h1>⛏️</h1><b>Jornales</b><br><sub>Días y actividad de cada trabajador</sub></td>
+    <td align="center" width="25%"><h1>💵</h1><b>Pagos</b><br><sub>Reccon calcula el total y da el comprobante</sub></td>
+    <td align="center" width="25%"><h1>📊</h1><b>Informes</b><br><sub>Calendario, PDF y Excel para compartir</sub></td>
+  </tr>
+</table>
 
-Detalles de uso: transiciones suaves entre pantallas (respetan la opción del sistema «Quitar animaciones»), avisos que
-se ocultan solos o al deslizarlos hacia un lado, y recordatorio semanal para crear el informe.
+<br>
 
-## Tecnología
+<table align="center">
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-inicio.png" width="220"><br><b>Inicio</b></td>
+    <td align="center"><img src="docs/screenshots/02-recoleccion.png" width="220"><br><b>Recolección</b></td>
+    <td align="center"><img src="docs/screenshots/03-agregar-jornal.png" width="220"><br><b>Jornales</b></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-informes.png" width="220"><br><b>Informes</b></td>
+    <td align="center"><img src="docs/screenshots/05-ajustes.png" width="220"><br><b>Ajustes</b></td>
+    <td align="center"><img src="docs/screenshots/06-ayuda.png" width="220"><br><b>Ayuda</b></td>
+  </tr>
+</table>
 
-- **Kotlin** y **Jetpack Compose** con Material 3 (la app viene de vistas XML; el paquete `legacy` guarda el
-  comportamiento original que la nueva interfaz respeta).
-- **Arquitectura limpia** por capas: `domain` (modelos y reglas), `data` (Room, exportación) y `ui` (pantallas y
-  ViewModels).
-- **Hilt** para inyección de dependencias, **Room** como base de datos local y **Navigation Compose** con rutas tipadas
-  (Kotlin Serialization).
-- **iText** para los PDF, **Firebase** (Analytics, Crashlytics, Messaging) y **AdMob** con el consentimiento de UMP.
-- `minSdk 23` · `targetSdk 36`.
+<p align="center">
+  🌗 Tema claro y oscuro &nbsp;·&nbsp; 🏷️ Historial de precios &nbsp;·&nbsp; 💾 Copia de seguridad &nbsp;·&nbsp; 💬 Ayuda por WhatsApp
+</p>
 
-## Compilar
-
-Requiere Android Studio reciente y JDK 17 o superior.
-
-```bash
-./gradlew :app:assembleDebug     # APK de depuración
-./gradlew :app:testDebugUnitTest # pruebas unitarias
-```
-
-## Documentación
-
-- [`docs/producto`](docs/producto/README.md): qué hace Reccon, identidad, diseños y plan.
-- [`docs/plans`](docs/plans): planes de la modernización.
+<p align="center">
+  <a href="https://reccon-web.vercel.app"><b>reccon-web.vercel.app</b></a>
+</p>

@@ -28,6 +28,8 @@ class LaborRepositoryImpl @Inject constructor(
 
     override suspend fun deleteWorker(id: Int) = recolectoresDao.deleteCollectorId(id)
 
+    override suspend fun renameWorker(id: Int, name: String) = recolectoresDao.updateCollectorName(id, name)
+
     override suspend fun getPendingWorkerIds(): List<Long> = workDao.getFkIdCollectors()
 
     override suspend fun getActivities(): List<PriceSetting> =

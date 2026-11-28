@@ -1,5 +1,6 @@
 package com.rojasdev.apprecconproject.ui
 
+import androidx.annotation.Keep
 import kotlinx.serialization.Serializable
 
 /** Type-safe navigation destinations (Navigation 2.8+). Marker so screens can pass "where to go" without a NavController. */
@@ -12,7 +13,11 @@ sealed interface Destination
 @Serializable data class CollectorDetail(val id: Int) : Destination
 @Serializable data object Labor : Destination
 
-/** The two tabs of Informes, as in the legacy screen: the day calendar and the PDF/Excel report creator. */
+/**
+ * The two tabs of Informes, as in the legacy screen: the day calendar and the PDF/Excel report creator.
+ * Kept from R8: Navigation finds a route enum by its class name, and the minified release crashed at launch without it.
+ */
+@Keep
 @Serializable enum class ReportsTab { Calendar, Create }
 
 /** Informes: one screen with both tabs; [tab] is the one it opens on. */

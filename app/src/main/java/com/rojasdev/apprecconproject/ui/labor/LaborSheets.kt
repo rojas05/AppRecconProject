@@ -94,6 +94,7 @@ fun AddJornalSheet(
     subtitle: String,
     onAddWorker: (String) -> Unit,
     onDeleteWorker: (Int) -> Unit,
+    onRenameWorker: (Int, String) -> Unit,
     onConfirm: (workerId: Int, days: Int, activity: PriceSetting) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -107,6 +108,7 @@ fun AddJornalSheet(
     var picking by rememberSaveable { mutableStateOf(!fixed) }
     var newName by rememberSaveable { mutableStateOf("") }
     var deleteFor by remember { mutableStateOf<WorkerRow?>(null) }
+    var renameFor by remember { mutableStateOf<WorkerRow?>(null) }
     var known by remember { mutableStateOf(workers.map { it.id }.toSet()) }
 
     // A worker just created from this sheet gets selected.
@@ -185,6 +187,9 @@ fun AddJornalSheet(
                                     InitialAvatar(w.name, size = 32.dp)
                                     Text(w.name, style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp))
                                 }
+                            }
+                            IconButton(onClick = { renameFor = w }, modifier = Modifier.size(48.dp)) {
+                                Icon(painterResource(R.drawable.ic_pencil), contentDescription = stringResource(R.string.labor_rename_cd, w.name))
                             }
                             if (!w.hasPending) {
                                 IconButton(onClick = { deleteFor = w }, modifier = Modifier.size(48.dp)) {
@@ -320,6 +325,27 @@ fun AddJornalSheet(
             },
             dismissLabel = stringResource(R.string.common_cancel)
         )
+    }
+    // Legacy ActivityDetalleWork "edit" menu: a misspelt worker can be renamed instead of deleted.
+    renameFor?.let { w ->
+        var name by rememberSaveable(w.id) { mutableStateOf(w.name) }
+        RecconDialog(
+            onDismissRequest = { renameFor = null },
+            title = stringResource(R.string.collector_detail_rename),
+            accent = colors.accent,
+            onAccent = colors.onAccent,
+            confirmLabel = stringResource(R.string.common_save),
+            confirmEnabled = name.isNotBlank(),
+            onConfirm = { onRenameWorker(w.id, name); renameFor = null },
+            dismissLabel = stringResource(R.string.common_cancel)
+        ) {
+            OutlinedTextField(
+                value = name, onValueChange = { name = it }, singleLine = true,
+                label = { Text(stringResource(R.string.collector_detail_worker_name)) },
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

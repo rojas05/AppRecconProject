@@ -176,6 +176,7 @@ fun LaborScreen(
             subtitle = if (row == null) subtitle else "${row.workerName} · ${row.date.take(10)}",
             onAddWorker = viewModel::addWorker,
             onDeleteWorker = viewModel::deleteWorker,
+            onRenameWorker = viewModel::renameWorker,
             onConfirm = { workerId, days, activity ->
                 if (row == null) viewModel.addJornal(workerId, days, activity)
                 else viewModel.updateJornal(row.id, days, activity)

@@ -165,6 +165,7 @@
     <string name="labor_close_workers_cd">Cerrar lista de trabajadores</string>
     <string name="labor_pick_worker_cd">Elegir trabajador</string>
     <string name="labor_delete_cd">Eliminar a %1$s</string>
+    <string name="labor_rename_cd">Cambiar el nombre de %1$s</string>
     <string name="labor_new_worker">Nuevo trabajador</string>
     <string name="labor_add_worker_cd">Añadir trabajador</string>
     <string name="labor_days_title">Jornales trabajados</string>
