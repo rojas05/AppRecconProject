@@ -6,6 +6,10 @@
   <a href="https://play.google.com/store/apps/details?id=com.rojasdev.apprecconproject">
     <img src="https://upload.wikimedia.org/wikipedia/commons/7/78/Google_Play_Store_badge_EN.svg" alt="Descargar en Google Play" height="60">
   </a>
+  &nbsp;
+  <a href="https://github.com/JuanD-coder/Reccon-Project/releases/latest">
+    <img src="https://img.shields.io/badge/Descargar_APK-A60E18?style=for-the-badge&logo=android&logoColor=white" alt="Descargar el APK" height="60">
+  </a>
 </p>
 
 <p align="center">
