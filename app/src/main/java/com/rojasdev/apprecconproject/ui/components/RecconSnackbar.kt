@@ -60,10 +60,16 @@ private val failureMessages = setOf(
     R.string.receipt_error,
     R.string.reports_error,
     R.string.reports_save_error,
-    R.string.settings_backup_failed
+    R.string.settings_backup_failed,
+    R.string.settings_restore_invalid,
+    R.string.settings_restore_damaged,
+    R.string.settings_restore_newer,
+    R.string.settings_restore_failed,
+    R.string.settings_delete_blocked,
+    R.string.settings_delete_failed
 )
 
-private val infoMessages = setOf(R.string.recollection_deleted, R.string.labor_worker_deleted)
+private val infoMessages = setOf(R.string.recollection_deleted, R.string.labor_worker_deleted, R.string.settings_delete_stopped)
 
 /** Decides the notice kind of a ViewModel message so ViewModels stay free of UI concerns. */
 fun noticeKindFor(@StringRes message: Int): NoticeKind = when (message) {

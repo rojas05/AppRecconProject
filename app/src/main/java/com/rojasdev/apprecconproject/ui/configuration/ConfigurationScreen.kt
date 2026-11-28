@@ -48,6 +48,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
+import com.rojasdev.apprecconproject.ui.components.RollingText
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Sora
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
+import kotlinx.coroutines.delay
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Box
@@ -66,12 +88,19 @@ import java.util.Locale
 fun ConfigurationScreen(
     onBack: () -> Unit,
     onOpenPrices: () -> Unit,
+    onDataDeleted: () -> Unit,
     viewModel: ConfigurationViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
     val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME), viewModel::exportBackup)
+    // A backup is a plain .db file with no registered MIME type, so any file may be picked; the restore checks it.
+    var pendingRestore by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pendingRestore = it }
+    var deleteStep by rememberSaveable { mutableStateOf(DeleteStep.NONE) }
+
+    LaunchedEffect(state.dataDeleted) { if (state.dataDeleted) onDataDeleted() }
 
     LaunchedEffect(state.message) {
         state.message?.let {
@@ -112,22 +141,126 @@ fun ConfigurationScreen(
             AppIconPicker()
 
             SettingsCard(stringResource(R.string.settings_data)) {
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Icon(painterResource(R.drawable.ic_backup), contentDescription = null, modifier = Modifier.size(24.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Spacer(Modifier.width(12.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.settings_backup), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                        Text(lastBackupLabel(state.lastBackupDate), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    Button(
-                        onClick = { backupLauncher.launch(backupFileName()) },
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary)
-                    ) { Text(stringResource(R.string.settings_backup_export)) }
+                DataRow(R.drawable.ic_backup, stringResource(R.string.settings_backup), lastBackupLabel(state.lastBackupDate), stringResource(R.string.settings_backup_export)) {
+                    backupLauncher.launch(backupFileName())
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DataRow(R.drawable.ic_download, stringResource(R.string.settings_restore), stringResource(R.string.settings_restore_hint), stringResource(R.string.settings_restore_import), outlined = true) {
+                    restoreLauncher.launch(arrayOf("*/*"))
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DataRow(R.drawable.ic_trash, stringResource(R.string.settings_delete_all), stringResource(R.string.settings_delete_all_hint), stringResource(R.string.settings_delete_all_action), danger = true) {
+                    viewModel.requestDeleteAll { deleteStep = DeleteStep.WARNING }
                 }
             }
         }
     }
-    LoadingOverlay(state.exporting, stringResource(R.string.settings_backup_saving))
+    LoadingOverlay(state.busy != null, state.busy?.let { stringResource(it) }.orEmpty())
+    }
+
+    pendingRestore?.let { uri ->
+        RecconDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = stringResource(R.string.settings_restore_confirm_title),
+            message = stringResource(R.string.settings_restore_confirm_message),
+            accent = MaterialTheme.colorScheme.primary,
+            onAccent = MaterialTheme.colorScheme.onPrimary,
+            art = DialogArt.Line(R.drawable.ic_download),
+            confirmLabel = stringResource(R.string.settings_restore_confirm),
+            onConfirm = { pendingRestore = null; viewModel.restoreBackup(uri) },
+            dismissLabel = stringResource(R.string.common_cancel)
+        )
+    }
+    when (deleteStep) {
+        DeleteStep.NONE -> Unit
+        DeleteStep.WARNING -> RecconDialog(
+            onDismissRequest = { deleteStep = DeleteStep.NONE },
+            title = stringResource(R.string.settings_delete_title),
+            message = stringResource(R.string.settings_delete_message),
+            accent = MaterialTheme.colorScheme.error,
+            onAccent = MaterialTheme.colorScheme.onError,
+            art = DialogArt.Line(R.drawable.ic_alert),
+            confirmLabel = stringResource(R.string.settings_delete_confirm),
+            onConfirm = { deleteStep = DeleteStep.COUNTDOWN },
+            dismissLabel = stringResource(R.string.common_cancel)
+        )
+        DeleteStep.COUNTDOWN -> DeleteCountdown(
+            onFinished = { deleteStep = DeleteStep.NONE; viewModel.deleteAll() },
+            onStop = { deleteStep = DeleteStep.NONE; viewModel.deleteStopped() }
+        )
+    }
+}
+
+private enum class DeleteStep { NONE, WARNING, COUNTDOWN }
+
+/** Legacy alertCountDown: 20 s to change your mind; «Detener» (or back) cancels, zero deletes. */
+private const val DELETE_COUNTDOWN_SECONDS = 20
+
+@Composable
+private fun DeleteCountdown(onFinished: () -> Unit, onStop: () -> Unit) {
+    var left by rememberSaveable { mutableIntStateOf(DELETE_COUNTDOWN_SECONDS) }
+    LaunchedEffect(Unit) {
+        while (left > 0) {
+            delay(1_000)
+            left--
+        }
+        onFinished()
+    }
+    val danger = MaterialTheme.colorScheme.error
+    val progress by animateFloatAsState(
+        left / DELETE_COUNTDOWN_SECONDS.toFloat(),
+        motionSpec(LocalReducedMotion.current, 1_000, LinearEasing),
+        label = "countdown"
+    )
+    RecconDialog(
+        onDismissRequest = onStop,
+        title = stringResource(R.string.settings_delete_countdown_title),
+        message = stringResource(R.string.settings_delete_countdown_message),
+        accent = danger,
+        onAccent = MaterialTheme.colorScheme.onError,
+        confirmLabel = null,
+        onConfirm = {},
+        dismissLabel = stringResource(R.string.settings_delete_stop),
+        dismissOnOutside = false
+    ) {
+        Box(Modifier.size(132.dp).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxSize(),
+                color = danger,
+                trackColor = danger.copy(alpha = 0.15f),
+                strokeWidth = 8.dp
+            )
+            RollingText("$left", TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 44.sp), danger)
+        }
+    }
+}
+
+/** One line of the Datos card: icon, title and hint, and its action button (filled, outlined or in the alert tone). */
+@Composable
+private fun DataRow(
+    @DrawableRes icon: Int,
+    title: String,
+    hint: String,
+    action: String,
+    outlined: Boolean = false,
+    danger: Boolean = false,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp), tint = if (danger) scheme.error else scheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = if (danger) scheme.error else scheme.onSurface)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        when {
+            danger -> OutlinedButton(onClick = onClick, border = BorderStroke(1.5.dp, scheme.error), colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.error)) { Text(action) }
+            outlined -> OutlinedButton(onClick = onClick, border = BorderStroke(1.5.dp, scheme.primary), colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary)) { Text(action) }
+            else -> Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) { Text(action) }
+        }
     }
 }
 

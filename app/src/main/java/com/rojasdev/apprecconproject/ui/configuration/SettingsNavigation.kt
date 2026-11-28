@@ -16,7 +16,9 @@ fun NavGraphBuilder.settingsGraph(navController: NavHostController) {
     composable<Settings> {
         ConfigurationScreen(
             onBack = dropUnlessResumed { navController.popBackStack() },
-            onOpenPrices = dropUnlessResumed { navController.navigate(Prices) }
+            onOpenPrices = dropUnlessResumed { navController.navigate(Prices) },
+            // Prices are gone too: back to the first run, with nothing left behind it.
+            onDataDeleted = { navController.navigate(Welcome) { popUpTo(navController.graph.id) { inclusive = true } } }
         )
     }
     composable<PriceSetup> {

@@ -32,6 +32,8 @@ class AppPreferencesRepositoryImpl @Inject constructor(
 
     override fun clearCollectorAvatar(collectorId: Int) = saveAvatars(_avatars.value - collectorId)
 
+    override fun clearCollectorAvatars() = saveAvatars(emptyMap())
+
     private fun saveAvatars(map: Map<Int, CollectorAvatar>) {
         prefs.edit { putString(KEY_AVATARS, encodeCollectorAvatars(map)) }
         _avatars.value = map
