@@ -141,9 +141,9 @@ class ActivityRecolection : androidx.appcompat.app.AppCompatActivity() {
         ).show(supportFragmentManager, "dialog")
     }
 
-    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) {
+    private fun insertRecolector(recolector: com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) {
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityRecolection).RecolectoresDao().add(recolector)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityRecolection).RecolectoresDao().add(recolector)
         }
     }
 

@@ -27,19 +27,19 @@ class generateYearPDF(
         fun generatePdfN(uri: Uri){
             CoroutineScope(Dispatchers.IO).launch {
                 val query1 =
-                    com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfo("${dateYear}%", "yes")
+                    com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfo("${dateYear}%", "yes")
                 val query2 =
-                    com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfo("${dateYear}%", "no")
-                val yesAlimentTotal = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao()
+                    com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfo("${dateYear}%", "no")
+                val yesAlimentTotal = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao()
                     .getTotalPdf("${dateYear}%", "yes")
                 val noAlimentTotal =
-                    com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao().getTotalPdf("${dateYear}%", "no")
+                    com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao().getTotalPdf("${dateYear}%", "no")
                 val queryWork =
-                    com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfoWork("${dateYear}%")
+                    com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao().getPdfInfoWork("${dateYear}%")
                 val workTotal =
-                    com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).RecolectoresDao().getTotalPdfWork("${dateYear}%")
-                val active = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).SettingDao().getAlimentState("active")
-                val archive = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(context).SettingDao().getAlimentState("archived")
+                    com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).RecolectoresDao().getTotalPdfWork("${dateYear}%")
+                val active = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).SettingDao().getAlimentState("active")
+                val archive = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(context).SettingDao().getAlimentState("archived")
                 launch(Dispatchers.Main) {
                     generatePDF(
                         titlePdf,

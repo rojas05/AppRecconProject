@@ -14,9 +14,9 @@ class viewHolderCvCollectionTotal( var view: View): RecyclerView.ViewHolder(view
 
     @SuppressLint("ResourceAsColor", "SetTextI18n")
     fun render(
-        item: com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector,
+        item: com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector,
         color: Int?,
-        onClickListener: (com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector) -> Unit
+        onClickListener: (com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector) -> Unit
     ){
         binding.cv.animation = AnimationUtils.loadAnimation(view.context, R.anim.recycler_transition)
         binding.tvNameCollector.text = item.name_recolector

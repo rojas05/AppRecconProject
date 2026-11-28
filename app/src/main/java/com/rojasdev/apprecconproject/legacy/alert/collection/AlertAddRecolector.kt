@@ -19,7 +19,7 @@ import com.rojasdev.apprecconproject.legacy.controller.customSnackBar
 import com.rojasdev.apprecconproject.legacy.controller.keyLIstener
 import com.rojasdev.apprecconproject.legacy.controller.requireInput
 import com.rojasdev.apprecconproject.legacy.controller.textListener
-import com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity
+import com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity
 import com.rojasdev.apprecconproject.databinding.AlertRecolectonBinding
 
 class alertAddRecolector(

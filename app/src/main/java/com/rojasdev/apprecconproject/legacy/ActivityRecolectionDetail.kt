@@ -14,8 +14,8 @@ class ActivityRecolectionDetail : androidx.appcompat.app.AppCompatActivity() {
 
     lateinit var binding: ActivityRecolectionDetailBinding
     private lateinit var adapter: com.rojasdev.apprecconproject.legacy.adapters.adapterRvRecolection
-    private lateinit var collectionUpdate: List<com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection>
-    private lateinit var collectionTotal: List<com.rojasdev.apprecconproject.legacy.data.dataModel.collecionTotalCollector>
+    private lateinit var collectionUpdate: List<com.rojasdev.apprecconproject.data.local.model.collectorCollection>
+    private lateinit var collectionTotal: List<com.rojasdev.apprecconproject.data.local.model.collecionTotalCollector>
     private var idCollector: Int? = null
     private var userName: String? = null
 
@@ -39,9 +39,9 @@ class ActivityRecolectionDetail : androidx.appcompat.app.AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun getRecollection(idCollector: Int) {
         CoroutineScope(Dispatchers.IO).launch{
-            val collection= com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecolectoresDao().getCollectorAndCollection("active",idCollector)
+            val collection= com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecolectoresDao().getCollectorAndCollection("active",idCollector)
 
-            val totalRecolection = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecolectoresDao().getCollectorAndCollectionTotal(idCollector)
+            val totalRecolection = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecolectoresDao().getCollectorAndCollectionTotal(idCollector)
             launch(Dispatchers.Main) {
                 collectionUpdate = listOf(collection[0])
                 collectionTotal = listOf(totalRecolection[0])
@@ -63,7 +63,7 @@ class ActivityRecolectionDetail : androidx.appcompat.app.AppCompatActivity() {
         }
     }
 
-    private fun alertUpdateRecollection(it: com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection, idCollector: Int){
+    private fun alertUpdateRecollection(it: com.rojasdev.apprecconproject.data.local.model.collectorCollection, idCollector: Int){
         com.rojasdev.apprecconproject.legacy.alert.collection.alertCollectionUpdate(
             it.PK_ID_Recoleccion,
             idCollector,
@@ -75,9 +75,9 @@ class ActivityRecolectionDetail : androidx.appcompat.app.AppCompatActivity() {
         }.show(supportFragmentManager,"dialog")
     }
 
-    private fun updateCollection(it: com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity, idCollector: Int) {
+    private fun updateCollection(it: com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity, idCollector: Int) {
         CoroutineScope(Dispatchers.IO).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecollectionDao().updateCollection(it.ID!!,it.date,it.collector,it.total,it.setting)
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityRecolectionDetail).RecollectionDao().updateCollection(it.ID!!,it.date,it.collector,it.total,it.setting)
             launch(Dispatchers.Main){
                 getRecollection(idCollector)
                 com.rojasdev.apprecconproject.legacy.controller.customSnackBar.showCustomSnackBar(binding.rvRecolections,getString(
@@ -105,7 +105,7 @@ class ActivityRecolectionDetail : androidx.appcompat.app.AppCompatActivity() {
             false
         ) {
             CoroutineScope(Dispatchers.IO).launch {
-                com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                     this@ActivityRecolectionDetail
                 ).RecolectoresDao().updateCollectorName(it.id!!, it.name)
                 launch(Dispatchers.Main) {

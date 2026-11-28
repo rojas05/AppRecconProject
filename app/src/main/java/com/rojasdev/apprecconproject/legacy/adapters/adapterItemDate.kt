@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rojasdev.apprecconproject.R
 
 class adapterItemDate(
-        private var itemDetail: List<com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector>
+        private var itemDetail: List<com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector>
     ) :RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderItemDate>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderItemDate {

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="labor_jornales">
+        <item quantity="one">%1$d jornal</item>
+        <item quantity="other">%1$d jornales</item>
+    </plurals>
+    <string name="labor_worker_summary">%1$s · %2$s</string>
+    <string name="labor_worker_idle">Sin jornales pendientes</string>
+    <string name="labor_row_calc">%1$s × %2$s</string>
+    <string name="labor_pay_task">Tarea realizada: %1$s</string>
+    <string name="labor_pay_ganado">Ganado %1$s</string>
+    <string name="labor_pay_total_days">Jornales trabajados %1$d</string>
+    <string name="labor_pay_total">Total a pagar %1$s</string>
+    <string name="labor_add_for_cd">Agregar jornal a %1$s</string>
+    <string name="labor_empty_add">Agregar jornal</string>
+    <string name="labor_empty_see">Ver jornales</string>
+    <string name="labor_invoice_days">Jornales trabajados</string>
+    <string name="labor_invoice_total">Total a pagar</string>
+</resources>

@@ -21,7 +21,10 @@ fun RecconTheme(
     val colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme
     val recconColors = if (darkTheme) DarkRecconColors else LightRecconColors
 
-    CompositionLocalProvider(LocalRecconColors provides recconColors) {
+    CompositionLocalProvider(
+        LocalRecconColors provides recconColors,
+        LocalReducedMotion provides rememberReducedMotion()
+    ) {
         MaterialTheme(
             colorScheme = colorScheme,
             typography = RecconTypography,

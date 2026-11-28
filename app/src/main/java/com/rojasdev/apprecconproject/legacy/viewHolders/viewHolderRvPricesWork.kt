@@ -14,8 +14,8 @@ class viewHolderRvPricesWork( var view: View): RecyclerView.ViewHolder(view) {
 
     @SuppressLint("ResourceAsColor", "SetTextI18n")
     fun render(
-        item: com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity,
-        onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) -> Unit,
+        item: com.rojasdev.apprecconproject.data.local.entity.SettingEntity,
+        onClickListener: (com.rojasdev.apprecconproject.data.local.entity.SettingEntity) -> Unit,
     ){
         binding.lyItem.animation = AnimationUtils.loadAnimation(view.context, R.anim.recycler_transition)
 

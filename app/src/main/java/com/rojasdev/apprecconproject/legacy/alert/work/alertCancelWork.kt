@@ -14,8 +14,8 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.databinding.AlertCancelCollectionBinding
 
 class alertCancelWork(
-    private var collectionTotal: List<com.rojasdev.apprecconproject.legacy.data.dataModel.workTotalCollector>,
-    val collection: List<com.rojasdev.apprecconproject.legacy.data.dataModel.workMen>,
+    private var collectionTotal: List<com.rojasdev.apprecconproject.data.local.model.workTotalCollector>,
+    val collection: List<com.rojasdev.apprecconproject.data.local.model.workMen>,
     var onClickListener: (Int) -> Unit
 ): androidx.fragment.app.DialogFragment() {
     private lateinit var adapter: com.rojasdev.apprecconproject.legacy.adapters.adapterRvCancelWork

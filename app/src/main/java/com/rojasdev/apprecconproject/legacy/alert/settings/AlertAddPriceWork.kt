@@ -14,7 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class alertAddPriceWork(
-    val onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) -> Unit,
+    val onClickListener: (com.rojasdev.apprecconproject.data.local.entity.SettingEntity) -> Unit,
     val finished: (Boolean) -> Unit
 ) : androidx.fragment.app.DialogFragment() {
     private lateinit var binding: AlertPricesWorkBinding
@@ -45,7 +45,7 @@ class alertAddPriceWork(
         val priceWork = binding.price.text.toString()
         val nameWork = binding.nameWork.text.toString()
         CoroutineScope(Dispatchers.IO).launch {
-            val count = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).SettingDao().getPriceWorkCount()
+            val count = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).SettingDao().getPriceWorkCount()
             val remainingAttempts = 5 - count
             launch(Dispatchers.Main) {
                 if (count >= 5) {
@@ -53,7 +53,7 @@ class alertAddPriceWork(
                     dismiss()
                 } else {
                     val addUser =
-                        com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity(
+                        com.rojasdev.apprecconproject.data.local.entity.SettingEntity(
                             null,
                             nameWork,
                             priceWork.toInt(),

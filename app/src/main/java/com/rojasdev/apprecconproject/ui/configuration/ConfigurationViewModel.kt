@@ -1,87 +1,74 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
+import com.rojasdev.apprecconproject.ui.common.atLeast
+import android.content.Context
+import android.net.Uri
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.rojasdev.apprecconproject.legacy.data.dao.SettingDao
-import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
-import com.rojasdev.apprecconproject.legacy.controller.dateFormat
+import com.rojasdev.apprecconproject.domain.model.toIso
+import com.rojasdev.apprecconproject.R
+import com.rojasdev.apprecconproject.domain.model.ThemeMode
+import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
+import com.rojasdev.apprecconproject.domain.repository.BackupRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
 import javax.inject.Inject
 
 data class ConfigurationUiState(
-    val priceYesAliment: SettingEntity? = null,
-    val priceNoAliment: SettingEntity? = null,
-    val workPrices: List<SettingEntity> = emptyList(),
-    val archivedPrices: List<SettingEntity> = emptyList(),
-    val canAddWorkPrice: Boolean = true,
-    val isLoading: Boolean = false
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    /** "yyyy-MM-dd" of the last backup, null if none. */
+    val lastBackupDate: String? = null,
+    @StringRes val message: Int? = null,
+    val exporting: Boolean = false
 )
 
+/** V10: theme, backup and the message of the last action (prices live in [PricesViewModel]). */
 @HiltViewModel
 class ConfigurationViewModel @Inject constructor(
-    private val settingDao: SettingDao
+    @ApplicationContext private val context: Context,
+    private val preferences: AppPreferencesRepository,
+    private val backup: BackupRepository
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(ConfigurationUiState())
-    val uiState: StateFlow<ConfigurationUiState> = _uiState
+    private val message = MutableStateFlow<Int?>(null)
+    private val exporting = MutableStateFlow(false)
 
-    init {
-        loadData()
+    val uiState: StateFlow<ConfigurationUiState> = combine(
+        preferences.themeMode, preferences.lastBackupMillis, message, exporting
+    ) { theme, last, msg, busy ->
+        ConfigurationUiState(theme, last?.let { Instant.ofEpochMilli(it).atZone(ZoneId.systemDefault()).toLocalDate().toIso() }, msg, busy)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ConfigurationUiState(preferences.themeMode.value))
+
+    fun setTheme(mode: ThemeMode) = preferences.setThemeMode(mode)
+
+    fun messageShown() {
+        message.value = null
     }
 
-    fun loadData() {
+    /** Copies the database to the document the user picked with SAF. */
+    fun exportBackup(destination: Uri?) {
+        if (destination == null) return
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
-            
-            val yes = settingDao.getAliment("yes").firstOrNull()
-            val no = settingDao.getAliment("no").firstOrNull()
-            val work = settingDao.getPriceWork()
-            val archived = settingDao.getAlimentArchived()
-            val workCount = settingDao.getPriceWorkCount()
-
-            _uiState.value = ConfigurationUiState(
-                priceYesAliment = yes,
-                priceNoAliment = no,
-                workPrices = work,
-                archivedPrices = archived,
-                canAddWorkPrice = workCount <= 6,
-                isLoading = false
-            )
-        }
-    }
-
-    fun updatePrice(currentSetting: SettingEntity, newCost: Int) {
-        viewModelScope.launch {
-            // 1. Archive current
-            settingDao.updateConfig(currentSetting.Id, "archived")
-            
-            // 2. Insert new active
-            val newSetting = SettingEntity(
-                null,
-                currentSetting.feeding,
-                newCost,
-                "active",
-                dateFormat.main()
-            )
-            settingDao.insertConfig(newSetting)
-            loadData()
-        }
-    }
-
-    fun addWorkPrice(activityName: String, cost: Int) {
-        viewModelScope.launch {
-            val newSetting = SettingEntity(
-                null,
-                activityName,
-                cost,
-                "active",
-                dateFormat.main()
-            )
-            settingDao.insertConfig(newSetting)
-            loadData()
+            exporting.value = true
+            message.value = try {
+                atLeast {
+                    val out = context.contentResolver.openOutputStream(destination, "w") ?: error("no stream")
+                    out.use { backup.exportTo(it) }
+                }
+                R.string.settings_backup_done
+            } catch (e: Exception) {
+                R.string.settings_backup_failed
+            }
+            exporting.value = false
         }
     }
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="reports_tab_calendar">Calendario</string>
+    <string name="reports_tab_create">Crear informe</string>
+    <string name="reports_calendar_create_cta">Crear informe de esta semana</string>
+    <string name="reports_day_collected_total">Total recolectado %1$s kg</string>
+    <string name="reports_day_labor_total">Jornales trabajados %1$s</string>
+    <string name="reports_day_paid_total">Total ganado %1$s</string>
+    <string name="reports_row_kg_price">%1$s kg · %2$s por kilo</string>
+    <plurals name="reports_row_jornales">
+        <item quantity="one">%1$d jornal · %2$s cada uno</item>
+        <item quantity="other">%1$d jornales · %2$s cada uno</item>
+    </plurals>
+    <string name="report_col_status">Estado</string>
+    <string name="report_status_paid">Pagado</string>
+    <string name="report_status_pending">Por pagar</string>
+    <string name="report_subtotal_feeding">SUBTOTAL %1$s</string>
+    <string name="report_feeding_short_yes">con alim.</string>
+    <string name="report_feeding_short_no">sin alim.</string>
+    <string name="report_pdf_labor_month">Jornales del mes</string>
+    <string name="report_pdf_labor_year">Jornales del año</string>
+    <string name="reports_open_cta">Abrir</string>
+    <string name="reports_open_row_label">Abrir informe</string>
+    <string name="reports_open_action">Abrir</string>
+    <string name="reports_no_excel_app">No hay una app para abrir Excel en este teléfono. Puedes compartirlo.</string>
+    <string name="reports_title_weekly">Informe semanal · %1$s al %2$s</string>
+    <string name="reports_title_monthly">Informe mensual · %1$s</string>
+    <string name="reports_title_annual">Informe anual · %1$s</string>
+    <string name="reports_type_pdf">PDF</string>
+    <string name="reports_type_excel">Excel</string>
+    <string name="reports_viewer_page">Página %1$d de %2$d</string>
+    <string name="reports_viewer_error">No se pudo abrir el informe. Es posible que ya no exista.</string>
+    <string name="reports_viewer_loading">Abriendo informe…</string>
+    <string name="reports_creating">Creando informe…</string>
+    <string name="calendar_show_week">Ver semana</string>
+    <string name="calendar_show_month">Ver mes</string>
+    <string name="calendar_previous_week">Semana anterior</string>
+    <string name="calendar_next_week">Semana siguiente</string>
+    <string name="calendar_day_collection">%1$d, con recolección</string>
+    <string name="calendar_day_labor">%1$d, con jornales</string>
+    <string name="calendar_day_both">%1$d, con recolección y jornales</string>
+</resources>

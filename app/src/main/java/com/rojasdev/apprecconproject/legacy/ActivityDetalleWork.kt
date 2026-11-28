@@ -17,7 +17,7 @@ class ActivityDetalleWork : androidx.appcompat.app.AppCompatActivity() {
     private lateinit var adapter: com.rojasdev.apprecconproject.legacy.adapters.adapterRvWork
     private var idCollector: Int? = null
     private var userName: String? = null
-    private var prices: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>? = null
+    private var prices: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         binding = ActivityRecolectionDetailBinding.inflate(layoutInflater)
@@ -45,10 +45,10 @@ class ActivityDetalleWork : androidx.appcompat.app.AppCompatActivity() {
 
     private fun getRecollection(idCollector: Int) {
         CoroutineScope(Dispatchers.IO).launch{
-            val work = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getWorkIdMen(idCollector)
-            val totalRecolection = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getTotalDayWork(idCollector)
-            val totalMoneyWork = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getTotalMoney(idCollector)
-            prices = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).SettingDao().getPriceWorkState("active")
+            val work = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getWorkIdMen(idCollector)
+            val totalRecolection = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getTotalDayWork(idCollector)
+            val totalMoneyWork = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().getTotalMoney(idCollector)
+            prices = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).SettingDao().getPriceWorkState("active")
 
             launch(Dispatchers.Main) {
                 adapter =
@@ -70,9 +70,9 @@ class ActivityDetalleWork : androidx.appcompat.app.AppCompatActivity() {
         }
     }
 
-    private fun alertUpdateRecollection(it: com.rojasdev.apprecconproject.legacy.data.dataModel.workSettings, idCollector: Int){
+    private fun alertUpdateRecollection(it: com.rojasdev.apprecconproject.data.local.model.workSettings, idCollector: Int){
         val workUpdate =
-            com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity(
+            com.rojasdev.apprecconproject.data.local.entity.WorkEntity(
                 it.PK_ID_Trabajo,
                 it.cantidad,
                 it.actividad,
@@ -90,9 +90,9 @@ class ActivityDetalleWork : androidx.appcompat.app.AppCompatActivity() {
         }.show(supportFragmentManager,"dialog")
     }
 
-    private fun updateCollection(it: com.rojasdev.apprecconproject.legacy.data.entities.WorkEntity, idCollector: Int) {
+    private fun updateCollection(it: com.rojasdev.apprecconproject.data.local.entity.WorkEntity, idCollector: Int) {
         CoroutineScope(Dispatchers.Default).launch {
-            com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().updateWork(
+            com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(this@ActivityDetalleWork).WorkDao().updateWork(
                 idCollector,
                 it.date,
                 it.collector,
@@ -128,7 +128,7 @@ class ActivityDetalleWork : androidx.appcompat.app.AppCompatActivity() {
             true
         ) {
             CoroutineScope(Dispatchers.IO).launch {
-                com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(
+                com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(
                     this@ActivityDetalleWork
                 ).RecolectoresDao().updateCollectorName(it.id!!, it.name)
                 launch(Dispatchers.Main) {

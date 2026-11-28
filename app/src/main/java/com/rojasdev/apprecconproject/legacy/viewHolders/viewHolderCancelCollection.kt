@@ -11,7 +11,7 @@ class viewHolderCancelCollection( var view: View): RecyclerView.ViewHolder(view)
 
     @SuppressLint("SetTextI18n")
     fun render(
-        item: com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection
+        item: com.rojasdev.apprecconproject.data.local.model.collectorCollection
     ){
         if (item.Alimentacion == "yes"){
             binding.tvAliment.text = "si ${item.Precio.toInt()}"

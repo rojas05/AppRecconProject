@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rojasdev.apprecconproject.R
 
 class adapterRvSettings (
-    private var items:List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
-    private val onClickListenerNext: (com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) -> Unit ) : RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderSettings>() {
+    private var items:List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
+    private val onClickListenerNext: (com.rojasdev.apprecconproject.data.local.entity.SettingEntity) -> Unit ) : RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderSettings>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderSettings {
         return com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderSettings(

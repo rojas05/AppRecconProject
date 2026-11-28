@@ -13,8 +13,8 @@ class viewHolderCvRecollection(var view: View ): RecyclerView.ViewHolder(view) {
 
     @SuppressLint("SetTextI18n")
     fun render(
-        itemDetail: com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection,
-        onClickListenerUpdate: (com.rojasdev.apprecconproject.legacy.data.dataModel.collectorCollection) -> Unit
+        itemDetail: com.rojasdev.apprecconproject.data.local.model.collectorCollection,
+        onClickListenerUpdate: (com.rojasdev.apprecconproject.data.local.model.collectorCollection) -> Unit
     ) {
         binding.cvCollectionDetail.animation = AnimationUtils.loadAnimation(view.context, R.anim.recycler_transition)
 

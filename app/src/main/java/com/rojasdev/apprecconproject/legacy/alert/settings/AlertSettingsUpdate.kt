@@ -18,7 +18,7 @@ class alertSettingsUpdate(
     private var idSetting: Int,
     var price: Int,
     private var style: Boolean?,
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity) -> Unit ): androidx.fragment.app.DialogFragment() {
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.SettingEntity) -> Unit ): androidx.fragment.app.DialogFragment() {
 
     private lateinit var binding: AlertUpdateSettingBinding
 
@@ -81,7 +81,7 @@ class alertSettingsUpdate(
         val yesAliment = binding.etNameCollector.text.toString()
 
         val configAlimentYes =
-            com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity(
+            com.rojasdev.apprecconproject.data.local.entity.SettingEntity(
                 idSetting,
                 fending,
                 yesAliment.toInt(),

@@ -33,14 +33,14 @@ class generatePDF(
     var title: String,
     var context: Context,
     var resources: Resources,
-    var settingActive: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
-    var settingArchive: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
-    var collectionYes: List<com.rojasdev.apprecconproject.legacy.data.dataModel.pdfModel>,
-    var collectionNo: List<com.rojasdev.apprecconproject.legacy.data.dataModel.pdfModel>,
-    var totalYes: List<com.rojasdev.apprecconproject.legacy.data.dataModel.totalPdf>,
-    var totalNo: List<com.rojasdev.apprecconproject.legacy.data.dataModel.totalPdf>,
-    var work: List<com.rojasdev.apprecconproject.legacy.data.dataModel.pdfModel>,
-    var workTotal: List<com.rojasdev.apprecconproject.legacy.data.dataModel.totalPdf>,
+    var settingActive: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
+    var settingArchive: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
+    var collectionYes: List<com.rojasdev.apprecconproject.data.local.model.pdfModel>,
+    var collectionNo: List<com.rojasdev.apprecconproject.data.local.model.pdfModel>,
+    var totalYes: List<com.rojasdev.apprecconproject.data.local.model.totalPdf>,
+    var totalNo: List<com.rojasdev.apprecconproject.data.local.model.totalPdf>,
+    var work: List<com.rojasdev.apprecconproject.data.local.model.pdfModel>,
+    var workTotal: List<com.rojasdev.apprecconproject.data.local.model.totalPdf>,
 
     var location: () -> Unit
 ) {
@@ -190,7 +190,7 @@ class generatePDF(
     }
 
     private fun createTableAliment(
-        query: List<com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity>,
+        query: List<com.rojasdev.apprecconproject.data.local.entity.SettingEntity>,
         title: String,
         document: Document, ready: () -> Unit
     ) {
@@ -232,7 +232,7 @@ class generatePDF(
 
     @SuppressLint("SuspiciousIndentation")
     private fun createTableMonth(
-        query: List<com.rojasdev.apprecconproject.legacy.data.dataModel.pdfModel>,
+        query: List<com.rojasdev.apprecconproject.data.local.model.pdfModel>,
         title: String,
         document: Document,
         work: Boolean,
@@ -293,7 +293,7 @@ class generatePDF(
 
     @SuppressLint("SuspiciousIndentation")
     private fun createTableWork(
-        query: List<com.rojasdev.apprecconproject.legacy.data.dataModel.pdfModel>,
+        query: List<com.rojasdev.apprecconproject.data.local.model.pdfModel>,
         title: String,
         document: Document,
         ready: () -> Unit
@@ -355,7 +355,7 @@ class generatePDF(
     }
 
     @SuppressLint("SuspiciousIndentation")
-    private fun totalTable(query: List<com.rojasdev.apprecconproject.legacy.data.dataModel.totalPdf>, document: Document, ready: () -> Unit) {
+    private fun totalTable(query: List<com.rojasdev.apprecconproject.data.local.model.totalPdf>, document: Document, ready: () -> Unit) {
         if (query.isNotEmpty()) {
             val columns = PdfPTable(4)
             columns.widthPercentage = 100f
@@ -406,7 +406,7 @@ class generatePDF(
     }
 
     @SuppressLint("SuspiciousIndentation")
-    private fun totalTableWork(query: List<com.rojasdev.apprecconproject.legacy.data.dataModel.totalPdf>, document: Document, ready: () -> Unit) {
+    private fun totalTableWork(query: List<com.rojasdev.apprecconproject.data.local.model.totalPdf>, document: Document, ready: () -> Unit) {
         if (query.isNotEmpty()) {
             val columns = PdfPTable(4)
             columns.widthPercentage = 100f

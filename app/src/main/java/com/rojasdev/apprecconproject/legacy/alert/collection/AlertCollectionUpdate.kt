@@ -15,7 +15,7 @@ class alertCollectionUpdate(
     private val feeding: String,
     private val quantity: Double,
     private val nameCollector: String,
-    private val onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity) -> Unit,
+    private val onClickListener: (com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity) -> Unit,
 ): androidx.fragment.app.DialogFragment() {
     private lateinit var binding: AlertCollectionBinding
     private var settingsId: Int? = null
@@ -82,7 +82,7 @@ class alertCollectionUpdate(
         val kg = binding.etKg.text.toString()
 
         val collection =
-            com.rojasdev.apprecconproject.legacy.data.entities.RecollectionEntity(
+            com.rojasdev.apprecconproject.data.local.entity.RecollectionEntity(
                 PK_ID_Recollection,
                 kg.toDouble(),
                 com.rojasdev.apprecconproject.legacy.controller.dateFormat.main(),

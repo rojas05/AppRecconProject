@@ -8,85 +8,45 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.R
 
-val Comfortaa = FontFamily(
-    Font(R.font.comfortaa, FontWeight.Normal),
-    Font(R.font.comfortaa, FontWeight.Bold),
-    Font(R.font.comfortaa, FontWeight.Black)
+/** Titles and figures. */
+val Sora = FontFamily(
+    Font(R.font.sora_regular, FontWeight.Normal),
+    Font(R.font.sora_semibold, FontWeight.SemiBold),
+    Font(R.font.sora_bold, FontWeight.Bold),
+    Font(R.font.sora_extrabold, FontWeight.ExtraBold)
 )
 
+/** Body text. */
+val Outfit = FontFamily(
+    Font(R.font.outfit_regular, FontWeight.Normal),
+    Font(R.font.outfit_medium, FontWeight.Medium),
+    Font(R.font.outfit_semibold, FontWeight.SemiBold),
+    Font(R.font.outfit_bold, FontWeight.Bold)
+)
+
+/** "Reccon" wordmark only. */
+val Fredoka = FontFamily(Font(R.font.fredoka_bold, FontWeight.Bold))
+
+private fun sora(size: Int, line: Int, weight: FontWeight = FontWeight.Bold) =
+    TextStyle(fontFamily = Sora, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp)
+
+private fun outfit(size: Int, line: Int, weight: FontWeight = FontWeight.Normal) =
+    TextStyle(fontFamily = Outfit, fontWeight = weight, fontSize = size.sp, lineHeight = line.sp)
+
 val RecconTypography = Typography(
-    displaySmall = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Black,
-        fontSize = 36.sp,
-        lineHeight = 44.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Black,
-        fontSize = 28.sp,
-        lineHeight = 36.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.15.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.1.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 14.sp,
-        lineHeight = 20.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = Comfortaa,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp
-    )
+    displayLarge = sora(46, 50, FontWeight.ExtraBold),
+    displayMedium = sora(40, 46, FontWeight.ExtraBold),
+    displaySmall = sora(34, 40, FontWeight.ExtraBold),
+    headlineLarge = sora(30, 36),
+    headlineMedium = sora(26, 32),
+    headlineSmall = sora(24, 30),
+    titleLarge = sora(20, 26),
+    titleMedium = sora(17, 24),
+    titleSmall = sora(15, 20, FontWeight.SemiBold),
+    bodyLarge = outfit(16, 24),
+    bodyMedium = outfit(14, 20),
+    bodySmall = outfit(13, 18),
+    labelLarge = outfit(15, 20, FontWeight.SemiBold),
+    labelMedium = outfit(13, 16, FontWeight.Medium),
+    labelSmall = outfit(11, 14, FontWeight.Medium)
 )

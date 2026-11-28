@@ -52,8 +52,8 @@ class FragmentWorkReport : androidx.fragment.app.Fragment() {
 
     private fun initCalendar(it:Pair<Int,Int>) {
         CoroutineScope(Dispatchers.IO).launch {
-            val collection = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getDateCollection()
-            val work = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).WorkDao().getDateWork()
+            val collection = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getDateCollection()
+            val work = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).WorkDao().getDateWork()
             launch(Dispatchers.Main) {
                 val listModificationCollection = collection.map { it.dropLast(9) }
                 val listModificationWork = work.map { it.dropLast(9) }
@@ -215,15 +215,15 @@ class FragmentWorkReport : androidx.fragment.app.Fragment() {
     @SuppressLint("SetTextI18n")
     private fun showAllRecollection(selectedDate: String) {
         CoroutineScope(Dispatchers.IO).launch{
-            val getAllID = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAll()
-            val getTotalKg = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getTotalKgDate("${selectedDate}%")
-            val getTotalWork = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).WorkDao().getTotalWorkDate("${selectedDate}%")
+            val getAllID = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAll()
+            val getTotalKg = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecollectionDao().getTotalKgDate("${selectedDate}%")
+            val getTotalWork = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).WorkDao().getTotalWorkDate("${selectedDate}%")
             launch(Dispatchers.Main) {
-                val collectionAll = mutableListOf<com.rojasdev.apprecconproject.legacy.data.dataModel.allCollecionAndCollector>()
-                val workAll = mutableListOf<com.rojasdev.apprecconproject.legacy.data.dataModel.allWorkAndCollector>()
+                val collectionAll = mutableListOf<com.rojasdev.apprecconproject.data.local.model.allCollecionAndCollector>()
+                val workAll = mutableListOf<com.rojasdev.apprecconproject.data.local.model.allWorkAndCollector>()
                 for (item in getAllID){
-                    val collection = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndCollectionId("${selectedDate}%",item.toInt())
-                    val work = com.rojasdev.apprecconproject.legacy.data.dataBase.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndWorkId("${selectedDate}%",item.toInt())
+                    val collection = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndCollectionId("${selectedDate}%",item.toInt())
+                    val work = com.rojasdev.apprecconproject.data.local.AppDataBase.Companion.getInstance(requireContext()).RecolectoresDao().getAllCollectorAndWorkId("${selectedDate}%",item.toInt())
 
                     if(collection.isNotEmpty()){
                         if (collection[0].name_recolector != null) collectionAll.add(collection[0])
@@ -272,14 +272,14 @@ class FragmentWorkReport : androidx.fragment.app.Fragment() {
         }
     }
 
-    private fun showTotalCollection(totalKg: com.rojasdev.apprecconproject.legacy.data.dataModel.totalCollection) {
+    private fun showTotalCollection(totalKg: com.rojasdev.apprecconproject.data.local.model.totalCollection) {
         binding.tvKgTotal.text = "Total recolectado \n ${totalKg.Cantidad}Kg"
         com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(totalKg.result.toInt()){
             binding.tvPriceTotal.text = "Total pagado \n ${it}"
         }
     }
 
-    private fun showTotalWork(totalKg: com.rojasdev.apprecconproject.legacy.data.dataModel.totalCollection) {
+    private fun showTotalWork(totalKg: com.rojasdev.apprecconproject.data.local.model.totalCollection) {
         binding.tvWorkTotal.text = "Jornales trabajados \n ${totalKg.Cantidad.toInt()}"
         com.rojasdev.apprecconproject.legacy.controller.price.priceSplit(totalKg.result.toInt()){
             binding.tvPriceWorkTotal.text = "Total pagado \n ${it}"

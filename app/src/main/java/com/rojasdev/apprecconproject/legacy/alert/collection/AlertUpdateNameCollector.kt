@@ -17,7 +17,7 @@ class alertUpdateNameCollector (
     private var idCollector: Int,
     var name: String,
     var styleApp: Boolean?,
-    var onClickListener: (com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity) -> Unit
+    var onClickListener: (com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity) -> Unit
 ): androidx.fragment.app.DialogFragment() {
 
     private lateinit var binding: AlertUpdateSettingBinding
@@ -71,7 +71,7 @@ class alertUpdateNameCollector (
         val newName = binding.etNameCollector.text.toString()
 
         val editNameCollector =
-            com.rojasdev.apprecconproject.legacy.data.entities.RecolectoresEntity(
+            com.rojasdev.apprecconproject.data.local.entity.RecolectoresEntity(
                 idCollector,
                 newName,
                 "active"

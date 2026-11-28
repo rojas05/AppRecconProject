@@ -6,8 +6,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.rojasdev.apprecconproject.R
 
 class adapterRvWork(
-    private var item: List<com.rojasdev.apprecconproject.legacy.data.dataModel.workSettings>,
-    private var onClickListenerUpdate: (com.rojasdev.apprecconproject.legacy.data.dataModel.workSettings) -> Unit
+    private var item: List<com.rojasdev.apprecconproject.data.local.model.workSettings>,
+    private var onClickListenerUpdate: (com.rojasdev.apprecconproject.data.local.model.workSettings) -> Unit
 ):RecyclerView.Adapter<com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCvWork>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): com.rojasdev.apprecconproject.legacy.viewHolders.viewHolderCvWork {
