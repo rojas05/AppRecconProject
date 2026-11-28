@@ -14,8 +14,8 @@ import java.time.DayOfWeek
 import java.time.ZonedDateTime
 import java.time.temporal.TemporalAdjusters
 
-private const val REMINDER_REQUEST_CODE = 8
-private const val REMINDER_NOTIFICATION_ID = 8
+internal const val REMINDER_REQUEST_CODE = 8
+internal const val REMINDER_NOTIFICATION_ID = 8
 
 object ReportReminder {
     /**
