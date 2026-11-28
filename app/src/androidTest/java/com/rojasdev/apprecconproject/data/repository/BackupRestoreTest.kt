@@ -108,6 +108,25 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun aRowThatFailsMidwayRollsTheWholeRestoreBack() = runBlocking {
+        // Verifier probe: Configuracion without its NOT NULL constraint, holding a NULL the live schema refuses.
+        val file = context.getDatabasePath("backup-bad-row.db").also { it.parentFile?.mkdirs(); files += it }
+        SQLiteDatabase.openOrCreateDatabase(file, null).use {
+            it.execSQL("CREATE TABLE Recolectores (PK_ID_Recolector INTEGER PRIMARY KEY AUTOINCREMENT, name_recolector TEXT NOT NULL, estado_recolector TEXT NOT NULL)")
+            it.execSQL("CREATE TABLE Configuracion (PK_ID_Configuracion INTEGER PRIMARY KEY AUTOINCREMENT, Alimentacion TEXT, Precio INTEGER NOT NULL, Estado TEXT NOT NULL, Fecha TEXT NOT NULL)")
+            it.execSQL("CREATE TABLE Recoleccion (PK_ID_Recoleccion INTEGER PRIMARY KEY AUTOINCREMENT, Cantidad REAL NOT NULL, Fecha TEXT NOT NULL, Estado TEXT, Fk_recolector INTEGER NOT NULL, Fk_Configuracion INTEGER NOT NULL)")
+            it.execSQL("INSERT INTO Configuracion (Alimentacion, Precio, Estado, Fecha) VALUES (NULL, 1000, 'active', '2024-01-01 08:00:00')")
+            it.version = 2
+        }
+
+        val failed = runCatching { repository.restoreFrom(file.inputStream()) }.isFailure
+
+        assertTrue(failed)
+        assertEquals(listOf("Viejo"), strings("SELECT name_recolector FROM Recolectores"))
+        assertEquals(1, prefs.collectorAvatars.value.size)
+    }
+
+    @Test
     fun deleteAllEmptiesEveryTableAndRestartsIds() = runBlocking {
         db.openHelper.writableDatabase.apply {
             execSQL("INSERT INTO Configuracion (Alimentacion, Precio, Estado, Fecha) VALUES ('yes', 1500, 'active', '2026-01-01 08:00:00')")

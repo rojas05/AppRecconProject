@@ -84,7 +84,8 @@ class BackupRepositoryImpl @Inject constructor(
             preferences.clearCollectorAvatars()
             BackupCheck.VALID
         } finally {
-            temp.delete()
+            // Opening the copy may leave SQLite side files next to it.
+            listOf("", "-wal", "-shm", "-journal").forEach { File(temp.path + it).delete() }
         }
     }
 
