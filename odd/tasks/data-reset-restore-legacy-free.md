@@ -35,7 +35,7 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 | T3 | S3 | delegated (Writer trigger a: independent of T1/T2, disjoint files, ~300 lines) | done | 8f5a308 |
 | T5 | S4 | inline | done | see Log L12 |
 | T6 | S5 | inline | done | see L16 |
-| T7 | S6 | delegated cleanup (long-session backstop) + inline merges | pending | |
+| T7 | S6 | delegated cleanup (long-session backstop) + inline merges | done | e325983, b6667a2, 81b9099 |
 | T4 | S1-S4 | inline: independent verify of T1/T2 (Risk item 1), emulator check, PR | verifier PASS; native review approved and acknowledged (lineage review-a4aa9cfd7a50e30f); PR #4 open | |
 
 ## Log
@@ -57,3 +57,5 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 - L15: Native review (risk, resilience, reliability) of docs/readme-app-release..76da58e: approved; acknowledgement burned the authority. Advisories: R3-channel-sdk-guard (NotificationChannel without an API 26 guard; minSdk 23 → crash on Android 6-7) fixed; R3/R4-legacy-theme (legacy activities inherit the non-AppCompat app theme) resolved by deleting legacy in T7; R3-reminder-coverage and R3-vm-coverage (no tests for the reminder receiver and the ViewModel) left as follow-ups.
 - L16: S5: `res/drawable-nodpi/dev_juan_vidal.webp` (192 px, from github.com/JuanD-coder.png), `Developer.photo`; emulator shows it; CreditsTest 3/3.
 - L17: T7 cleanup: deleted `legacy/` (80 files), 7 manifest `.legacy.*` activities, `res/layout` + `res/menu`, both `values*/themes.xml`, 8 unused `data/local/model` POJOs kept only `totalWeekPdf`/`totalCollection` (still used), 18 unused DAO queries (kept `getCollector`), 53 unused drawables/anim/raw/font/xml files (comfortaa, 3 mp3), 238 unused values entries; `viewBinding`, appcompat, material, constraintlayout, itextg removed from app/build.gradle (catalog untouched). lintDebug UnusedResources = 0.
+- L18: Merges: PR #3 merged (8e77434); PR #4 was auto-closed by GitHub when its base branch was deleted, replaced by PR #5, merged (cfbbaee). Local and remote branches of this work deleted. User (verbatim): "tambiem haz un limpieza de docs de lo que no se requiera" → finished plan, finished Cafetal logbook and empty AGENTS.md deleted; rules.md and MODERNIZATION_PLAN.md point to legacy in git history (cfbbaee). docs/producto is excluded locally (.git/info/exclude) and was left alone.
+- L19: Cleanup PR #6: native review could not start (lens_context_budget_exceeded: 15k lines, almost all deletions; no authority created). Independent verifier: S6 PASS, no blockers (no dangling references, no schema change, lint 0 errors / 0 unused). Release 2.1 APK (R8) smoke-tested on the emulator: first run, all modules, PDF report, credits with photo; no crash.

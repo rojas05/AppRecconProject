@@ -4,7 +4,7 @@ Plan para llevar la app al día y publicar una actualización mayor en Google Pl
 Estado revisado el **2026-11-24** contra el código de la rama `Develop` y las fuentes oficiales citadas al final.
 **Actualizado el 2026-11-27** contra la rama `feat/cafetal-vueltiao-ui`: lo tachado está hecho y verificado en el código; lo que sigue abierto se resume en «Pendientes» al final.
 **Objetivo de interfaz:** 100% Jetpack Compose. La interfaz XML (`legacy/`, layouts, adapters) se abandona; solo se toma como referencia de comportamiento y jerarquía (`rules.md`). No se invierte en arreglar pantallas XML.
-**Fuera de alcance:** el diseño visual se trata en una fase posterior (ver `2026-08-04-professional-ui.md`).
+**Fuera de alcance:** el diseño visual se trató aparte (rediseño «Cafetal vueltiao», ya en `Develop`).
 
 ---
 
