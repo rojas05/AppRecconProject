@@ -1,303 +1,303 @@
 package com.rojasdev.apprecconproject.ui.configuration
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import com.rojasdev.apprecconproject.ui.components.RecconTopBar
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import com.rojasdev.apprecconproject.ui.components.NoticeKind
+import com.rojasdev.apprecconproject.ui.components.RecconSnackbarHost
+import com.rojasdev.apprecconproject.ui.components.noticeKindFor
+import com.rojasdev.apprecconproject.ui.components.showNotice
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import android.net.Uri
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
+import com.rojasdev.apprecconproject.ui.components.DialogArt
+import com.rojasdev.apprecconproject.ui.components.RecconDialog
+import com.rojasdev.apprecconproject.ui.components.RollingText
+import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
+import com.rojasdev.apprecconproject.ui.theme.Sora
+import com.rojasdev.apprecconproject.ui.theme.motionSpec
+import kotlinx.coroutines.delay
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.foundation.layout.Box
+import com.rojasdev.apprecconproject.ui.components.LoadingOverlay
 import com.rojasdev.apprecconproject.R
-import com.rojasdev.apprecconproject.legacy.data.entities.SettingEntity
-import com.rojasdev.apprecconproject.ui.components.EmptyState
-import com.rojasdev.apprecconproject.ui.components.RecconTopBar
-import com.rojasdev.apprecconproject.ui.components.SectionTitle
-import com.rojasdev.apprecconproject.ui.theme.*
+import com.rojasdev.apprecconproject.domain.model.DayKind
+import com.rojasdev.apprecconproject.domain.model.ThemeMode
+import com.rojasdev.apprecconproject.domain.model.dayKind
+import com.rojasdev.apprecconproject.ui.common.longDate
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
+/** V10 · Ajustes de la app: theme, app icon and backup, plus a way into Precios. Prices live in [PricesScreen]. */
 @Composable
 fun ConfigurationScreen(
     onBack: () -> Unit,
+    onOpenPrices: () -> Unit,
+    onDataDeleted: () -> Unit,
     viewModel: ConfigurationViewModel = hiltViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
-    var showUpdateDialog by remember { mutableStateOf<SettingEntity?>(null) }
-    var showAddWorkDialog by remember { mutableStateOf(false) }
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+    val backupLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(BACKUP_MIME), viewModel::exportBackup)
+    // A backup is a plain .db file with no registered MIME type, so any file may be picked; the restore checks it.
+    var pendingRestore by rememberSaveable { mutableStateOf<Uri?>(null) }
+    val restoreLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { pendingRestore = it }
+    var deleteStep by rememberSaveable { mutableStateOf(DeleteStep.NONE) }
 
-    if (showUpdateDialog != null) {
-        UpdatePriceDialog(
-            setting = showUpdateDialog!!,
-            onDismiss = { showUpdateDialog = null },
-            onConfirm = { newPrice ->
-                viewModel.updatePrice(showUpdateDialog!!, newPrice)
-                showUpdateDialog = null
-            }
-        )
+    LaunchedEffect(state.dataDeleted) { if (state.dataDeleted) onDataDeleted() }
+
+    LaunchedEffect(state.message) {
+        state.message?.let {
+            snackbar.showNotice(resources.getString(it), noticeKindFor(it))
+            viewModel.messageShown()
+        }
     }
 
-    if (showAddWorkDialog) {
-        AddWorkPriceDialog(
-            onDismiss = { showAddWorkDialog = false },
-            onConfirm = { name, price ->
-                viewModel.addWorkPrice(name, price)
-                showAddWorkDialog = false
-            }
-        )
-    }
-
-    ConfigurationContent(
-        uiState = uiState,
-        onBack = onBack,
-        onUpdatePrice = { showUpdateDialog = it },
-        onAddWork = { showAddWorkDialog = true }
-    )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ConfigurationContent(
-    uiState: ConfigurationUiState,
-    onBack: () -> Unit,
-    onUpdatePrice: (SettingEntity) -> Unit,
-    onAddWork: () -> Unit
-) {
+    Box {
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { RecconSnackbarHost(snackbar, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onPrimary) },
         topBar = {
             RecconTopBar(
-                title = "CONFIGURACIÓN",
-                accent = Color(0xFF434342), // Dark gray from legacy
-                onBack = onBack
+                stringResource(R.string.settings_app_title), MaterialTheme.colorScheme.primary, onBack,
+                icon = rememberVectorPainter(Icons.Outlined.Settings)
             )
         }
     ) { padding ->
         Column(
-            modifier = Modifier
+            Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(Color(0xFFE7E7E7)) // gray_light
                 .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .navigationBarsPadding()
+                .padding(top = 18.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            // 1. Recolección Section (Rojo)
-            SectionTitle("PRECIOS DE RECOLECCIÓN", ThunderbirdLegacy)
-
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                uiState.priceYesAliment?.let {
-                    ActivePriceCard(it, "Con Alim.", painterResource(id = R.drawable.ic_kilogramo), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
-                }
-                uiState.priceNoAliment?.let {
-                    ActivePriceCard(it, "Sin Alim.", painterResource(id = R.drawable.ic_bolsa_de_cafe), ThunderbirdLegacy, Modifier.weight(1f)) { onUpdatePrice(it) }
-                }
+            SettingsCard(stringResource(R.string.settings_prices_card)) {
+                PriceRow(stringResource(R.string.prices_title), stringResource(R.string.settings_prices_hint), icon = R.drawable.ic_tag_price, onClick = onOpenPrices)
             }
 
-            Spacer(Modifier.height(24.dp))
+            SettingsCard(stringResource(R.string.settings_theme)) {
+                ThemePicker(state.themeMode, viewModel::setTheme)
+            }
 
-            // 2. Trabajos Section (Naranja)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                SectionTitle("PRECIOS DE JORNALES", OrangeLegacy)
-                if (uiState.canAddWorkPrice) {
-                    TextButton(onClick = onAddWork, modifier = Modifier.padding(end = Spacing.md)) {
-                        Icon(Icons.Default.Add, null, modifier = Modifier.size(16.dp), tint = OrangeLegacy)
-                        Spacer(Modifier.width(4.dp))
-                        Text("AÑADIR", color = OrangeLegacy, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
-                    }
+            AppIconPicker()
+
+            SettingsCard(stringResource(R.string.settings_data)) {
+                DataRow(R.drawable.ic_backup, stringResource(R.string.settings_backup), lastBackupLabel(state.lastBackupDate), stringResource(R.string.settings_backup_export)) {
+                    backupLauncher.launch(backupFileName())
                 }
-            }
-
-            if (uiState.workPrices.isEmpty()) {
-                EmptyState("No hay precios de jornales registrados")
-            } else {
-                Column(
-                    modifier = Modifier.padding(horizontal = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    uiState.workPrices.forEach { price ->
-                        WorkPriceItem(price) { onUpdatePrice(price) }
-                    }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DataRow(R.drawable.ic_download, stringResource(R.string.settings_restore), stringResource(R.string.settings_restore_hint), stringResource(R.string.settings_restore_import), outlined = true) {
+                    restoreLauncher.launch(arrayOf("*/*"))
                 }
-            }
-
-            Spacer(Modifier.height(24.dp))
-
-            // 3. Historial Section (Gris)
-            SectionTitle("HISTORIAL DE PRECIOS", MaterialTheme.colorScheme.onSurfaceVariant)
-            
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.fillMaxWidth().height(100.dp)
-            ) {
-                items(uiState.archivedPrices) { price ->
-                    HistoryPriceCard(price)
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                DataRow(R.drawable.ic_trash, stringResource(R.string.settings_delete_all), stringResource(R.string.settings_delete_all_hint), stringResource(R.string.settings_delete_all_action), danger = true) {
+                    viewModel.requestDeleteAll { deleteStep = DeleteStep.WARNING }
                 }
-            }
-            
-            Spacer(Modifier.height(32.dp))
-        }
-    }
-}
-
-@Composable
-fun ActivePriceCard(
-    setting: SettingEntity,
-    label: String,
-    icon: androidx.compose.ui.graphics.painter.Painter,
-    accent: Color,
-    modifier: Modifier,
-    onUpdate: () -> Unit
-) {
-    Card(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
-    ) {
-        Column(modifier = Modifier.padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Surface(shape = CircleShape, color = accent.copy(alpha = 0.1f), modifier = Modifier.size(40.dp)) {
-                Icon(icon, null, modifier = Modifier.padding(8.dp), tint = accent)
-            }
-            Spacer(Modifier.height(Spacing.sm))
-            Text(label, style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray)
-            Text("$${setting.cost}", style = MaterialTheme.typography.headlineMedium, fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = accent)
-            Spacer(Modifier.height(Spacing.sm))
-            Button(
-                onClick = onUpdate,
-                modifier = Modifier.fillMaxWidth().height(36.dp),
-                contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = accent),
-                shape = RoundedCornerShape(8.dp)
-            ) {
-                Text("CAMBIAR", fontSize = 10.sp, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
             }
         }
     }
-}
-
-@Composable
-fun WorkPriceItem(price: SettingEntity, onUpdate: () -> Unit) {
-    Card(
-        modifier = Modifier.fillMaxWidth().clickable { onUpdate() },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(painterResource(id = R.drawable.ic_recolector), null, tint = OrangeLegacy, modifier = Modifier.size(24.dp))
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(price.feeding, fontFamily = Comfortaa, fontWeight = FontWeight.Black)
-                Text("Vigente desde: ${price.date}", style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray)
-            }
-            Text("$${price.cost}", fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = OrangeLegacy, style = MaterialTheme.typography.titleLarge)
-        }
+    LoadingOverlay(state.busy != null, state.busy?.let { stringResource(it) }.orEmpty())
     }
-}
 
-@Composable
-fun HistoryPriceCard(price: SettingEntity) {
-    Card(
-        modifier = Modifier.width(150.dp),
-        shape = RoundedCornerShape(8.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White.copy(alpha = 0.6f))
-    ) {
-        Column(Modifier.padding(12.dp)) {
-            Text(
-                if (price.feeding == "yes") "Con Alim." else if (price.feeding == "no") "Sin Alim." else price.feeding,
-                style = MaterialTheme.typography.labelSmall,
-                fontFamily = Comfortaa,
-                fontWeight = FontWeight.Black,
-                maxLines = 1
-            )
-            Text("$${price.cost}", style = MaterialTheme.typography.titleMedium, fontFamily = Comfortaa, fontWeight = FontWeight.Black, color = Color.DarkGray)
-            Text(price.date, style = MaterialTheme.typography.labelSmall, fontFamily = Comfortaa, color = Color.Gray, fontSize = 9.sp)
-        }
-    }
-}
-
-@Composable
-fun UpdatePriceDialog(setting: SettingEntity, onDismiss: () -> Unit, onConfirm: (Int) -> Unit) {
-    var price by remember { mutableStateOf(setting.cost.toString()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Actualizar Precio") },
-        text = {
-            OutlinedTextField(
-                value = price,
-                onValueChange = { price = it },
-                label = { Text("Nuevo Valor ($)") },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
-            )
-        },
-        confirmButton = {
-            Button(onClick = { price.toIntOrNull()?.let { onConfirm(it) } }) { Text("ACTUALIZAR") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCELAR") } }
-    )
-}
-
-@Composable
-fun AddWorkPriceDialog(onDismiss: () -> Unit, onConfirm: (String, Int) -> Unit) {
-    var name by remember { mutableStateOf("") }
-    var price by remember { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Nuevo Precio de Trabajo") },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Actividad (Ej: Poda)") })
-                OutlinedTextField(value = price, onValueChange = { price = it }, label = { Text("Valor ($)") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number))
-            }
-        },
-        confirmButton = {
-            Button(onClick = { 
-                val p = price.toIntOrNull()
-                if (name.isNotBlank() && p != null) onConfirm(name, p) 
-            }) { Text("AGREGAR") }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("CANCELAR") } }
-    )
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-fun ConfigurationScreenPreview() {
-    RecconTheme {
-        ConfigurationContent(
-            uiState = ConfigurationUiState(
-                priceYesAliment = SettingEntity(1, "yes", 500, "active", "2026-01-01"),
-                priceNoAliment = SettingEntity(2, "no", 600, "active", "2026-01-01"),
-                workPrices = listOf(SettingEntity(3, "Jornal Diario", 45000, "active", "2026-01-01")),
-                archivedPrices = listOf(SettingEntity(4, "yes", 450, "archived", "2025-12-01")),
-                canAddWorkPrice = true
-            ),
-            onBack = {},
-            onUpdatePrice = {},
-            onAddWork = {}
+    pendingRestore?.let { uri ->
+        RecconDialog(
+            onDismissRequest = { pendingRestore = null },
+            title = stringResource(R.string.settings_restore_confirm_title),
+            message = stringResource(R.string.settings_restore_confirm_message),
+            accent = MaterialTheme.colorScheme.primary,
+            onAccent = MaterialTheme.colorScheme.onPrimary,
+            art = DialogArt.Line(R.drawable.ic_download),
+            confirmLabel = stringResource(R.string.settings_restore_confirm),
+            onConfirm = { pendingRestore = null; viewModel.restoreBackup(uri) },
+            dismissLabel = stringResource(R.string.common_cancel)
         )
+    }
+    when (deleteStep) {
+        DeleteStep.NONE -> Unit
+        DeleteStep.WARNING -> RecconDialog(
+            onDismissRequest = { deleteStep = DeleteStep.NONE },
+            title = stringResource(R.string.settings_delete_title),
+            message = stringResource(R.string.settings_delete_message),
+            accent = MaterialTheme.colorScheme.error,
+            onAccent = MaterialTheme.colorScheme.onError,
+            art = DialogArt.Line(R.drawable.ic_alert),
+            confirmLabel = stringResource(R.string.settings_delete_confirm),
+            onConfirm = { deleteStep = DeleteStep.COUNTDOWN },
+            dismissLabel = stringResource(R.string.common_cancel)
+        )
+        DeleteStep.COUNTDOWN -> DeleteCountdown(
+            onFinished = { deleteStep = DeleteStep.NONE; viewModel.deleteAll() },
+            onStop = { deleteStep = DeleteStep.NONE; viewModel.deleteStopped() }
+        )
+    }
+}
+
+private enum class DeleteStep { NONE, WARNING, COUNTDOWN }
+
+/** Legacy alertCountDown: 20 s to change your mind; «Detener» (or back) cancels, zero deletes. */
+private const val DELETE_COUNTDOWN_SECONDS = 20
+
+@Composable
+private fun DeleteCountdown(onFinished: () -> Unit, onStop: () -> Unit) {
+    var left by rememberSaveable { mutableIntStateOf(DELETE_COUNTDOWN_SECONDS) }
+    LaunchedEffect(Unit) {
+        while (left > 0) {
+            delay(1_000)
+            left--
+        }
+        onFinished()
+    }
+    val danger = MaterialTheme.colorScheme.error
+    val progress by animateFloatAsState(
+        left / DELETE_COUNTDOWN_SECONDS.toFloat(),
+        motionSpec(LocalReducedMotion.current, 1_000, LinearEasing),
+        label = "countdown"
+    )
+    RecconDialog(
+        onDismissRequest = onStop,
+        title = stringResource(R.string.settings_delete_countdown_title),
+        message = stringResource(R.string.settings_delete_countdown_message),
+        accent = danger,
+        onAccent = MaterialTheme.colorScheme.onError,
+        confirmLabel = null,
+        onConfirm = {},
+        dismissLabel = stringResource(R.string.settings_delete_stop),
+        dismissOnOutside = false
+    ) {
+        Box(Modifier.size(132.dp).align(Alignment.CenterHorizontally), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(
+                progress = { progress },
+                modifier = Modifier.fillMaxSize(),
+                color = danger,
+                trackColor = danger.copy(alpha = 0.15f),
+                strokeWidth = 8.dp
+            )
+            RollingText("$left", TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 44.sp), danger)
+        }
+    }
+}
+
+/** One line of the Datos card: icon, title and hint, and its action button (filled, outlined or in the alert tone). */
+@Composable
+private fun DataRow(
+    @DrawableRes icon: Int,
+    title: String,
+    hint: String,
+    action: String,
+    outlined: Boolean = false,
+    danger: Boolean = false,
+    onClick: () -> Unit
+) {
+    val scheme = MaterialTheme.colorScheme
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp), tint = if (danger) scheme.error else scheme.onSurfaceVariant)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, color = if (danger) scheme.error else scheme.onSurface)
+            Text(hint, style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        when {
+            danger -> OutlinedButton(onClick = onClick, border = BorderStroke(1.5.dp, scheme.error), colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.error)) { Text(action) }
+            outlined -> OutlinedButton(onClick = onClick, border = BorderStroke(1.5.dp, scheme.primary), colors = ButtonDefaults.outlinedButtonColors(contentColor = scheme.primary)) { Text(action) }
+            else -> Button(onClick = onClick, colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary)) { Text(action) }
+        }
+    }
+}
+
+private const val BACKUP_MIME = "application/octet-stream"
+
+private fun backupFileName() = "reccon-copia-${LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.US))}.db"
+
+@Composable
+private fun lastBackupLabel(date: String?): String {
+    if (date == null) return stringResource(R.string.settings_backup_never)
+    val whenLabel = when (val kind = dayKind(date, LocalDate.now())) {
+        DayKind.Today -> stringResource(R.string.settings_backup_today)
+        DayKind.Yesterday -> stringResource(R.string.settings_backup_yesterday)
+        is DayKind.Weekday -> longDate(kind.date)
+    }
+    return stringResource(R.string.settings_backup_last, whenLabel)
+}
+
+/** Claro / Oscuro / Sistema as one radio group. */
+@Composable
+private fun ThemePicker(selected: ThemeMode, onSelect: (ThemeMode) -> Unit) {
+    Row(Modifier.selectableGroup().fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(ThemeMode.LIGHT to R.string.settings_theme_light, ThemeMode.DARK to R.string.settings_theme_dark, ThemeMode.SYSTEM to R.string.settings_theme_system).forEach { (mode, label) ->
+            val isSelected = mode == selected
+            Text(
+                stringResource(label),
+                style = MaterialTheme.typography.labelLarge,
+                textAlign = TextAlign.Center,
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                    .selectable(selected = isSelected, role = Role.RadioButton) { onSelect(mode) }
+                    .heightIn(min = 48.dp)
+                    .padding(vertical = 14.dp)
+            )
+        }
     }
 }

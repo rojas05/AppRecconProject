@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recollection_pay_feeding_yes">Con alimentación · $ %1$s/kg</string>
+    <string name="recollection_pay_feeding_no">Sin alimentación · $ %1$s/kg</string>
+    <string name="recollection_pay_ganado">Ganado %1$s</string>
+    <string name="avatar_question">¿Cómo lo mostramos?</string>
+    <string name="avatar_male">Recolector</string>
+    <string name="avatar_female">Recolectora</string>
+    <string name="avatar_selected_cd">Elegido</string>
+    <string name="avatar_change_cd">Cambiar imagen de %1$s</string>
+    <string name="recollection_empty_add">Agregar recolector</string>
+    <string name="recollection_empty_see_collectors">Ver recolectores</string>
+    <string name="recollection_invoice_detail">%1$s kg × $ %2$s</string>
+    <string name="recollection_invoice_total_kg">Total recolectado</string>
+    <string name="recollection_invoice_total">Total a pagar</string>
+    <plurals name="recollection_invoice_subtitle">
+        <item quantity="one">%1$d registro · %2$s kg</item>
+        <item quantity="other">%1$d registros · %2$s kg</item>
+    </plurals>
+</resources>

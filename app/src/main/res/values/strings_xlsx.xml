@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Excel workbook (PlantillaExcel): titles, columns and the Resumen sheet. -->
+    <string name="xlsx_brand">Reccon</string>
+    <string name="xlsx_title_weekly">Reporte semanal del %1$s</string>
+    <string name="xlsx_title_monthly">Reporte mensual de %1$s</string>
+    <string name="xlsx_title_annual">Reporte anual de %1$s</string>
+    <string name="xlsx_labor_title_range">Jornales del %1$s</string>
+    <string name="xlsx_labor_title_of">Jornales de %1$s</string>
+    <string name="xlsx_summary_title_weekly">Resumen de la semana</string>
+    <string name="xlsx_summary_title_monthly">Resumen del mes</string>
+    <string name="xlsx_summary_title_annual">Resumen del año</string>
+    <string name="xlsx_processed">Procesado en: %1$s · Recolección y Contabilidad</string>
+    <string name="xlsx_col_labor_days">Total jornales</string>
+    <string name="xlsx_col_labor_value">Valor jornal</string>
+    <string name="xlsx_col_concept">Concepto</string>
+    <string name="xlsx_col_value">Valor</string>
+    <string name="xlsx_col_detail">Detalle</string>
+    <string name="xlsx_sum_kg">Kilos recolectados</string>
+    <string name="xlsx_sum_collection">Pago de recolección</string>
+    <string name="xlsx_sum_days">Jornales trabajados</string>
+    <string name="xlsx_sum_labor">Pago de jornales</string>
+    <string name="xlsx_sum_price">Precio por kilo</string>
+    <string name="xlsx_sum_total">TOTAL GENERAL</string>
+    <string name="xlsx_collectors_one">1 recolector</string>
+    <string name="xlsx_collectors_other">%1$d recolectores</string>
+    <string name="xlsx_detail_kg_weekly">%1$s, lunes a domingo</string>
+    <string name="xlsx_detail_feeding_both">Con y sin alimentación</string>
+    <string name="xlsx_detail_price_both">Con alimentación / sin alimentación</string>
+    <string name="xlsx_activities_one">1 actividad</string>
+    <string name="xlsx_activities_other">%1$d actividades</string>
+    <string name="xlsx_detail_labor_price">Según el precio de cada actividad</string>
+</resources>

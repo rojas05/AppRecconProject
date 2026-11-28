@@ -1,59 +1,45 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <application
-        android:name=".legacy.controller.recconApp"
+        android:name=".RecconApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_reccon"
         android:label="@string/app_name"
-        android:requestLegacyExternalStorage="true"
         android:roundIcon="@mipmap/ic_reccon_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppRecconProject">
+        android:theme="@style/Theme.Reccon">
 
 
 
-        <activity
-            android:name=".ui.ComposeMainActivity"
-            android:exported="false"
-            android:label="Recolectores Compose"
-            android:theme="@style/Theme.AppRecconProject" />
 
-        <receiver android:name=".legacy.notification.AlarmNotifications"
-            android:enabled="true" />
+        <receiver
+            android:name=".notification.ReportReminderReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name=".notification.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
 
         <service
-            android:name=".legacy.notification.CloudMessagingService"
+            android:name=".notification.PushService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-
-        <activity
-            android:name=".legacy.ActivityDetalleWork"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityWork"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppRecconProject.work"
-            tools:ignore="LockedOrientationActivity" />
-
-        <activity
-            android:name=".legacy.ActivityWork"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppRecconProject.work"
-            tools:ignore="LockedOrientationActivity" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -66,59 +52,58 @@
         </provider>
 
         <activity
-            android:name=".legacy.ActivityRecolectionDetail"
+            android:name=".AppActivity"
             android:exported="false"
-            android:parentActivityName=".legacy.ActivityRecolection"
-            android:screenOrientation="portrait"
-            tools:ignore="LockedOrientationActivity" />
-        <activity
-            android:name=".legacy.ActivitySettings"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:screenOrientation="portrait"
-            tools:ignore="LockedOrientationActivity" />
-        <activity
-            android:name=".legacy.ActivityMainModule"
-            android:exported="false"
-            android:screenOrientation="portrait"
-            tools:ignore="LockedOrientationActivity" />
-        <activity
-            android:name=".legacy.ActivityRecolection"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:screenOrientation="portrait"
-            tools:ignore="LockedOrientationActivity" />
-        <activity
-            android:name=".legacy.ActivityInformes"
-            android:exported="false"
-            android:parentActivityName=".legacy.ActivityMainModule"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppRecconProject.informes"
-            tools:ignore="LockedOrientationActivity">
-            <meta-data
-                android:name="android.app.lib_name"
-                android:value="" />
-        </activity>
-        <activity
+            android:theme="@style/Theme.Reccon.Starting" />
+
+        <!-- Launcher entries for the three app icons (Configuración > Ícono de la app). Exactly
+             one is enabled at a time. ".MainActivity" is the component name of the published app's launcher:
+             it carries the default red icon (S36) and stays enabled, so home-screen shortcuts survive the
+             update and simply turn red. See ui/configuration/AppIcon.kt. -->
+        <activity-alias
             android:name=".MainActivity"
+            android:enabled="true"
             android:exported="true"
-            android:screenOrientation="portrait"
-            android:theme="@style/Theme.AppRecconProject.splash"
-            tools:ignore="LockedOrientationActivity">
+            android:icon="@mipmap/ic_reccon_red"
+            android:roundIcon="@mipmap/ic_reccon_red_round"
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconYellow"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon"
+            android:roundIcon="@mipmap/ic_reccon_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon_ink"
+            android:roundIcon="@mipmap/ic_reccon_ink_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_logo_notification" />
+            android:resource="@drawable/ic_notification" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/Hippie_Green" />
+            android:resource="@color/reccon_notification" />
 
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
