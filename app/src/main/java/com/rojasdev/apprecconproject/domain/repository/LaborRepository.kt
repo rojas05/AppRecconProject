@@ -11,6 +11,7 @@ interface LaborRepository {
     suspend fun getWorkers(): List<Collector>
     suspend fun addWorker(name: String)
     suspend fun deleteWorker(id: Int)
+    suspend fun renameWorker(id: Int, name: String)
     suspend fun getPendingWorkerIds(): List<Long>
     /** Active work prices; each one is an activity. */
     suspend fun getActivities(): List<PriceSetting>

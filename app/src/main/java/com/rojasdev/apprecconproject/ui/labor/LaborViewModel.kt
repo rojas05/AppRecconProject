@@ -104,6 +104,15 @@ class LaborViewModel @Inject constructor(
         }
     }
 
+    fun renameWorker(id: Int, name: String) {
+        val clean = name.trim()
+        if (clean.isEmpty()) return
+        viewModelScope.launch {
+            repository.renameWorker(id, clean)
+            feedback.update { it.copy(message = R.string.collector_detail_renamed) }
+        }
+    }
+
     fun addJornal(workerId: Int, days: Int, activity: PriceSetting) {
         viewModelScope.launch {
             repository.addJornal(NewLabor(workerId, days, activity.name, nowString(), activity.id!!))
