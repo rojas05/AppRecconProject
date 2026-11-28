@@ -20,7 +20,9 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
   - New weekly report reminder (Saturday 8:00, opens Informes › Crear informe) and new push service (title, body, optional image and link), styled with the app: brand icon and colour, clear Spanish texts.
   - *Assumption:* the reminder re-arms itself every week and after a reboot (the legacy one fired once per app start).
   - App theme without MaterialComponents (only legacy screens need it). No file outside `legacy/` imports `legacy`.
-- **S4 · Créditos de los desarrolladores.** User: "quiero que pongas una nueva interfaz o en soporte las creditos de los desarrolladores, es decir mi nombre y perfil de github y correo de contacto, que sea todo profesional como lo presentan en otras app". Names, GitHub profiles and contact email to be confirmed by the user (pending question).
+- **S4 · Créditos de los desarrolladores.** User (L4): "quiero que pongas una nueva interfaz o en so[porte las creditos de lso desarrolladores,, es decir mi nombre y perfil de githud y correo de contacto, que sea todo profesional como lo preesentan en otras app". User (L11): "el correo es juandvidal2004@gmail.com rol desarrollador, Para critsia coloca los datos que sabes pero no lo muerstre ne la interfas dejalo comentado u oculto yo despues le digo que compole sus datos y lo desblloque y llo muestr".
+  - Ayuda y soporte › «Desarrollado por»: Juan D. Vidal, Desarrollador, github.com/JuanD-coder, juandvidal2004@gmail.com, with GitHub and email buttons.
+  - Cristian (rojas05 / RojasDev, from the repository history) is in the code with `visible = false`: not shown until he confirms his data.
 
 ## Tasks
 
@@ -29,7 +31,7 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 | T1 | S1 | inline | done, verified | a8b0291 |
 | T2 | S2 | inline | done, verified | a8b0291 + follow-up |
 | T3 | S3 | delegated (Writer trigger a: independent of T1/T2, disjoint files, ~300 lines) | done | 8f5a308 |
-| T5 | S4 | inline | blocked: waiting for names/GitHub/email | |
+| T5 | S4 | inline | done | see Log L12 |
 | T4 | S1-S4 | inline: independent verify of T1/T2 (Risk item 1), emulator check, PR | verifier PASS (S1-S3, no blockers); native review pending, PR pending | |
 
 ## Log
@@ -44,3 +46,6 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 - L8: Emulator E2E (debug build): Exportar → Eliminar → «Detener» cancels («No se eliminó nada») → full 20 s countdown → Welcome → prices → home empty (0 kg, 0 recolectores, 0 jornales) → Importar the exported copy → «Copia restaurada», home back to 110 kg, 1 recolector, 2 jornales $12.000, prices $500/$1.000 without restart. Reminder alarm scheduled on `.notification.ReportReminderReceiver` for 2026-12-05 08:00. Notification look not seen (receiver not exported, emulator not rooted).
 - L9: Native review assessment of 4cb72de..a8b0291: risk high, review_due true (high_risk, escalated item 1). Review runs after the verifier.
 - L10: Independent verifier: S1 PASS, S2 PASS, S3 PASS, S4 out of scope; no blockers. Applied two advisories: delete the restore temp file's -wal/-shm/-journal, and its probe as test `aRowThatFailsMidwayRollsTheWholeRestoreBack` (7/7 instrumented pass, unit suite green).
+- **L11 (2026-11-28, user, verbatim):** "Si, el correo es juandvidal2004@gmail.com rol desarrollador, Para critsia coloca los datos que sabes pero no lo muerstre ne la interfas dejalo comentado u oculto yo despues le digo que compole sus datos y lo desblloque y llo muestr"
+- L12: S4 done: `ui/help/Credits.kt` (DEVELOPERS list, Cristian `visible = false`), section in HelpScreen before the version, GitHub mark vector. `CreditsTest` 3/3. Emulator: card shown; GitHub opens the browser, Correo opens Gmail. A stray `cat` without input had hung one Gradle run and left the test file empty; rewritten and verified.
+- **L13 (2026-11-28, user, verbatim):** "dale, sigue y haz el PR"
