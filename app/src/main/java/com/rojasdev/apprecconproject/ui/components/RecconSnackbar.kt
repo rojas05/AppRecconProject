@@ -16,7 +16,12 @@ import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -86,34 +91,43 @@ fun RecconSnackbarHost(
             NoticeKind.Error -> Triple(scheme.errorContainer, scheme.onErrorContainer, R.drawable.ic_alert)
             NoticeKind.Info -> Triple(scheme.inverseSurface, scheme.inverseOnSurface, R.drawable.ic_info)
         }
-        Snackbar(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            shape = RoundedCornerShape(16.dp),
-            containerColor = container,
-            contentColor = content,
-            actionContentColor = content,
-            action = data.visuals.actionLabel?.let { label ->
-                {
-                    TextButton(
-                        onClick = data::performAction,
-                        colors = ButtonDefaults.textButtonColors(contentColor = content)
-                    ) {
-                        Text(label, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        // Swipe either way to hide the notice; a fresh state per notice so the next one starts centred.
+        key(data) {
+            val swipe = rememberSwipeToDismissBoxState()
+            LaunchedEffect(swipe.currentValue) {
+                if (swipe.currentValue != SwipeToDismissBoxValue.Settled) data.dismiss()
+            }
+            SwipeToDismissBox(state = swipe, backgroundContent = {}) {
+                Snackbar(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    containerColor = container,
+                    contentColor = content,
+                    actionContentColor = content,
+                    action = data.visuals.actionLabel?.let { label ->
+                        {
+                            TextButton(
+                                onClick = data::performAction,
+                                colors = ButtonDefaults.textButtonColors(contentColor = content)
+                            ) {
+                                Text(label, fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+                            }
+                        }
+                    }
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
+                        Text(
+                            data.visuals.message,
+                            modifier = Modifier.padding(start = 12.dp),
+                            fontFamily = Outfit,
+                            fontSize = 15.sp,
+                            lineHeight = 21.sp,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis
+                        )
                     }
                 }
-            }
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(
-                    data.visuals.message,
-                    modifier = Modifier.padding(start = 12.dp),
-                    fontFamily = Outfit,
-                    fontSize = 15.sp,
-                    lineHeight = 21.sp,
-                    maxLines = 3,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }

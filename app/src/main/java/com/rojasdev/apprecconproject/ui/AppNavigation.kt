@@ -6,9 +6,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.IntOffset
-import androidx.compose.ui.unit.dp
 import com.rojasdev.apprecconproject.ui.common.rememberResumedCheck
 import androidx.lifecycle.compose.dropUnlessResumed
 import com.rojasdev.apprecconproject.ui.theme.LocalReducedMotion
@@ -41,25 +39,23 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
         if (openRoute != null && startDestination == Home) navController.navigate(openRoute)
     }
 
-    // Shared axis X (Material motion): 30 dp slide + fade. Pop mirrors it, which is what the
-    // predictive back gesture drags on Android 14+.
+    // Parallax slide with an overlapping crossfade: the new screen glides in a quarter of the width while the old one
+    // drifts an eighth the other way, both decelerating, so there is never a blank frame between them.
+    // Pop mirrors it, which is what the predictive back gesture drags on Android 14+.
     val reduced = LocalReducedMotion.current
-    val shift = with(LocalDensity.current) { 30.dp.roundToPx() }
-    val fadeOut = motionSpec<Float>(reduced, Motion.FadeOut, Motion.EmphasizedAccelerate)
-    val fadeIn = motionSpec<Float>(reduced, Motion.FadeIn, Motion.EmphasizedDecelerate, Motion.FadeOut)
-    val slideIn = motionSpec<IntOffset>(reduced, Motion.Medium, Motion.EmphasizedDecelerate)
-    val slideOut = motionSpec<IntOffset>(reduced, Motion.Medium, Motion.EmphasizedAccelerate)
+    val fade = motionSpec<Float>(reduced, Motion.MediumLong, Motion.Standard)
+    val slide = motionSpec<IntOffset>(reduced, Motion.MediumLong, Motion.EmphasizedDecelerate)
 
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { slideInHorizontally(slideIn) { shift } + fadeIn(fadeIn) },
-        exitTransition = { slideOutHorizontally(slideOut) { -shift } + fadeOut(fadeOut) },
-        popEnterTransition = { slideInHorizontally(slideIn) { -shift } + fadeIn(fadeIn) },
-        popExitTransition = { slideOutHorizontally(slideOut) { shift } + fadeOut(fadeOut) }
+        enterTransition = { slideInHorizontally(slide) { it / 4 } + fadeIn(fade) },
+        exitTransition = { slideOutHorizontally(slide) { -it / 8 } + fadeOut(fade) },
+        popEnterTransition = { slideInHorizontally(slide) { -it / 8 } + fadeIn(fade) },
+        popExitTransition = { slideOutHorizontally(slide) { it / 4 } + fadeOut(fade) }
     ) {
         composable<Welcome>(
-            exitTransition = { fadeOut(fadeOut) }
+            exitTransition = { fadeOut(fade) }
         ) {
             WelcomeScreen(onStart = dropUnlessResumed {
                 // Same as the legacy first run: register the two kilo prices before using the modules.
@@ -68,7 +64,7 @@ fun AppNavigation(startDestination: Destination, openRoute: Destination?, adsRea
         }
         // Fade through from Welcome: the new root fades in (with a slight scale) after the old one is gone.
         composable<Home>(
-            enterTransition = { fadeIn(fadeIn) + scaleIn(motionSpec(reduced, Motion.Medium), initialScale = 0.92f) }
+            enterTransition = { fadeIn(fade) + scaleIn(motionSpec(reduced, Motion.MediumLong), initialScale = 0.94f) }
         ) {
             val isResumed = rememberResumedCheck()
             MainScreen(onNavigate = { if (isResumed()) navController.navigate(it) }, adsReady = adsReady)
