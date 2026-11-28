@@ -28,8 +28,8 @@ android {
         applicationId = "com.rojasdev.apprecconproject"
         minSdk = 23
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.0"
+        versionCode = 9
+        versionName = "2.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -64,7 +64,6 @@ android {
 
 
     buildFeatures {
-        viewBinding = true
         compose = true
     }
 
@@ -80,9 +79,6 @@ dependencies {
     implementation libs.androidx.core.ktx
     implementation libs.androidx.core.splashscreen
     coreLibraryDesugaring libs.desugar.jdk.libs
-    implementation libs.androidx.appcompat
-    implementation libs.material
-    implementation libs.androidx.constraintlayout
     implementation libs.androidx.activity.ktx
     
     // Compose
@@ -119,7 +115,6 @@ dependencies {
     implementation libs.kotlinx.coroutines.android
 
     // Utilities (PDF & SDKs)
-    implementation libs.itextg
     implementation libs.play.services.ads
     implementation libs.user.messaging.platform
 
