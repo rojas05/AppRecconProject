@@ -48,6 +48,7 @@
     <string name="help_role_creator">Creador de Reccon · RojasDev</string>
     <string name="help_credits_github">GitHub</string>
     <string name="help_credits_email">Correo</string>
+    <string name="help_credits_photo_cd">Foto de perfil de %1$s</string>
     <string name="help_credits_github_cd">Abrir el perfil de GitHub de %1$s</string>
     <string name="help_credits_email_cd">Escribir un correo a %1$s</string>
     <string name="help_credits_no_email">No hay una app de correo en este teléfono</string>

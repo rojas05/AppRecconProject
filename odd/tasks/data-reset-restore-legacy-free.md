@@ -23,6 +23,8 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 - **S4 · Créditos de los desarrolladores.** User (L4): "quiero que pongas una nueva interfaz o en so[porte las creditos de lso desarrolladores,, es decir mi nombre y perfil de githud y correo de contacto, que sea todo profesional como lo preesentan en otras app". User (L11): "el correo es juandvidal2004@gmail.com rol desarrollador, Para critsia coloca los datos que sabes pero no lo muerstre ne la interfas dejalo comentado u oculto yo despues le digo que compole sus datos y lo desblloque y llo muestr".
   - Ayuda y soporte › «Desarrollado por»: Juan D. Vidal, Desarrollador, github.com/JuanD-coder, juandvidal2004@gmail.com, with GitHub and email buttons.
   - Cristian (rojas05 / RojasDev, from the repository history) is in the code with `visible = false`: not shown until he confirms his data.
+- **S5 · Foto de perfil.** User (L14): "coloca mi foto de perfil de githud". Bundled copy of the public GitHub avatar (offline), initials as fallback.
+- **S6 · Limpieza y entrega.** User (L14): "haz limpiezsa de lo que ya no se usa de res y legacy lo puedes elimanr si no queda nada. si todo sale bien, haz PR lo aceptasdd y cierra la rama, eso para todas las ramas". Delete `legacy/` and the resources, models, DAO queries and dependencies only it used; then merge PR #3, #4 and the cleanup PR into `Develop` and delete their branches.
 
 ## Tasks
 
@@ -32,7 +34,9 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 | T2 | S2 | inline | done, verified | a8b0291 + follow-up |
 | T3 | S3 | delegated (Writer trigger a: independent of T1/T2, disjoint files, ~300 lines) | done | 8f5a308 |
 | T5 | S4 | inline | done | see Log L12 |
-| T4 | S1-S4 | inline: independent verify of T1/T2 (Risk item 1), emulator check, PR | verifier PASS (S1-S3, no blockers); native review pending, PR pending | |
+| T6 | S5 | inline | done | see L16 |
+| T7 | S6 | delegated cleanup (long-session backstop) + inline merges | pending | |
+| T4 | S1-S4 | inline: independent verify of T1/T2 (Risk item 1), emulator check, PR | verifier PASS; native review approved and acknowledged (lineage review-a4aa9cfd7a50e30f); PR #4 open | |
 
 ## Log
 
@@ -49,3 +53,6 @@ Branch: `feat/data-reset-restore` (stacked on `docs/readme-app-release`, PR #3).
 - **L11 (2026-11-28, user, verbatim):** "Si, el correo es juandvidal2004@gmail.com rol desarrollador, Para critsia coloca los datos que sabes pero no lo muerstre ne la interfas dejalo comentado u oculto yo despues le digo que compole sus datos y lo desblloque y llo muestr"
 - L12: S4 done: `ui/help/Credits.kt` (DEVELOPERS list, Cristian `visible = false`), section in HelpScreen before the version, GitHub mark vector. `CreditsTest` 3/3. Emulator: card shown; GitHub opens the browser, Correo opens Gmail. A stray `cat` without input had hung one Gradle run and left the test file empty; rewritten and verified.
 - **L13 (2026-11-28, user, verbatim):** "dale, sigue y haz el PR"
+- **L14 (2026-11-28, user, verbatim):** "continua y cuando termines, coloca mi foto de perfil de githud, haz limpiezsa de lo que ya no se usa de res y legacy lo puedes elimanr si no queda nada. si todo sale bien, haz PR lo aceptasdd y cierra la rama, eso para todas las ramas"
+- L15: Native review (risk, resilience, reliability) of docs/readme-app-release..76da58e: approved; acknowledgement burned the authority. Advisories: R3-channel-sdk-guard (NotificationChannel without an API 26 guard; minSdk 23 → crash on Android 6-7) fixed; R3/R4-legacy-theme (legacy activities inherit the non-AppCompat app theme) resolved by deleting legacy in T7; R3-reminder-coverage and R3-vm-coverage (no tests for the reminder receiver and the ViewModel) left as follow-ups.
+- L16: S5: `res/drawable-nodpi/dev_juan_vidal.webp` (192 px, from github.com/JuanD-coder.png), `Developer.photo`; emulator shows it; CreditsTest 3/3.

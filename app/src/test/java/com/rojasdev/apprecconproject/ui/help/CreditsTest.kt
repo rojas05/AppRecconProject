@@ -12,6 +12,7 @@ class CreditsTest {
         assertEquals(listOf("Juan D. Vidal"), shown.map { it.name })
         assertEquals("JuanD-coder", shown.single().github)
         assertEquals("juandvidal2004@gmail.com", shown.single().email)
+        assertEquals(com.rojasdev.apprecconproject.R.drawable.dev_juan_vidal, shown.single().photo)
     }
 
     @Test

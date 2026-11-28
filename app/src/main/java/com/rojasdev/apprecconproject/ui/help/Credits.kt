@@ -1,6 +1,9 @@
 package com.rojasdev.apprecconproject.ui.help
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -48,11 +51,13 @@ internal data class Developer(
     @StringRes val role: Int,
     val github: String?,
     val email: String?,
-    val visible: Boolean = true
+    val visible: Boolean = true,
+    /** Profile picture bundled in the app (works offline); the initials are shown without one. */
+    @DrawableRes val photo: Int? = null
 )
 
 internal val DEVELOPERS = listOf(
-    Developer("Juan D. Vidal", R.string.help_role_developer, github = "JuanD-coder", email = "juandvidal2004@gmail.com"),
+    Developer("Juan D. Vidal", R.string.help_role_developer, github = "JuanD-coder", email = "juandvidal2004@gmail.com", photo = R.drawable.dev_juan_vidal),
     // Hidden on purpose (request of Juan D. Vidal, 2026-11-28): Cristian has to confirm his data first.
     // Known from the repository history: creator of rojas05/AppRecconProject, publishes Reccon on Google Play as RojasDev.
     // To show the card: fill in his role/email if needed and set visible = true.
@@ -65,8 +70,12 @@ internal fun DeveloperCard(developer: Developer, onOpenGitHub: (String) -> Unit,
     val colors = RecconTheme.colors.accounting
     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            Box(Modifier.size(56.dp).clip(CircleShape).background(colors.accent), contentAlignment = Alignment.Center) {
-                Text(initials(developer.name), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = colors.onAccent)
+            Box(Modifier.size(64.dp).clip(CircleShape).background(colors.accent), contentAlignment = Alignment.Center) {
+                if (developer.photo != null) {
+                    Image(painterResource(developer.photo), contentDescription = stringResource(R.string.help_credits_photo_cd, developer.name), contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize())
+                } else {
+                    Text(initials(developer.name), fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = colors.onAccent)
+                }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(developer.name, fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 17.sp, color = MaterialTheme.colorScheme.onSurface)
