@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notification_channel_name">Avisos de Reccon</string>
+    <string name="notification_channel_description">Recordatorio semanal del informe y novedades de la app.</string>
+    <string name="notification_reminder_title">Es hora de tu informe semanal</string>
+    <string name="notification_reminder_text">Genera el informe de la semana y guarda el historial de tu cosecha.</string>
+</resources>

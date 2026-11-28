@@ -1,49 +1,118 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
 
     <application
+        android:name=".RecconApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
+        android:enableOnBackInvokedCallback="true"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_reccon"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_reccon_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppRecconProject"
-        tools:targetApi="31">
-        <activity
-            android:name=".ActivityRecolectionDetail"
-            android:exported="false"
-            android:parentActivityName=".ActivityRecolection" />
-        <activity
-            android:name=".ActivitySettings"
-            android:exported="false"
-            android:parentActivityName=".ActivityMainModule" />
-        <activity
-            android:name=".ActivityMainModule"
+        android:theme="@style/Theme.Reccon">
+
+
+
+
+        <receiver
+            android:name=".notification.ReportReminderReceiver"
             android:exported="false" />
-        <activity
-            android:name=".ActivityRecolection"
+
+        <receiver
+            android:name=".notification.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".notification.PushService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.rojasdev.apprecconproject.fileprovider"
             android:exported="false"
-            android:parentActivityName=".ActivityMainModule" />
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/provider_paths" />
+        </provider>
+
         <activity
-            android:name=".ActivityInformes"
+            android:name=".AppActivity"
             android:exported="false"
-            android:parentActivityName=".ActivityMainModule"
-            android:theme="@style/Theme.AppRecconProject.informes" />
-        <activity
+            android:theme="@style/Theme.Reccon.Starting" />
+
+        <!-- Launcher entries for the three app icons (Configuración > Ícono de la app). Exactly
+             one is enabled at a time. ".MainActivity" is the component name of the published app's launcher:
+             it carries the default red icon (S36) and stays enabled, so home-screen shortcuts survive the
+             update and simply turn red. See ui/configuration/AppIcon.kt. -->
+        <activity-alias
             android:name=".MainActivity"
+            android:enabled="true"
             android:exported="true"
-            android:theme="@style/Theme.AppRecconProject.splash">
+            android:icon="@mipmap/ic_reccon_red"
+            android:roundIcon="@mipmap/ic_reccon_red_round"
+            android:targetActivity=".AppActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconYellow"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon"
+            android:roundIcon="@mipmap/ic_reccon_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias
+            android:name=".IconInk"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_reccon_ink"
+            android:roundIcon="@mipmap/ic_reccon_ink_round"
+            android:targetActivity=".AppActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_notification" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/reccon_notification" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="@string/default_notification_channel_id" />
+
+
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-6507674390958957~6404104744" />
     </application>
 
 </manifest>

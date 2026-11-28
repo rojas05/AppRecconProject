@@ -1,69 +1,73 @@
-<resources>
-    <string name="app_name">AppReccon</string>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="app_name">Reccon</string>
 
-    <string name="si_alimentacion">Precio por kilo con alimentación</string>
-    <string name="no_alimentacion">Precio por kilo sin alimentación</string>
-    <string name="recolector">Recolector(a)</string>
+    <!-- Setting -->
 
-    <string name="require">¡Importante! Para que RECCON funcione correctamente, asegúrate de proporcionar los precios por kilogramo recolectado. ¡Optimiza tu contabilidad cafetera con nosotros!</string>
+    <!-- Informers -->
 
-    <string name="welcome">¡Bienvenido a RECCON, la aplicación que revolucionará la contabilidad de la recolección de café! Diseñada pensando en los productores, nuestro objetivo es simplificar tus procesos y brindarte un manejo sencillo. Surgimos en el corazón del campo, enfocados en potenciar el desarrollo tecnologico del sector agrario. ¡Únete a nuestra comunidad y descubre una nueva forma de llevar tu contabilidad cafetera!</string>
-    <string name="ready">listo</string>
-    <string name="Init">Empecemos</string>
+    <!-- Recoleccion -->
 
-    <string name="requireDates">Por favor, completa la información para continuar. ¡Gracias!</string>
-    <string name="go">Presiona el botón \"Empecemos\" para comenzar. ¡Estamos emocionados de tener a bordo!</string>
-    <string name="collection">Recolección</string>
-    <string name="descriptionCollection">Registra cada detalle y mantén un control preciso de tu actividad cafetera. ¡Optimiza tus procesos y maximiza tu productividad!</string>
-    <string name="report">Informe</string>
-    <string name="descriptionReport">Obtén una visión completa de tu producción cafetera y toma decisiones informadas para el éxito de tu negocio.</string>
-    <string name="hello">Hello</string>
-    <string name="hintUser">Nombre del Recolector</string>
-    <string name="btnAdd">Insertar</string>
+    <!-- txt del alert -->
 
-    <string name="price">$</string>
-    <string name="update">Actualizar</string>
-    <string name="settingsAliment">Configuracion de precios</string>
-    <string name="support">Soporte tecnico</string>
 
-    //txt del alert para add un Recolector
-    <string name="addUser">¡Comienza a gestionar tu equipo de recolectores de manera eficiente y sin complicaciones!</string>
-    <string name="btnAddRecolector">Añadir Miembro</string>
-    <string name="btnFinish">Cancelar</string>
+    <!-- txt Alert Message -->
 
-    <string name="IYear">Informe anual</string>
-    <string name="IYearDescription">Utiliza este informe para tomar decisiones informadas y maximizar tu éxito en el sector cafetero.</string>
+    <!-- Year information -->
 
-    <string name="IWeek">Informe semanal</string>
-    <string name="IWeekDescription">Obtén una visión precisa de tu producción semanal y toma decisiones estratégicas para optimizar tu cultivo.</string>
+    <!-- Week information -->
 
-    <string name="IMonth">Informe mensual</string>
-    <string name="IMonthDescription">Analiza datos como la productividad y los costos.</string>
+    <!-- Month information -->
 
-    <string name="create">generar</string>
+    <!-- Recursos del Pdf -->
 
-    <string name="pdf">Informes en PDF</string>
-    <string name="informed">Informe rapido</string>
-    <string name="collectionCancel">Pagar recoleccion</string>
-    <string name="collectors">Recolectores</string>
+    <!-- Botones -->
 
-    <string name="cvKg">Ultima Recoleccion</string>
-    <string name="tvKg">216 Kg</string>
-    <string name="tvFeend">Alimentacion:</string>
-    <string name="tvRecolcection">Recoleciones Anteriores</string>
-    <string name="total">Total</string>
 
-    <string name="aliment">Alimentacion</string>
-    <string name="collect">Recolectado</string>
-    <string name="prince">Precio</string>
-    <string name="yes">Si</string>
-    <string name="no">No</string>
-    <string name="kgRecolectados">Añadir una Recoleccion</string>
-    <string name="addCollection">¡Optimiza tu contabilidad y lleva un registro detallado de cada recolección!</string>
-    <string name="tvKgtxt">Recolectado</string>
 
-    <string name="deleteCollection">¿Estás seguro de que deseas eliminar este recolector? Esta acción eliminará permanentemente a este recolector. Por favor, confirma tu decisión para proceder.</string>
-    <string name="priceCollection">Ganado</string>
 
+
+    <!-- Dialog assistant -->
+
+
+    <!-- Historial De Pdf -->
+
+    <!-- Calendar -->
+
+    <!-- notification Pdf -->
+
+
+    <string name="default_notification_channel_id">FCM_CHANNEL_ID</string>
+
+    <!-- Reports and receipt aligned with the board templates (PlantillaPDF, V9) -->
+    <string name="stamp_motto">CAFÉ DE COLOMBIA</string>
+    <string name="stamp_weight">1 kg</string>
+    <string name="report_footer_processed">Procesado el %1$s · Página %2$d de %3$d</string>
+    <string name="report_footer_signed">Firmado por\nReccon</string>
+    <string name="report_pdf_col_collector">Recolector</string>
+    <string name="report_pdf_col_total_kg">Total kg</string>
+    <string name="report_pdf_col_price_kg">Precio/kg</string>
+    <string name="report_pdf_col_paid">Total</string>
+    <string name="report_pdf_col_week">Semana</string>
+    <string name="report_pdf_col_month">Mes</string>
+    <string name="report_pdf_col_collection_pay">Recolección</string>
+    <string name="report_pdf_col_labor_pay">Valor jornales</string>
+    <string name="report_pdf_col_paid_total">Total</string>
+    <string name="report_pdf_card_collection">Total recolección</string>
+    <string name="report_pdf_card_labor">Total jornales</string>
+    <string name="report_pdf_card_total_paid">Total pagado</string>
+    <string name="report_pdf_labor_week">Jornales de la semana</string>
+    <string name="report_pdf_collectors_month">Recolectores del mes</string>
+    <string name="report_pdf_collectors_year">Recolectores del año</string>
+    <string name="report_pdf_total_month">TOTAL DEL MES</string>
+    <string name="report_pdf_total_year">TOTAL DEL AÑO</string>
+    <string name="report_pdf_prices_month">Precios usados en el mes</string>
+    <string name="report_pdf_prices_year">Precios usados en el año</string>
+    <string name="report_pdf_price_until">hasta el %1$s</string>
+    <string name="report_pdf_price_since">desde el %1$s</string>
+    <string name="report_pdf_price_sentence">Precio por kilo: %1$s.</string>
+    <string name="report_pdf_price_and">" y "</string>
+    <string name="report_pdf_price_item">%1$s %2$s</string>
+    <string name="report_pdf_labor_rates">Jornal: %1$s</string>
+    <string name="report_pdf_jornales_value">%1$d · %2$s</string>
 
 </resources>
