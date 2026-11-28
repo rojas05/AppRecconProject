@@ -4,8 +4,6 @@ import com.rojasdev.apprecconproject.R
 import com.rojasdev.apprecconproject.domain.model.needsPriceSetup
 import androidx.compose.ui.res.stringResource
 import android.Manifest
-import android.app.AlarmManager
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -38,7 +36,7 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.rojasdev.apprecconproject.domain.repository.AppPreferencesRepository
 import com.rojasdev.apprecconproject.domain.repository.SettingsRepository
-import com.rojasdev.apprecconproject.legacy.notification.AlarmNotifications
+import com.rojasdev.apprecconproject.notification.ReportReminder
 import com.rojasdev.apprecconproject.ui.AppNavigation
 import com.rojasdev.apprecconproject.ui.Destination
 import com.rojasdev.apprecconproject.ui.Home
@@ -49,9 +47,6 @@ import com.rojasdev.apprecconproject.ui.theme.RecconTheme
 import com.rojasdev.apprecconproject.ui.theme.isReducedMotion
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
-import java.time.DayOfWeek
-import java.time.ZonedDateTime
-import java.time.temporal.TemporalAdjusters
 import javax.inject.Inject
 
 /**
@@ -88,7 +83,7 @@ class AppActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
 
-        // A push notification may carry a link (CloudMessagingService).
+        // A push notification may carry a link (notification.PushService).
         if (savedInstanceState == null) {
             intent.getStringExtra(EXTRA_URL)?.let { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
         }
@@ -98,7 +93,7 @@ class AppActivity : ComponentActivity() {
             startDestination = if (needsPriceSetup(settingsRepository.getActivePrice("yes")?.cost, settingsRepository.getActivePrice("no")?.cost)) Welcome else Home
         }
         askNotificationPermission()
-        scheduleReportReminder()
+        ReportReminder.schedule(this)
         gatherAdsConsent()
 
         setContent {
@@ -141,23 +136,6 @@ class AppActivity : ComponentActivity() {
         }
     }
 
-    /**
-     * Saturday 8:00 reminder to generate the report (same time as the legacy app). A reminder needs
-     * no exact time, so an inexact alarm is used: no SCHEDULE_EXACT_ALARM permission and no trip to
-     * the system settings on every start. A fixed request code replaces the pending alarm instead of
-     * adding one per app start.
-     */
-    private fun scheduleReportReminder() {
-        val pendingIntent = PendingIntent.getBroadcast(
-            applicationContext,
-            REMINDER_REQUEST_CODE,
-            Intent(applicationContext, AlarmNotifications::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        )
-        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextSaturdayAt8(ZonedDateTime.now()), pendingIntent)
-    }
-
     /** Google UMP consent first; ads are initialised only when they may be requested. */
     private fun gatherAdsConsent() {
         val consent = UserMessagingPlatform.getConsentInformation(this)
@@ -185,14 +163,5 @@ class AppActivity : ComponentActivity() {
     companion object {
         const val EXTRA_URL = "url"
         const val EXTRA_ROUTE = "route"
-        private const val REMINDER_REQUEST_CODE = 8
     }
-}
-
-/** Next Saturday at 8:00 strictly after [now] (a Saturday after 8:00 moves to the next week). */
-internal fun nextSaturdayAt8(now: ZonedDateTime): Long {
-    val saturday = now.toLocalDate().with(TemporalAdjusters.nextOrSame(DayOfWeek.SATURDAY))
-    var alarm = saturday.atTime(8, 0).atZone(now.zone)
-    if (!alarm.isAfter(now)) alarm = saturday.plusWeeks(1).atTime(8, 0).atZone(now.zone)
-    return alarm.toInstant().toEpochMilli()
 }

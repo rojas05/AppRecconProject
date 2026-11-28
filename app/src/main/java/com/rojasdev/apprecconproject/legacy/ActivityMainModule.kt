@@ -81,7 +81,7 @@ class ActivityMainModule : androidx.appcompat.app.AppCompatActivity() {
             this,
             params,
             {
-                com.rojasdev.apprecconproject.legacy.controller.recconApp()
+                // legacy no-op: the Application now lives outside legacy/
             },
             {
                 Log.i("eoo", it.message)
