@@ -8,7 +8,6 @@
     <!-- Precios -->
     <string name="prices_kilo_with">Precio por kilo con alimentación</string>
     <string name="prices_kilo_without">Precio por kilo sin alimentación</string>
-    <string name="prices_work_card">Actividades</string>
     <string name="prices_add_work">Agregar precio de jornal</string>
     <string name="prices_work_note">Puedes tener hasta %1$d precios de jornal. Te quedan %2$d.</string>
     <string name="prices_work_limit_reached">Llegaste al límite de %1$d precios de jornal. Actualiza uno de los que ya tienes.</string>
@@ -60,5 +59,4 @@ Tu información se eliminará por completo.</string>
     <string name="settings_delete_stopped">No se eliminó nada</string>
     <string name="settings_delete_working">Eliminando datos…</string>
     <string name="settings_delete_failed">No se pudo eliminar. Sus datos no cambiaron.</string>
-    <string name="settings_delete_done">Se eliminaron todos los datos</string>
 </resources>

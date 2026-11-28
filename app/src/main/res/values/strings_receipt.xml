@@ -4,7 +4,6 @@
     <string name="receipt_day_label">%1$s %2$s</string>
     <string name="receipt_row_collection">%1$s kg · %2$s · %3$s</string>
     <string name="receipt_row_labor">%1$s · %2$s · %3$s</string>
-    <string name="receipt_row_times">× %1$s</string>
     <string name="receipt_day_subtotal_kg">Día: %1$s kg</string>
     <string name="receipt_row_with_time">%1$s · %2$s</string>
     <string name="receipt_summary">Resumen por precio</string>

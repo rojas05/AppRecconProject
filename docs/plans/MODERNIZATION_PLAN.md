@@ -4,7 +4,7 @@ Plan para llevar la app al día y publicar una actualización mayor en Google Pl
 Estado revisado el **2026-11-24** contra el código de la rama `Develop` y las fuentes oficiales citadas al final.
 **Actualizado el 2026-11-27** contra la rama `feat/cafetal-vueltiao-ui`: lo tachado está hecho y verificado en el código; lo que sigue abierto se resume en «Pendientes» al final.
 **Objetivo de interfaz:** 100% Jetpack Compose. La interfaz XML (`legacy/`, layouts, adapters) se abandona; solo se toma como referencia de comportamiento y jerarquía (`rules.md`). No se invierte en arreglar pantallas XML.
-**Fuera de alcance:** el diseño visual se trata en una fase posterior (ver `2026-08-04-professional-ui.md`).
+**Fuera de alcance:** el diseño visual se trató aparte (rediseño «Cafetal vueltiao», ya en `Develop`).
 
 ---
 
@@ -87,7 +87,7 @@ Estado revisado el **2026-11-24** contra el código de la rama `Develop` y las f
     - [x] ~~Diálogos de bienvenida, asistente, ayuda y apoyo.~~ Bienvenida con precios obligatorios y pantalla Ayuda y soporte.
     - [x] ~~Banner de AdMob.~~ Después del consentimiento (UMP).
     - [x] ~~Notificaciones (alarma diaria y FCM con apertura de URL).~~ El recordatorio abre el calendario Compose; el servicio FCM sigue en `legacy/notification` y se mueve al borrar `legacy`.
-- [ ] **Borrar `legacy`**, layouts XML y adapters cuando haya paridad. *(Falta. La paridad ya está: quedan 7 Activities legacy declaradas en el manifest, 83 archivos y 38 layouts que nadie abre. Antes hay que mover `recconApp`, `AlarmNotifications` y `CloudMessagingService` fuera de `legacy`.)* Los 17 `CoroutineScope(Dispatchers.IO).launch` sueltos (sin cancelación) desaparecen con ese código.
+- [x] **Borrar `legacy`**, layouts XML y adapters. *(Hecho el 2026-11-28: `RecconApp`, el recordatorio y las push salieron de `legacy`; después se borraron el paquete, sus layouts, recursos y dependencias de Views. El código original queda en el historial de git, commit `cfbbaee`.)*
 - ❌ **Modularización:** no ahora. Un solo módulo alcanza para el tamaño de la app.
 
 ## 5. Kotlin moderno para el refactor (Kotlin 2.4)
@@ -131,7 +131,7 @@ Estado revisado el **2026-11-24** contra el código de la rama `Develop` y las f
 6. Ubicación del repo de la web para alinearla con la identidad (sección 6).
 
 **Técnicos:**
-7. Borrar `legacy` y las dependencias de Views (sección 4 y 3).
+7. ~~Borrar `legacy` y las dependencias de Views~~ (hecho el 2026-11-28).
 8. Revisar páginas de 16 KB en el AAB antes del 1-feb-2027 (sección 2).
 9. Probar rotación, tablet, tema oscuro y apertura de notificaciones en el emulador (sección 2).
 
