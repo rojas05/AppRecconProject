@@ -9,6 +9,22 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.runtime.Composable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -51,6 +67,36 @@ fun LoadingEmptyContent(
             Phase.Loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
             Phase.Empty -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { emptyContent() }
             Phase.Content -> content()
+        }
+    }
+}
+
+/**
+ * A typed figure where only the characters that change move, like an odometer: a new digit rises in while the old
+ * one leaves upwards; deleting runs it downwards. The row's width eases as digits come and go.
+ */
+@Composable
+fun RollingText(text: String, style: TextStyle, color: Color = Color.Unspecified, modifier: Modifier = Modifier) {
+    val reduced = LocalReducedMotion.current
+    var previousLength by remember { mutableIntStateOf(text.length) }
+    val growing = text.length >= previousLength
+    SideEffect { previousLength = text.length }
+    // Screen readers get the whole figure once, not one character at a time.
+    Row(modifier.clearAndSetSemantics { contentDescription = text }.animateContentSize(motionSpec(reduced, Motion.ShortMedium, Motion.Standard))) {
+        text.forEachIndexed { index, char ->
+            key(index) {
+                AnimatedContent(
+                    targetState = char,
+                    transitionSpec = {
+                        val dir = if (growing) 1 else -1
+                        (slideInVertically(motionSpec(reduced, Motion.ShortMedium, Motion.EmphasizedDecelerate)) { it * dir / 2 } +
+                            fadeIn(motionSpec(reduced, Motion.ShortMedium))) togetherWith
+                            (slideOutVertically(motionSpec(reduced, Motion.Short, Motion.EmphasizedAccelerate)) { -it * dir / 2 } +
+                                fadeOut(motionSpec(reduced, Motion.Short))) using SizeTransform(clip = false)
+                    },
+                    label = "rollingChar"
+                ) { Text(it.toString(), style = style, color = color) }
+            }
         }
     }
 }

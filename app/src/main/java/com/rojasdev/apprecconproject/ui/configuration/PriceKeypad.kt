@@ -32,6 +32,9 @@ import com.rojasdev.apprecconproject.domain.model.KEY_BACKSPACE
 import com.rojasdev.apprecconproject.domain.model.keypadInput
 import com.rojasdev.apprecconproject.domain.model.parsePrice
 import com.rojasdev.apprecconproject.ui.common.formatNumber
+import com.rojasdev.apprecconproject.ui.components.RollingText
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.ui.text.TextStyle
 import com.rojasdev.apprecconproject.ui.theme.Sora
 
 private val KEYS = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf("000", "0", KEY_BACKSPACE))
@@ -76,10 +79,10 @@ internal fun PriceDisplay(digits: String, accent: Color, textColor: Color, perKi
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.Bottom
     ) {
-        Text(
+        RollingText(
             stringResource(R.string.common_money, formatNumber((cost ?: 0).toDouble())),
-            fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 32.sp,
-            color = if (cost == null) MaterialTheme.colorScheme.outline else textColor
+            TextStyle(fontFamily = Sora, fontWeight = FontWeight.Bold, fontSize = 32.sp),
+            color = animateColorAsState(if (cost == null) MaterialTheme.colorScheme.outline else textColor, label = "priceColor").value
         )
         if (perKilo) Text(stringResource(R.string.common_per_kg_suffix), fontFamily = Sora, fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp, bottom = 4.dp))
     }

@@ -41,16 +41,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.rojasdev.apprecconproject.domain.model.applyKey
 import com.rojasdev.apprecconproject.domain.model.collectionTotal
 import com.rojasdev.apprecconproject.domain.model.parseKg
 import com.rojasdev.apprecconproject.ui.theme.RecconTheme
+import com.rojasdev.apprecconproject.ui.components.RollingText
 
 /**
  * V3: kilos + with/without feeding + numeric keypad. Also used by V13 "Actualizar"
@@ -106,14 +104,10 @@ fun RegisterSheet(
                     verticalAlignment = Alignment.Bottom
                 ) {
                     Text(stringResource(R.string.register_kg_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
-                    Text(
-                        buildAnnotatedString {
-                            append(kgText.ifEmpty { "0" })
-                            withStyle(SpanStyle(fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)) { append(kgSuffix) }
-                        },
-                        style = MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp),
-                        color = colors.onSoft
-                    )
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        RollingText(kgText.ifEmpty { "0" }, MaterialTheme.typography.displaySmall.copy(fontSize = 44.sp), colors.onSoft)
+                        Text(kgSuffix, fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(bottom = 8.dp))
+                    }
                 }
             }
             Text(stringResource(R.string.register_feeding), style = MaterialTheme.typography.titleSmall)
@@ -123,9 +117,9 @@ fun RegisterSheet(
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(stringResource(R.string.register_payment), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp))
-                Text(
+                RollingText(
                     if (kg != null && price != null) money(collectionTotal(kg, price)) else stringResource(R.string.common_money, "0"),
-                    style = MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp)
+                    MaterialTheme.typography.titleSmall.copy(fontSize = 15.sp)
                 )
             }
             Keypad { key -> kgText = applyKey(kgText, key) }
