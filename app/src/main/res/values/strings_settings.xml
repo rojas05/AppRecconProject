@@ -31,4 +31,34 @@
     <string name="no_price_message">Para registrar una recolección necesitas el precio por kilo con y sin alimentación.</string>
     <string name="no_price_go">Ir a Precios</string>
     <string name="setup_note_short">¡Importante! Sin estos dos precios no se pueden registrar recolecciones.</string>
+    <!-- Restaurar copia (S2) -->
+    <string name="settings_restore">Restaurar copia</string>
+    <string name="settings_restore_hint">Recupera los datos de un archivo de copia</string>
+    <string name="settings_restore_import">Importar</string>
+    <string name="settings_restore_confirm_title">¿Restaurar esta copia?</string>
+    <string name="settings_restore_confirm_message">Los datos que tiene ahora en la app se reemplazarán por los de la copia. Si quiere conservarlos, exporte una copia antes.</string>
+    <string name="settings_restore_confirm">Sí, restaurar</string>
+    <string name="settings_restore_working">Restaurando copia…</string>
+    <string name="settings_restore_done">Copia restaurada</string>
+    <string name="settings_restore_invalid">Ese archivo no es una copia de Reccon. Sus datos no cambiaron.</string>
+    <string name="settings_restore_damaged">La copia está dañada y no se puede usar. Sus datos no cambiaron.</string>
+    <string name="settings_restore_newer">La copia es de una versión más nueva de Reccon. Actualice la app para usarla.</string>
+    <string name="settings_restore_failed">No se pudo restaurar la copia. Sus datos no cambiaron.</string>
+
+    <!-- Eliminar todo (S1); title, message, confirm and blocked texts are the legacy ones -->
+    <string name="settings_delete_all">Eliminar todos los datos</string>
+    <string name="settings_delete_all_hint">Borra recolectores, jornales y precios</string>
+    <string name="settings_delete_all_action">Eliminar</string>
+    <string name="settings_delete_title">¡¡MUCHO CUIDADO!!</string>
+    <string name="settings_delete_message">¿Estás seguro de eliminar los registros actuales?
+Tu información se eliminará por completo.</string>
+    <string name="settings_delete_confirm">Sí, elimina todo.</string>
+    <string name="settings_delete_blocked">¡Aún hay recolectores sin pagar!</string>
+    <string name="settings_delete_countdown_title">Eliminando en…</string>
+    <string name="settings_delete_countdown_message">¡Aún estás a tiempo de NO eliminar tus datos!</string>
+    <string name="settings_delete_stop">Detener</string>
+    <string name="settings_delete_stopped">No se eliminó nada</string>
+    <string name="settings_delete_working">Eliminando datos…</string>
+    <string name="settings_delete_failed">No se pudo eliminar. Sus datos no cambiaron.</string>
+    <string name="settings_delete_done">Se eliminaron todos los datos</string>
 </resources>

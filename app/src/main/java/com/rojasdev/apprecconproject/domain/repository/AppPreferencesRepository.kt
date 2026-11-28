@@ -17,4 +17,6 @@ interface AppPreferencesRepository {
     val collectorAvatars: StateFlow<Map<Int, CollectorAvatar>>
     fun setCollectorAvatar(collectorId: Int, avatar: CollectorAvatar)
     fun clearCollectorAvatar(collectorId: Int)
+    /** Forgets every chosen avatar: after a reset or a restore the collector ids no longer match. */
+    fun clearCollectorAvatars()
 }

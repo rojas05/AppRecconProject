@@ -1,4 +1,4 @@
-package com.rojasdev.apprecconproject
+package com.rojasdev.apprecconproject.notification
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

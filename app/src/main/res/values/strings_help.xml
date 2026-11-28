@@ -42,4 +42,14 @@
     <string name="help_expand_cd">Mostrar respuesta</string>
     <string name="help_collapse_cd">Ocultar respuesta</string>
     <string name="help_version">Reccon versión %1$s</string>
+    <!-- Créditos (S4) -->
+    <string name="help_credits_title">Desarrollado por</string>
+    <string name="help_role_developer">Desarrollador</string>
+    <string name="help_role_creator">Creador de Reccon · RojasDev</string>
+    <string name="help_credits_github">GitHub</string>
+    <string name="help_credits_email">Correo</string>
+    <string name="help_credits_photo_cd">Foto de perfil de %1$s</string>
+    <string name="help_credits_github_cd">Abrir el perfil de GitHub de %1$s</string>
+    <string name="help_credits_email_cd">Escribir un correo a %1$s</string>
+    <string name="help_credits_no_email">No hay una app de correo en este teléfono</string>
 </resources>

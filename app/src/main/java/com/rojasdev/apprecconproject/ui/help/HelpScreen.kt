@@ -84,6 +84,15 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
     }
     val modules = RecconTheme.colors
 
+    val noEmailMessage = stringResource(R.string.help_credits_no_email)
+    fun sendEmail(address: String) {
+        try {
+            context.startActivity(Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:$address")).putExtra(Intent.EXTRA_SUBJECT, "Reccon"))
+        } catch (e: ActivityNotFoundException) {
+            scope.launch { snackbar.showNotice(noEmailMessage, NoticeKind.Error) }
+        }
+    }
+
     fun openLink(url: String) {
         try {
             context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
@@ -174,6 +183,17 @@ fun HelpScreen(onBack: () -> Unit, adsReady: Boolean) {
                     ) { Text(stringResource(R.string.help_support_button), fontFamily = Outfit, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
                     if (!adsReady) {
                         Text(stringResource(R.string.help_support_unavailable), fontFamily = Outfit, fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            val credited = DEVELOPERS.filter { it.visible }
+            if (credited.isNotEmpty()) {
+                SectionTitle(R.string.help_credits_title)
+                HelpGroup {
+                    credited.forEachIndexed { i, developer ->
+                        if (i > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                        DeveloperCard(developer, onOpenGitHub = ::openLink, onEmail = ::sendEmail)
                     }
                 }
             }
